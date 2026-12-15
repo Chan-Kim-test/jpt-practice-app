@@ -7789,6 +7789,12 @@ function num(k, d) { const v = parseInt(lsGet(k), 10); return isNaN(v) ? d : v; 
 function plainObj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
 function numOr(v, d) { return typeof v === "number" && isFinite(v) ? v : d; }
 
+/* 기기별 기억(탭·모드) — sessionStorage가 막혀 있어도 앱이 살아 있게 */
+const _mem = {};
+function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return _mem[k] || null; } }
+function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { _mem[k] = v; } }
+
+
 /* =========================================================
    오답 원인 태그 · 24시간 복습 큐 · 기록 백업/복원
    ---------------------------------------------------------
@@ -8201,11 +8207,6 @@ document.getElementById("restoreFile").addEventListener("change", function () {
   };
   reader.readAsText(f, "utf-8");
 });
-
-/* 기기별 기억(탭·모드) — sessionStorage가 막혀 있어도 앱이 살아 있게 */
-const _mem = {};
-function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return _mem[k] || null; } }
-function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { _mem[k] = v; } }
 
 let area = ssGet("jpt_area");
 let part = ssGet("jpt_part2");
