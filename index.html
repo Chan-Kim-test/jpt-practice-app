@@ -847,6 +847,9 @@
   }
   .data-upd p { font-size: 12px; color: var(--ink2); margin: 6px 0 0; line-height: 1.55; }
 
+  /* hidden 속성이 display:flex 규칙에 지지 않도록 (복습 모드에서 필터를 접을 때) */
+  [hidden] { display: none !important; }
+
   /* ===== 오답 원인 태그 ===== */
   .cause-box { margin-top: 12px; padding-top: 11px; border-top: 1px dashed var(--rule); }
   .cause-box.tight { margin-top: 15px; }
