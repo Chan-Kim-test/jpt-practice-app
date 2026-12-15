@@ -846,6 +846,131 @@
     color: var(--ai); background: var(--ai-soft); border: 1px solid var(--ai);
   }
   .data-upd p { font-size: 12px; color: var(--ink2); margin: 6px 0 0; line-height: 1.55; }
+
+  /* ===== 오답 원인 태그 ===== */
+  .cause-box { margin-top: 12px; padding-top: 11px; border-top: 1px dashed var(--rule); }
+  .cause-box.tight { margin-top: 15px; }
+  .cause-lead { margin: 0 0 8px; font-size: 12.5px; line-height: 1.65; color: var(--ink2); }
+  .causes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cchip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.25;
+    padding: 9px 12px; min-height: 40px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper); color: var(--ink2);
+    transition: border-color .12s ease, background .12s ease, color .12s ease;
+  }
+  .cchip:active { transform: scale(.98); }
+  .cchip i { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--ink2); opacity: .45; }
+  .cchip[data-cause="vocab"] i { background: var(--ai); }
+  .cchip[data-cause="grammar"] i { background: var(--gold); }
+  .cchip[data-cause="intent"] i { background: var(--shu); }
+  .cchip[data-cause="sound"] i { background: var(--matcha); }
+  .cchip[data-cause="slip"] i { background: var(--ink2); }
+  .cchip.on { background: var(--paper2); border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .cchip.on i { opacity: 1; }
+  .cchip.on::after { content: "✓"; font-size: 11px; font-weight: 900; color: var(--matcha); }
+  .cause-tip {
+    margin: 9px 0 0; padding: 10px 12px; border-radius: 10px;
+    background: var(--gold-soft); border-left: 3px solid var(--gold);
+    font-size: 12.5px; line-height: 1.7; color: var(--ink);
+  }
+  .cause-tip b { font-family: var(--disp); font-size: 13px; }
+
+  /* ===== 오답 원인 요약 (오답 노트) ===== */
+  .cause-sum {
+    margin-top: 8px; padding: 11px 12px 12px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 12px;
+  }
+  .cs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 800; }
+  .cs-head span { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--ink2); }
+  .cs-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .cs-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2;
+    padding: 7px 10px; min-height: 38px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink2);
+  }
+  .cs-chip:active { transform: scale(.98); }
+  .cs-chip .c { font-family: var(--mono); font-size: 11px; font-weight: 700; opacity: .8; }
+  .cs-chip i { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--ink2); opacity: .5; }
+  .cs-chip[data-cause="vocab"] i { background: var(--ai); }
+  .cs-chip[data-cause="grammar"] i { background: var(--gold); }
+  .cs-chip[data-cause="intent"] i { background: var(--shu); }
+  .cs-chip[data-cause="sound"] i { background: var(--matcha); }
+  .cs-chip[data-cause="slip"] i { background: var(--ink2); }
+  .cs-chip.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .cs-chip.on i { opacity: 1; }
+  .cs-chip.top:not(.on) { border-color: var(--shu); color: var(--shu); }
+  .cs-note { margin: 9px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--ink2); }
+  .cs-note b { color: var(--ink); }
+
+  /* ===== 24시간 복습 큐 ===== */
+  .rv-card {
+    position: relative; overflow: hidden; margin-top: 8px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 14px;
+    padding: 12px 14px 13px 17px; box-shadow: var(--shadow);
+  }
+  .rv-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--shu); }
+  .rv-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rv-h b { font-family: var(--disp); font-size: 14.5px; letter-spacing: -.01em; }
+  .rv-cap { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink2); letter-spacing: 0; }
+  .rv-stamp {
+    margin-left: auto; flex-shrink: 0;
+    font-family: "Barlow Condensed", var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .07em;
+    color: var(--shu); border: 1.5px solid var(--shu); border-radius: 4px; padding: 1px 5px 2px;
+    transform: rotate(-4deg); background: var(--paper);
+  }
+  .rv-p { margin: 7px 0 10px; font-size: 12.5px; line-height: 1.65; color: var(--ink2); }
+  .rv-p b { color: var(--ink); }
+  .rv-act { display: flex; gap: 7px; }
+  .rv-go {
+    flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 13.5px; font-weight: 800;
+    padding: 12px 10px; min-height: 46px; border: none; border-radius: 10px;
+    background: var(--shu); color: #fff; cursor: pointer;
+  }
+  .rv-go:active { transform: scale(.985); }
+  .rv-later {
+    flex-shrink: 0; font-family: inherit; font-size: 12.5px; font-weight: 700;
+    padding: 11px 14px; min-height: 46px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink2);
+  }
+  .rv-bar {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px;
+    padding: 8px 11px; border-radius: 10px;
+    background: var(--shu-soft); border: 1px solid var(--shu); color: var(--shu);
+    font-size: 12.5px; font-weight: 700; line-height: 1.4;
+  }
+  .rv-bar b { font-family: var(--mono); }
+  .rv-bar button {
+    margin-left: auto; flex-shrink: 0; font-family: inherit; font-size: 12px; font-weight: 700;
+    padding: 7px 11px; min-height: 38px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--shu); background: var(--paper); color: var(--shu);
+  }
+
+  /* ===== 기록 백업·복원 ===== */
+  .util { margin-top: 12px; padding-top: 11px; border-top: 1px dashed var(--rule); }
+  .util-row { display: flex; gap: 7px; }
+  .util-row button {
+    flex: 1 1 0; min-width: 0; font-family: inherit; font-size: 12.5px; font-weight: 700;
+    min-height: 44px; padding: 9px 6px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper2); color: var(--ink);
+  }
+  .util-row button:active { transform: scale(.985); }
+  .util-msg { margin: 7px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink2); }
+  .restore-panel {
+    margin-top: 9px; padding: 11px 12px 12px; border-radius: 11px;
+    background: var(--shu-soft); border: 1px solid var(--shu);
+  }
+  .restore-panel h3 { margin: 0 0 6px; font-family: var(--disp); font-size: 13.5px; color: var(--shu); }
+  .restore-panel p { margin: 0 0 8px; font-size: 12px; line-height: 1.65; color: var(--ink); }
+  .restore-panel p:last-of-type { margin-bottom: 10px; }
+  .rp-act { display: flex; gap: 6px; }
+  .rp-act button {
+    flex: 1 1 0; min-width: 0; font-family: inherit; font-size: 12.5px; font-weight: 800;
+    min-height: 42px; padding: 9px 6px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  }
+  .rp-act .go { background: var(--shu); border-color: var(--shu); color: #fff; }
 </style>
 </head>
 <body>
@@ -899,6 +1024,7 @@
         <button class="tab" data-area="wrong">⭐ 오답 노트<span class="cnt" id="wrongCnt">0</span></button>
       </nav>
       <div id="study">
+      <div id="rvHost"></div>
       <div class="lvfilter" id="lvfilter">
         <button class="lf on" data-lvl="all"><i></i>전체 난이도<span class="lc" id="lfAll">500</span></button>
         <button class="lf" data-lvl="n4"><i></i>N4 기초<span class="lc" id="lfN4">145</span></button>
@@ -910,6 +1036,7 @@
         <button class="sf" data-stat="unseen">안 푼 문제 <span class="lc" id="stUnseen">500</span></button>
         <button class="sf" data-stat="wrong">오답만 <span class="lc" id="stWrong">0</span></button>
       </div>
+      <div id="causeHost"></div>
       <div class="parts-wrap">
         <div class="parts" id="parts">
           <button class="ptab" data-part="P1">Part 1</button>
@@ -958,6 +1085,15 @@
         <div class="data-upd">
           <button type="button" id="btnDataUpdate">🔄 문제 업데이트 확인</button>
           <p id="dataStatus" role="status"></p>
+        </div>
+        <div class="util">
+          <div class="util-row">
+            <button type="button" id="btnBackup">💾 기록 백업</button>
+            <button type="button" id="btnRestore">📥 기록 복원</button>
+          </div>
+          <p class="util-msg" id="utilMsg" role="status">학습 기록·오답 원인·복습 큐는 이 기기에 쌓입니다. 백업 파일로 내려받아 두면 폰을 바꿔도 되살릴 수 있어요.</p>
+          <div id="restorePanel"></div>
+          <input type="file" id="restoreFile" accept=".json,application/json" hidden>
         </div>
       </div>
     </aside>
@@ -7653,6 +7789,419 @@ function num(k, d) { const v = parseInt(lsGet(k), 10); return isNaN(v) ? d : v; 
 function plainObj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
 function numOr(v, d) { return typeof v === "number" && isFinite(v) ? v : d; }
 
+/* =========================================================
+   오답 원인 태그 · 24시간 복습 큐 · 기록 백업/복원
+   ---------------------------------------------------------
+   기존 키(jpt_status_* · jpt_exam_* · jpt_full_* · jpt_answered · jpt_correct ·
+   jpt_streak · jpt_data_cache · jpt_data_checked_at …)는 이름도 형식도 그대로
+   두고, 새 기록만 아래 키로 따로 저장합니다.
+     jpt_cause_<id>   오답 원인 코드 (vocab / grammar / intent / sound / slip)
+     jpt_review_<id>  오답·다시 볼래요로 표시한 시각(ms)
+   ========================================================= */
+const CAUSES = [
+  { k: "vocab", label: "단어·어휘", tip: "뜻이 헷갈린 단어는 예문 한 줄과 붙여서 소리 내어 세 번 읽어 두세요. 같은 한자의 다른 읽기(음·훈)와 같이 묶으면 다음에 안 흔들립니다." },
+  { k: "grammar", label: "문법·조사", tip: "조사·활용은 '앞말이 무엇인지'에 먼저 동그라미를 해 보세요. 명사+조사, 동사 활용형을 눈으로 갈라 놓으면 소거법이 훨씬 빨라집니다." },
+  { k: "intent", label: "조건·의도 놓침", tip: "질문의 조건(누가·언제·무엇을)을 먼저 표시하세요. '~ない·~なければ·~たら' 같은 부정·조건 표현 하나가 답을 뒤집는 경우가 많습니다." },
+  { k: "sound", label: "소리 구분", tip: "안 들리는 문장은 대본을 먼저 눈으로 읽고 다시 들어보세요. 청해 Part 1·2는 숫자·조수사와 비슷한 발음(し/ち, つ/す, 長音)이 단골 함정입니다." },
+  { k: "slip", label: "실수·시간 부족", tip: "답을 고른 뒤 3초만 남겨 두고 조건을 한 번 더 확인하세요. 시간이 없으면 한 문항 40초를 넘기지 말고 표시해 두고 다음으로 넘어갑니다." }
+];
+const CAUSE_MAP = {};
+CAUSES.forEach(function (c) { CAUSE_MAP[c.k] = c; });
+function CK(id) { return "jpt_cause_" + id; }
+function RK(id) { return "jpt_review_" + id; }
+const REVIEW_MS = 24 * 3600 * 1000;   /* 복습 큐에 올리는 기준: 24시간 */
+const REVIEW_CAP = 10;                /* 배너에서 한 번에 풀 최대 문항 */
+
+function causeOf(id) { const v = lsGet(CK(id)); return CAUSE_MAP[v] ? v : ""; }
+function setCause(id, k) { if (!CAUSE_MAP[k]) return false; lsSet(CK(id), k); return true; }
+function reviewAt(id) { const t = parseInt(lsGet(RK(id)), 10); return isFinite(t) && t > 0 ? t : 0; }
+/* 상태를 wrong으로 바꾼 직후에 부릅니다 — 그 시각에서 24시간을 셉니다 */
+function touchReview(id) { if (getStatus(id) === "wrong") lsSet(RK(id), String(Date.now())); }
+function clearReview(id) { lsDel(RK(id)); }
+
+/* 24시간을 넘긴 미숙달 오답. 이 기능이 생기기 전에 틀린 문항은 시각이 없으므로
+   바로 복습 대상으로 봅니다(첫 복습에서 다시 틀리면 그때부터 24시간). */
+function isDue(id) {
+  if (getStatus(id) !== "wrong") return false;
+  const t = reviewAt(id);
+  return !t || (Date.now() - t >= REVIEW_MS);
+}
+function dueList() {
+  return ALL.filter(function (q) { return isDue(q.id); })
+    .sort(function (a, b) { return reviewAt(a.id) - reviewAt(b.id); });
+}
+function reviewQueue() { return dueList().slice(0, REVIEW_CAP); }
+function causeCounts(list) {
+  const c = {};
+  CAUSES.forEach(function (x) { c[x.k] = 0; });
+  list.forEach(function (q) { const k = causeOf(q.id); if (k) c[k]++; });
+  return c;
+}
+
+let reviewMode = false;
+let rvDismissed = false;   /* "나중에"로 접은 상태 — 이번 실행에서만 (다시 열면 배너가 다시 뜹니다) */
+let causeFilter = ssGet("jpt_cause_filter") || "all";
+if (causeFilter !== "all" && !CAUSE_MAP[causeFilter]) causeFilter = "all";
+
+function causeTagsHTML(q) {
+  const cur = causeOf(q.id);
+  return '<div class="cause-box tight">' +
+    '<div class="fb-h">오답 원인</div>' +
+    '<p class="cause-lead">왜 틀렸는지 하나만 골라 두세요. 같은 함정을 피하는 팁을 같이 보여 드립니다.</p>' +
+    '<div class="causes">' +
+      CAUSES.map(function (c) {
+        return '<button type="button" class="cchip' + (cur === c.k ? " on" : "") + '" data-cause="' + c.k + '">' +
+          '<i></i>' + c.label + '</button>';
+      }).join("") +
+    '</div>' +
+    (cur ? '<p class="cause-tip"><b>' + CAUSE_MAP[cur].label + ' 팁</b> · ' + CAUSE_MAP[cur].tip + '</p>' : "") +
+  '</div>';
+}
+
+function startReview() {
+  if (!dueList().length) { render(); return; }
+  reviewMode = true;
+  rvDismissed = false;
+  area = "wrong"; part = "none"; lvlFilter = "all"; statFilter = "all"; causeFilter = "all"; mode = "quiz";
+  ssSet("jpt_area", area); ssSet("jpt_part2", part);
+  ssSet("jpt_lvl", lvlFilter); ssSet("jpt_stat", statFilter);
+  ssSet("jpt_cause_filter", causeFilter); ssSet("jpt_mode", mode);
+  pinId = null; idx = 0; revealedNote = false; scriptOpen = {};
+  document.querySelectorAll(".mode").forEach(function (m) { m.classList.toggle("on", m.dataset.mode === "quiz"); });
+  stopSpeech();
+  syncTabs(); syncLv(); syncStat();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function exitReview() {
+  reviewMode = false;
+  pinId = null; idx = 0; revealedNote = false;
+  stopSpeech();
+  render();
+}
+
+function renderReviewCard() {
+  const host = document.getElementById("rvHost");
+  if (!host) return;
+  if (reviewMode) {
+    const rest = dueList().length;
+    host.innerHTML = '<div class="rv-bar">🔁 24시간 복습' +
+      (rest ? ' · 남은 <b>' + rest + '</b>문제' : ' · 오늘 몫은 끝났어요') +
+      '<button type="button" id="rvExit">복습 나가기</button></div>';
+    return;
+  }
+  const due = dueList();
+  if (!due.length || rvDismissed) { host.innerHTML = ""; return; }
+  const n = Math.min(due.length, REVIEW_CAP);
+  host.innerHTML =
+    '<div class="rv-card">' +
+      '<div class="rv-h"><b>🔁 오늘의 24시간 복습 <span class="rv-cap">(최대 ' + REVIEW_CAP + '문제)</span></b>' +
+        '<span class="rv-stamp">24h</span></div>' +
+      '<p class="rv-p">24시간이 지난 미숙달 오답 <b>' + due.length + '문제</b>가 기다리고 있어요. ' +
+        (due.length > REVIEW_CAP ? '가장 오래된 ' + REVIEW_CAP + '문제부터 풀어 보세요.' : '가장 오래된 것부터 풀면 기억이 굳지 않아요.') +
+        ' 맞혀서 숙달되면 이 큐에서 빠집니다.</p>' +
+      '<div class="rv-act">' +
+        '<button type="button" class="rv-go" id="rvStart">복습 ' + n + '문제 풀기</button>' +
+        '<button type="button" class="rv-later" id="rvLater">나중에</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderCauseSummary() {
+  const host = document.getElementById("causeHost");
+  if (!host) return;
+  if (area !== "wrong" || reviewMode) { host.innerHTML = ""; return; }
+  const wrongList = ALL.filter(function (q) { return getStatus(q.id) === "wrong"; });
+  if (!wrongList.length) { host.innerHTML = ""; return; }
+  const cnt = causeCounts(wrongList);
+  let tagged = 0;
+  CAUSES.forEach(function (c) { tagged += cnt[c.k]; });
+  let top = "", topN = 0;
+  CAUSES.forEach(function (c) { if (cnt[c.k] > topN) { topN = cnt[c.k]; top = c.k; } });
+  let chips = '<button type="button" class="cs-chip' + (causeFilter === "all" ? " on" : "") + '" data-cause="all">' +
+    '전체 <span class="c">' + wrongList.length + '</span></button>';
+  chips += CAUSES.map(function (c) {
+    return '<button type="button" class="cs-chip' + (causeFilter === c.k ? " on" : "") + (top === c.k ? " top" : "") + '" data-cause="' + c.k + '">' +
+      '<i></i>' + c.label + ' <span class="c">' + cnt[c.k] + '</span></button>';
+  }).join("");
+  const note = top
+    ? '가장 많은 원인은 <b>' + CAUSE_MAP[top].label + '</b>(' + topN + '문항) — ' + CAUSE_MAP[top].tip
+    : '아직 원인을 태그하지 않았어요. 틀린 문항 해설 아래에서 원인을 하나만 눌러 두면 어디서 자꾸 새는지 보여요.';
+  host.innerHTML =
+    '<div class="cause-sum">' +
+      '<div class="cs-head">오답 원인 <span>태그 ' + tagged + ' · 오답 ' + wrongList.length + '</span></div>' +
+      '<div class="cs-chips">' + chips + '</div>' +
+      '<p class="cs-note">' + note + '</p>' +
+    '</div>';
+}
+
+function syncReviewChrome() {
+  renderReviewCard();
+  renderCauseSummary();
+  ["lvfilter", "statfilter"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = reviewMode;
+  });
+  const pw = document.querySelector(".parts-wrap");
+  if (pw) pw.hidden = reviewMode;
+  const res = document.getElementById("btnResume");
+  if (res) res.hidden = reviewMode;
+  const modes = document.querySelector(".modes");
+  if (modes) modes.hidden = reviewMode;
+}
+
+/* ---------- 기록 백업 / 복원 ---------- */
+const BACKUP_APP = "jpt-practice-app";
+const BACKUP_KIND = "jpt-record-backup";
+/* 문제 데이터 캐시는 사람의 기록이 아니고, 되살리면 내용이 옛것으로 돌아가므로 백업에서 뺍니다 */
+const BACKUP_SKIP = ["jpt_data_cache", "jpt_data_checked_at"];
+let pendingRestore = null;
+
+function escHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function utilMsg(t) {
+  const el = document.getElementById("utilMsg");
+  if (el) el.textContent = t;
+}
+function storeKeys() {
+  const out = [];
+  try {
+    const ls = window.localStorage;
+    for (let i = 0; i < ls.length; i++) {
+      const k = ls.key(i);
+      if (k && out.indexOf(k) < 0) out.push(k);
+    }
+  } catch (e) { /* 저장소가 막힌 웹뷰면 메모리 쪽만 */ }
+  Object.keys(_lsMem).forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
+  return out;
+}
+function backupKeys() {
+  const keys = {};
+  storeKeys().forEach(function (k) {
+    if (k.indexOf("jpt_") !== 0) return;
+    if (BACKUP_SKIP.indexOf(k) >= 0) return;
+    const v = lsGet(k);
+    if (typeof v === "string") keys[k] = v;
+  });
+  return keys;
+}
+function backupPayload() {
+  const keys = backupKeys();
+  const ks = Object.keys(keys);
+  return {
+    app: BACKUP_APP,
+    kind: BACKUP_KIND,
+    format: 1,
+    exportedAt: new Date().toISOString(),
+    counts: {
+      questions: ALL.length,
+      answered: num("jpt_answered", 0),
+      correct: num("jpt_correct", 0),
+      statuses: ks.filter(function (k) { return k.indexOf("jpt_status_") === 0; }).length,
+      causes: ks.filter(function (k) { return k.indexOf("jpt_cause_") === 0; }).length,
+      queue: ks.filter(function (k) { return k.indexOf("jpt_review_") === 0; }).length
+    },
+    excluded: BACKUP_SKIP.slice(),
+    keys: keys
+  };
+}
+function stampName(d) {
+  const p = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function downloadJSON(name, obj) {
+  try {
+    if (typeof Blob !== "function" || typeof URL === "undefined" || !URL.createObjectURL) return false;
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 5000);
+    return true;
+  } catch (e) { return false; }
+}
+function doBackup(label) {
+  const payload = backupPayload();
+  const n = Object.keys(payload.keys).length;
+  if (!n) {
+    utilMsg("아직 저장된 학습 기록이 없어요. 문제를 몇 개 풀고 다시 백업해 주세요.");
+    return false;
+  }
+  const name = "jpt-backup-" + stampName(new Date()) + ".json";
+  const ok = downloadJSON(name, payload);
+  utilMsg(ok
+    ? label + " · 기록 " + n + "개를 " + name + " 으로 내려받았어요. 파일 앱·드라이브에 옮겨 두면 폰을 바꿔도 살릴 수 있습니다."
+    : "백업 파일을 만들지 못했어요. 이 화면이 파일 내려받기를 막고 있을 수 있어요.");
+  return ok;
+}
+function validateBackup(obj) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+  let src = null, meta = null;
+  if (obj.keys && typeof obj.keys === "object" && !Array.isArray(obj.keys)) {
+    if (obj.app && obj.app !== BACKUP_APP) return null;
+    src = obj.keys;
+    meta = obj;
+  } else {
+    /* 혹시 키만 늘어놓은 JSON이면 그것도 JPT 기록으로 봐 줍니다 */
+    const ks = Object.keys(obj);
+    if (ks.length && ks.every(function (k) { return k.indexOf("jpt_") === 0 && typeof obj[k] === "string"; })) {
+      src = obj;
+    }
+  }
+  if (!src) return null;
+  const clean = {};
+  Object.keys(src).forEach(function (k) {
+    if (k.indexOf("jpt_") !== 0) return;
+    if (BACKUP_SKIP.indexOf(k) >= 0) return;
+    if (!/^jpt_[A-Za-z0-9_.:-]{1,90}$/.test(k)) return;
+    const v = src[k];
+    if (typeof v !== "string" || v.length > 200000) return;
+    clean[k] = v;
+  });
+  if (!Object.keys(clean).length) return null;
+  return {
+    keys: clean,
+    exportedAt: meta && typeof meta.exportedAt === "string" ? meta.exportedAt : "",
+    counts: meta && meta.counts && typeof meta.counts === "object" ? meta.counts : null
+  };
+}
+function fmtBackupDate(iso) {
+  const t = Date.parse(iso);
+  if (!isFinite(t)) return "";
+  const d = new Date(t);
+  const p = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate()) +
+    " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function showRestorePanel(info, fileName) {
+  pendingRestore = info;
+  const box = document.getElementById("restorePanel");
+  if (!box) return;
+  const n = Object.keys(info.keys).length;
+  const when = info.exportedAt ? fmtBackupDate(info.exportedAt) : "";
+  const c = info.counts || {};
+  const bits = [];
+  if (typeof c.statuses === "number") bits.push("풀이 " + c.statuses);
+  if (typeof c.causes === "number") bits.push("원인 태그 " + c.causes);
+  if (typeof c.queue === "number") bits.push("복습 시각 " + c.queue);
+  box.innerHTML =
+    '<div class="restore-panel">' +
+      '<h3>📥 이 백업으로 복원할까요?</h3>' +
+      '<p><b>' + escHtml(fileName) + '</b><br>기록 <b>' + n + '개</b>' +
+        (when ? ' · ' + when + ' 백업' : '') + (bits.length ? ' · ' + bits.join(' · ') : '') + '</p>' +
+      '<p>지금 기록 위에 덮어씁니다. <b>복원 직전에 지금 기록을 자동으로 백업 파일로 내려받아</b> 두니, 마음에 안 들면 그 파일로 되돌리면 됩니다.</p>' +
+      '<div class="rp-act">' +
+        '<button type="button" class="go" id="rpGo">이 백업으로 복원</button>' +
+        '<button type="button" id="rpCancel">취소</button>' +
+      '</div>' +
+    '</div>';
+}
+function applyRestore(info) {
+  const keys = info.keys;
+  const n = Object.keys(keys).length;
+  doBackup("복원 전 자동 백업");   /* 덮어쓰기 직전에 현재 기록을 먼저 내려받습니다 */
+  /* 백업에 없는 jpt_ 기록은 지워 '그때 상태 그대로'로 되돌립니다 */
+  storeKeys().forEach(function (k) {
+    if (k.indexOf("jpt_") !== 0) return;
+    if (BACKUP_SKIP.indexOf(k) >= 0) return;
+    if (!Object.prototype.hasOwnProperty.call(keys, k)) lsDel(k);
+  });
+  Object.keys(keys).forEach(function (k) { lsSet(k, keys[k]); });
+  /* 화면·세션 상태도 복원된 기록에 맞춰 초기화 */
+  Object.keys(answers).forEach(function (k) { delete answers[k]; });
+  Object.keys(counted).forEach(function (k) { delete counted[k]; });
+  pinId = null; idx = 0; revealedNote = false; scriptOpen = {};
+  reviewMode = false; causeFilter = "all"; rvDismissed = false;
+  ssSet("jpt_cause_filter", "all");
+  stopSpeech();
+  syncTabs(); syncLv(); syncStat(); renderBubs(); render();
+  utilMsg("복원 완료 · 기록 " + n + "개를 되살렸어요. 복원 전 기록은 자동 백업 파일로 내려받았습니다.");
+  const box = document.getElementById("restorePanel");
+  if (box) box.innerHTML = "";
+  pendingRestore = null;
+}
+
+/* ---------- 화면 이벤트 ---------- */
+document.getElementById("rvHost").addEventListener("click", function (e) {
+  if (e.target.closest("#rvStart")) { startReview(); return; }
+  if (e.target.closest("#rvLater")) {
+    rvDismissed = true;
+    renderReviewCard();
+    return;
+  }
+  if (e.target.closest("#rvExit")) { exitReview(); return; }
+});
+document.getElementById("causeHost").addEventListener("click", function (e) {
+  const b = e.target.closest(".cs-chip");
+  if (!b) return;
+  causeFilter = CAUSE_MAP[b.dataset.cause] ? b.dataset.cause : "all";
+  ssSet("jpt_cause_filter", causeFilter);
+  pinId = null; idx = 0; revealedNote = false;
+  stopSpeech();
+  render();
+});
+document.getElementById("btnBackup").addEventListener("click", function () {
+  doBackup("백업 완료");
+});
+document.getElementById("btnRestore").addEventListener("click", function () {
+  const box = document.getElementById("restorePanel");
+  if (box) box.innerHTML = "";
+  pendingRestore = null;
+  utilMsg("내려받아 둔 jpt-backup-날짜.json 파일을 고르면 복원을 시작할 수 있어요.");
+  const inp = document.getElementById("restoreFile");
+  if (inp) inp.click();
+});
+document.getElementById("restorePanel").addEventListener("click", function (e) {
+  if (e.target.closest("#rpCancel")) {
+    pendingRestore = null;
+    const box = document.getElementById("restorePanel");
+    if (box) box.innerHTML = "";
+    utilMsg("복원을 취소했어요. 지금 기록은 그대로입니다.");
+    return;
+  }
+  if (e.target.closest("#rpGo") && pendingRestore) applyRestore(pendingRestore);
+});
+document.getElementById("restoreFile").addEventListener("change", function () {
+  const input = this;
+  const f = input.files && input.files[0];
+  if (!f) return;
+  if (f.size > 4 * 1024 * 1024) {
+    utilMsg("파일이 너무 커요(4MB 초과). JPT 백업 파일이 맞는지 확인해 주세요.");
+    input.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function () {
+    input.value = "";
+    let obj = null;
+    try { obj = JSON.parse(String(reader.result || "")); } catch (e) { obj = null; }
+    const info = validateBackup(obj);
+    const box = document.getElementById("restorePanel");
+    if (!info) {
+      pendingRestore = null;
+      if (box) box.innerHTML = "";
+      utilMsg("이 파일은 JPT 학습장 백업 파일이 아니에요. jpt-backup-날짜.json 파일을 골라 주세요.");
+      return;
+    }
+    showRestorePanel(info, f.name);
+  };
+  reader.onerror = function () {
+    input.value = "";
+    utilMsg("파일을 읽지 못했어요. 다시 시도해 주세요.");
+  };
+  reader.readAsText(f, "utf-8");
+});
+
 /* 기기별 기억(탭·모드) — sessionStorage가 막혀 있어도 앱이 살아 있게 */
 const _mem = {};
 function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return _mem[k] || null; } }
@@ -7731,8 +8280,12 @@ function scopeList() {
   return base;
 }
 function getList() {
-  let base = scopeList();
-  if (statFilter !== "all") base = base.filter(q => getStatus(q.id) === statFilter);
+  let base = reviewMode ? reviewQueue() : scopeList();
+  if (!reviewMode) {
+    if (statFilter !== "all") base = base.filter(q => getStatus(q.id) === statFilter);
+    /* 오답 노트에서 원인별 모아보기 */
+    if (area === "wrong" && causeFilter !== "all") base = base.filter(q => causeOf(q.id) === causeFilter);
+  }
   /* 답한 문항이 '안 푼 문제' 목록에서 빠져도 그 자리에 남겨 피드백을 보여 줍니다 */
   if (pinId) {
     const pq = ALL.find(x => x.id === pinId);
@@ -8159,6 +8712,7 @@ function renderQuiz(q, list) {
             : '<button class="mini js-towrong">다시 볼래요로 담기</button>') +
           '<button class="mini js-retry">한 번 더 풀기</button>' +
         "</div>" +
+        (ok ? "" : causeTagsHTML(q)) +
       "</div>";
   }
 
@@ -8173,6 +8727,7 @@ function renderQuiz(q, list) {
       (q.stem ? '<p class="stem">' + q.stem + "</p>" : "") +
       '<div class="opts">' + opts + "</div>" +
       fb +
+      (!done && getStatus(q.id) === "wrong" ? causeTagsHTML(q) : "") +
       '<div class="nav-row">' +
         '<button class="nav-btn" id="btnPrev">← 이전</button>' +
         '<span class="pos-txt">' + (idx + 1) + " / " + list.length + "</span>" +
@@ -8234,12 +8789,19 @@ function render() {
   if (exBox) exBox.hidden = !examOn;
   if (examOn) { renderExam(); return; }
 
+  /* 24시간 복습 카드·오답 원인 요약·복습 중 필터 감추기 */
+  syncReviewChrome();
+
   const list = getList();
   const stage = document.getElementById("stage");
 
   if (list.length === 0) {
     hereId = null;
-    stage.innerHTML = area === "wrong" && statFilter === "unseen"
+    stage.innerHTML = reviewMode
+      ? renderEmpty("오늘 복습 끝!", "24시간이 지난 오답을 다 풀었어요. 맞힌 문항은 '외웠어요'로 바뀌어 큐에서 빠졌습니다.<br>새로 틀린 문제는 24시간 뒤에 다시 올라옵니다.")
+      : area === "wrong" && causeFilter !== "all"
+      ? renderEmpty("이 원인으로 태그된 오답이 없어요", "위 <b>전체</b>를 누르면 오답 노트 전체가 나옵니다. 원인은 틀린 문항의 해설 아래에서 태그할 수 있어요.")
+      : area === "wrong" && statFilter === "unseen"
       ? renderEmpty("오답 노트에는 안 푼 문제가 없어요", "오답 노트는 이미 틀린 문제만 모입니다. 위 <b>전체</b> 탭으로 돌아가면 안 푼 문제가 나옵니다.")
       : statFilter === "unseen"
       ? renderEmpty("지금 조건은 다 풀었어요", "이 영역의 문항을 모두 풀었습니다. <b>전체</b>로 바꾸면 다른 영역의 안 푼 문제가 나오고,<br>위 <b>▶ 이어서 풀기</b>를 누르면 알아서 찾아 갑니다.")
@@ -8252,7 +8814,7 @@ function render() {
     const q = list[idx];
     hereId = q.id;
     page = Math.floor(idx / PAGE_SIZE);
-    stage.innerHTML = mode === "quiz" ? renderQuiz(q, list) : renderNote(q, list);
+    stage.innerHTML = (reviewMode || mode === "quiz") ? renderQuiz(q, list) : renderNote(q, list);
   }
   renderPager(list);
   singleLineNote(list);
@@ -8262,6 +8824,7 @@ function render() {
 /* 세트(15문항) 이동 줄 */
 function renderPager(list) {
   const box = document.getElementById("pager");
+  if (reviewMode) { box.className = "pager"; box.innerHTML = ""; return; }
   const pages = Math.ceil(list.length / PAGE_SIZE);
   if (pages <= 1) { box.className = "pager"; box.innerHTML = ""; return; }
   const cur = Math.min(Math.floor(idx / PAGE_SIZE), pages - 1);
@@ -8303,6 +8866,8 @@ function renderPager(list) {
 function singleLineNote(list) {
   const bits = [];
   if (lvlFilter !== "all") bits.push(LVL_NAME[lvlFilter]);
+  if (area === "wrong" && causeFilter !== "all" && CAUSE_MAP[causeFilter]) bits.push(CAUSE_MAP[causeFilter].label);
+  if (reviewMode) bits.push("24시간 복습");
   if (statFilter === "unseen") bits.push("안 푼 문제");
   if (statFilter === "wrong") bits.push("오답만");
   const tail = bits.length ? " · 지금 " + bits.join(" · ") + " " + list.length + "문항" : "";
@@ -8340,8 +8905,8 @@ function answer(q, i) {
     }
   }
   /* 상태는 재시도로 올릴 수만 있게: 틀렸다 맞히면 mastered, 맞혔다 틀려도 mastered 유지 */
-  if (ok) setStatus(q.id, "mastered");
-  else if (getStatus(q.id) !== "mastered") setStatus(q.id, "wrong");
+  if (ok) { setStatus(q.id, "mastered"); clearReview(q.id); }
+  else if (getStatus(q.id) !== "mastered") { setStatus(q.id, "wrong"); touchReview(q.id); }
   pinId = q.id;
   pinPos = idx;
   stopSpeech();
@@ -8353,6 +8918,14 @@ document.getElementById("stage").addEventListener("click", e => {
   if (opt && !opt.disabled) {
     const list = getList();
     answer(list[idx], parseInt(opt.dataset.i, 10));
+    return;
+  }
+  const cchip = e.target.closest(".cchip");
+  if (cchip) {
+    const q = getList()[idx];
+    if (!q) return;
+    setCause(q.id, cchip.dataset.cause);
+    render();
     return;
   }
   if (e.target.closest("#btnSpeak")) {
@@ -8409,7 +8982,10 @@ document.getElementById("stage").addEventListener("click", e => {
     const cur = list[idx];
     if (!cur) return;
     const target = list[idx + 1] || null;
-    setStatus(cur.id, e.target.closest("#btnMastered") ? "mastered" : "wrong");
+    const toMastered = !!e.target.closest("#btnMastered");
+    setStatus(cur.id, toMastered ? "mastered" : "wrong");
+    if (toMastered) clearReview(cur.id);
+    else if (getStatus(cur.id) === "wrong") touchReview(cur.id);
     pinId = null;
     const after = getList();
     idx = target ? after.indexOf(target) : 0;
@@ -8421,6 +8997,7 @@ document.getElementById("stage").addEventListener("click", e => {
   if (e.target.closest(".js-towrong")) {
     const list = getList();
     setStatus(list[idx].id, "wrong");
+    touchReview(list[idx].id);
     render();
     return;
   }
@@ -8443,6 +9020,9 @@ document.getElementById("areas").addEventListener("click", e => {
   area = b.dataset.area;
   part = "none";
   statFilter = area === "wrong" ? "all" : statFilter;
+  reviewMode = false;
+  causeFilter = "all";
+  ssSet("jpt_cause_filter", causeFilter);
   ssSet("jpt_area", area);
   ssSet("jpt_part2", part);
   ssSet("jpt_stat", statFilter);
