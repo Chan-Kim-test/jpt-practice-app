@@ -131,10 +131,10 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v5 cache, network-first navigation, and v1.0.1-v1.0.4 invariants
+// 9. Check sw.js Range guard, v6 cache, network-first navigation, and v1.0.1-v1.0.5 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v5'), 'sw.js CACHE_NAME must be bumped to v5');
+assert.ok(swText.includes('jpt-practice-app-v6'), 'sw.js CACHE_NAME must be bumped to v6');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
 
 assert.ok(
@@ -165,12 +165,40 @@ assert.ok(
   js.includes('function encodePcmWavBlob(') &&
     js.includes('function buildQuestionClip(') &&
     js.includes('function verifyFixedPackLayout(') &&
-    js.includes('const APP_VERSION = "1.0.4"') &&
+    js.includes('const APP_VERSION = "1.0.5"') &&
     js.includes('loading="lazy" decoding="async"'),
-  'Standalone PCM WAV audio engine, APP_VERSION 1.0.4, and lazy image decoding must be present'
+  'Standalone PCM WAV audio engine, APP_VERSION 1.0.5, and lazy image decoding must be present'
 );
 
-// 10. Unit-test normalizeGhToken sanitization against non-ISO-8859-1 chars & fine-grained PATs
+// 10. Check persistent Android signing configuration & keystore safety invariants
+const gradleText = fs.readFileSync(path.join(ROOT, 'android/app/build.gradle'), 'utf8');
+assert.ok(
+  gradleText.includes('signingConfigs') && gradleText.includes('ANDROID_KEYSTORE_FILE'),
+  'android/app/build.gradle must configure signingConfigs with ANDROID_KEYSTORE_FILE'
+);
+const releaseWf = fs.readFileSync(path.join(ROOT, '.github/workflows/release-android-apk.yml'), 'utf8');
+assert.ok(
+  releaseWf.includes('assembleRelease') &&
+    releaseWf.includes('ANDROID_KEYSTORE_BASE64') &&
+    releaseWf.includes('apksigner'),
+  'release-android-apk.yml must build signed assembleRelease with ANDROID_KEYSTORE_BASE64 and verify via apksigner'
+);
+const gitignoreText = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
+for (const pat of ['*.keystore', '*.jks', '*.p12']) {
+  assert.ok(gitignoreText.includes(pat), `.gitignore must exclude ${pat}`);
+}
+function scanNoKeystores(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === 'dist') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) scanNoKeystores(full);
+    else assert.ok(!/\.(keystore|jks|p12)$/i.test(entry.name), `Keystore file must not be inside repo: ${full}`);
+  }
+}
+scanNoKeystores(ROOT);
+if (fs.existsSync(path.join(ROOT, 'android'))) scanNoKeystores(path.join(ROOT, 'android'));
+
+// 11. Unit-test normalizeGhToken sanitization against non-ISO-8859-1 chars & fine-grained PATs
 const normMatch = js.match(/function normalizeGhToken\(raw\)\s*\{[\s\S]*?\n\}/);
 assert.ok(normMatch, 'normalizeGhToken helper must exist');
 const normCtx = {};
@@ -193,4 +221,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, v1.0.4 Gist fix, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, v1.0.5 fixed APK signing, scripts, PWA, Capacitor)');

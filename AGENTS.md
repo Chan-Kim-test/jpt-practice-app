@@ -26,7 +26,7 @@
 - **Android APK Releases**: `https://github.com/Chan-Kim-test/jpt-practice-app/releases/latest`
   - Capacitor ID: `com.jptcoach.app` (`capacitor.config.json`, `webDir: "dist"`).
   - `scripts/build-web.mjs`가 루트 웹 자산을 `dist/`로 복사하고, `npx cap sync android`가 이를 Android 패키지로 묶습니다.
-  - `.github/workflows/release-android-apk.yml`이 `v*` 태그 푸시 시 Debug APK를 빌드해 `jpt-practice-app-v*.apk` 이름으로 Release를 생성·업로드합니다.
+  - `.github/workflows/release-android-apk.yml`이 `v*` 태그 푸시 시 GitHub Repository Secrets(`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`)의 고정 서명 키와 `ANDROID_CERT_SHA256` 검증을 사용해 Signed Release APK를 빌드하고 `jpt-practice-app-v*.apk` 이름으로 Release를 생성·업로드합니다. `v1.0.5` 이상부터는 동일 서명 키로 덮어쓰기 업데이트되어 `localStorage` 학습 기록과 `jpt_github_token`이 유지됩니다.
 - **원격 OTA 콘텐츠 피드 URL**:
   `https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json`
 - **주간 문제 업데이트 (뮤즈 전담)**:
@@ -51,9 +51,9 @@
 3. **품질 검증**: `npm run verify` 및 `npm run build`를 반드시 통과시킵니다.
 4. **Android APK 릴리즈 갱신 시**:
    - `package.json`의 `version`과 `android/app/build.gradle`의 `versionCode`/`versionName`을 올립니다.
-   - `npx cap sync android`로 웹 자산을 동기화하고, 로컬 Gradle 검증 시 `./gradlew -I init.mirror.gradle assembleDebug --no-daemon`을 사용합니다.
-   - `v*` 태그(예: `v1.0.1`)를 푸시해 `.github/workflows/release-android-apk.yml`이 APK 릴리즈를 생성하도록 합니다.
+   - `npx cap sync android`로 웹 자산을 동기화하고, 로컬 Gradle 검증 시 `./gradlew -I init.mirror.gradle assembleDebug --no-daemon`(서명 환경변수 지정 시 `assembleRelease`)을 사용합니다.
+   - `v*` 태그(예: `v1.0.5`)를 푸시해 `.github/workflows/release-android-apk.yml`이 고정 서명 키로 Signed Release APK 릴리즈를 생성하도록 합니다.
 
 ### D. 보안 및 Git 제외 규칙
-- GitHub PAT(`jpt_github_token`), 각종 API 키, 기타 시크릿·개인 토큰 등 민감 정보는 **절대 코드, 커밋, `questions.json`, JSON 백업 파일(`BACKUP_SKIP` 제외 목록)에 포함하지 않습니다.**
-- `node_modules/`, `dist/`, `*.apk`, `android/local.properties`, `android/app/build/`, `android/app/src/main/assets/public/`는 `.gitignore`를 통해 커밋에서 항상 제외합니다.
+- GitHub PAT(`jpt_github_token`), Android 서명 키스토어(`*.keystore`, `*.jks`, `*.p12`), 키스토어 비밀번호, 각종 API 키, 기타 시크릿·개인 토큰 등 민감 정보는 **절대 코드, 커밋, `questions.json`, JSON 백업 파일(`BACKUP_SKIP` 제외 목록)에 포함하지 않습니다.** (릴리스 서명 키는 GitHub Actions Secrets에만 보관합니다.)
+- `node_modules/`, `dist/`, `*.apk`, `*.keystore`, `*.jks`, `*.p12`, `android/local.properties`, `android/app/build/`, `android/app/src/main/assets/public/`는 `.gitignore`를 통해 커밋에서 항상 제외합니다.
