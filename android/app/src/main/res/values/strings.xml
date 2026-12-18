@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">JPT 실전 학습장</string>
+    <string name="title_activity_main">JPT 실전 학습장</string>
+    <string name="package_name">com.jptcoach.app</string>
+    <string name="custom_url_scheme">com.jptcoach.app</string>
+</resources>

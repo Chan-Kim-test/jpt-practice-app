@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+/**
+ * Static and structural verification suite for JPT 실전 학습장 (PWA + Android APK).
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = process.cwd();
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+
+// 1. Extract and syntax-check <script>
+const scriptMatch = html.match(/<script>([\s\S]*)<\/script>/);
+assert.ok(scriptMatch, 'index.html must contain a <script> block');
+const js = scriptMatch[1];
+new vm.Script(js);
+
+// 2. Check no prompt: links remain
+assert.ok(!/href\s*=\s*["']prompt:/i.test(html), 'index.html must not contain prompt: links');
+
+// 3. Check exSetSession const reassignment fix
+const exSetBlock = js.match(/function exSetSession\(k\)\s*\{[\s\S]*?\n\}/);
+assert.ok(exSetBlock, 'exSetSession function must exist');
+assert.ok(/\blet\s+s\s*=\s*exSetGet\(k\)/.test(exSetBlock[0]), 'exSetSession must declare `let s = exSetGet(k)`');
+assert.ok(!/\bconst\s+s\s*=\s*exSetGet\(k\)/.test(exSetBlock[0]), 'exSetSession must not use `const s`');
+
+// 4. Check savewrong calls touchReview
+assert.ok(
+  /\.js-savewrong[\s\S]*?touchReview\(q\.id\)/.test(js),
+  'Mini exam .js-savewrong must call touchReview(q.id)'
+);
+assert.ok(
+  /\.jsf-savewrong[\s\S]*?touchReview\(q2\.id\)/.test(js),
+  'Full exam .jsf-savewrong must call touchReview(q2.id)'
+);
+
+// 5. Check BACKUP_SKIP excludes sensitive & metadata keys
+const skipMatch = js.match(/const BACKUP_SKIP\s*=\s*(\[[\s\S]*?\]);/);
+assert.ok(skipMatch, 'BACKUP_SKIP must exist');
+const backupSkip = vm.runInNewContext(`(${skipMatch[1]})`);
+for (const reqKey of [
+  'jpt_data_cache',
+  'jpt_data_checked_at',
+  'jpt_github_token',
+  'jpt_github_gist_id',
+  'jpt_cloud_auto',
+  'jpt_cloud_synced_at',
+  'jpt_local_updated_at',
+]) {
+  assert.ok(backupSkip.includes(reqKey), `BACKUP_SKIP must include ${reqKey}`);
+}
+
+// 6. Check DATA_UPDATE points to remote raw GitHub URL
+assert.ok(
+  html.includes('https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json'),
+  'DATA_UPDATE must point to remote raw GitHub questions.json'
+);
+
+// 7. Check all 500 built-in questions, 180 audio, 35 images, sets, CHO_KO intact
+const jsLines = js.split('\n');
+const endDataLine = jsLines.findIndex((l) => l.includes('const _lsMem'));
+assert.ok(endDataLine > 0, 'Could not locate data/state boundary');
+const dataCtx = {};
+vm.runInNewContext(
+  jsLines.slice(0, endDataLine).join('\n') +
+    '\nthis.__data = { ALL, LISTEN_ALL, READ_ALL, ART, CHO_KO };',
+  dataCtx
+);
+const { ALL, LISTEN_ALL, READ_ALL, ART, CHO_KO } = dataCtx.__data;
+assert.equal(ALL.length, 500, 'Expected 500 built-in questions');
+assert.equal(LISTEN_ALL.length, 180, 'Expected 180 listening questions');
+assert.equal(READ_ALL.length, 314, 'Expected 314 reading questions');
+
+const idSet = new Set();
+for (const q of ALL) {
+  assert.ok(!idSet.has(q.id), `Duplicate question ID: ${q.id}`);
+  idSet.add(q.id);
+  assert.ok(Array.isArray(q.choices) && q.choices.length >= 3 && q.choices.length <= 4, `Bad choices: ${q.id}`);
+  assert.ok(Number.isInteger(q.a) && q.a >= 0 && q.a < q.choices.length, `Bad answer index: ${q.id}`);
+}
+
+const audioFiles = new Set(fs.readdirSync(path.join(ROOT, 'audio')));
+const imageFiles = new Set(fs.readdirSync(path.join(ROOT, 'images')));
+const packMatch = js.match(/const AUDIO_PACK\s*=\s*(\{[\s\S]*?\});/);
+assert.ok(packMatch, 'AUDIO_PACK must exist');
+const AUDIO_PACK = vm.runInNewContext(`(${packMatch[1]})`);
+
+assert.equal(Object.keys(ART).length, 35, 'Expected 35 Part 1 ART scenes');
+for (const key of Object.keys(ART)) {
+  assert.ok(imageFiles.has(`${key}.svg`), `Missing illustration: images/${key}.svg`);
+}
+
+for (const q of ALL) {
+  if (q.art || q.listen) {
+    const pk = AUDIO_PACK[q.id];
+    const file = pk ? `pack-${pk[0]}.mp3` : `${q.id}.mp3`;
+    assert.ok(audioFiles.has(file), `Missing audio for ${q.id}: audio/${file}`);
+  }
+  if (q.part === 'P1' || q.part === 'P2') {
+    for (const c of q.choices) {
+      assert.ok(Boolean(CHO_KO[c]), `Missing CHO_KO translation for ${q.id}: ${c}`);
+    }
+  }
+}
+
+for (const [name, count, len] of [['EX_SET_IDS', 10, 32], ['FULL_SET_IDS', 5, 200]]) {
+  const sm = js.match(new RegExp(`const ${name}\\s*=\\s*(\\[[\\s\\S]*?\\]);`));
+  assert.ok(sm, `${name} must exist`);
+  const arr = vm.runInNewContext(`(${sm[1]})`);
+  assert.equal(arr.length, count, `${name} must have ${count} sets`);
+  arr.forEach((set, idx) => {
+    assert.equal(set.length, len, `${name} set ${idx + 1} must have ${len} questions`);
+    const seen = new Set();
+    for (const id of set) {
+      assert.ok(idSet.has(id), `${name} references unknown id ${id}`);
+      assert.ok(!seen.has(id), `${name} set ${idx + 1} has duplicate id ${id}`);
+      seen.add(id);
+    }
+  });
+}
+
+// 8. Check PWA manifest, questions.json, icons, and Capacitor config
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
+assert.ok(manifest.name && manifest.short_name && Array.isArray(manifest.icons), 'Invalid manifest.webmanifest');
+const qJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'questions.json'), 'utf8'));
+assert.ok(typeof qJson.version === 'number' && Array.isArray(qJson.questions), 'Invalid questions.json');
+assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-192.png')), 'Missing icons/icon-192.png');
+assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/icon-512.png');
+const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
+assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
+
+// 9. Check sw.js Range guard and Node/Python script syntax
+const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
+
+execFileSync('node', ['--check', 'scripts/build-web.mjs', 'scripts/weekly-content-updater.mjs', 'sw.js'], {
+  cwd: ROOT,
+  stdio: 'inherit',
+});
+execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py', 'scripts/generate-ota-audio.py'], {
+  cwd: ROOT,
+  stdio: 'inherit',
+});
+
+console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, scripts, PWA, Capacitor)');

@@ -1,0 +1,13 @@
+{
+  "appId": "com.jptcoach.app",
+  "appName": "JPT 실전 학습장",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

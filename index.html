@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>JPT 실전 학습장</title>
+<meta name="description" content="청해 Part 1~4 + 독해 Part 5~8 500문항, 실전 모의고사, 24시간 복습 큐, 오답 원인 분석, 클라우드 백업">
+<meta name="theme-color" content="#C2382B" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161B" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=JetBrains+Mono:wght@500;600;700&family=Jua&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #F3EFE3;
@@ -56,7 +70,7 @@
   .wrap {
     max-width: 1080px;
     margin: 0 auto;
-    padding: 16px 14px calc(34px + env(safe-area-inset-bottom));
+    padding: calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
     display: flex; flex-direction: column; gap: 13px;
   }
 
@@ -804,7 +818,7 @@
   :root { --ink2: #4E5566; --rule: #CFC4A6; }
   @media (prefers-color-scheme: dark) { :root { --ink2: #B4BCCB; --rule: #3A4150; } }
   body { font-size: 15.5px; line-height: 1.65; }
-  .wrap { padding: 18px 15px calc(38px + env(safe-area-inset-bottom)); gap: 15px; }
+  .wrap { padding: calc(18px + env(safe-area-inset-top)) calc(15px + env(safe-area-inset-right)) calc(38px + env(safe-area-inset-bottom)) calc(15px + env(safe-area-inset-left)); gap: 15px; }
   .masthead h1 { font-size: 24px; }
   .masthead p { font-size: 12.5px; line-height: 1.5; }
   .goal-note, .tab-note { font-size: 12.5px; line-height: 1.65; }
@@ -975,6 +989,141 @@
     border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
   }
   .rp-act .go { background: var(--shu); border-color: var(--shu); color: #fff; }
+
+  /* ===== 시험일(D-Day) & 오늘의 학습 루틴 ===== */
+  .dday-btn {
+    margin-left: auto; flex-shrink: 0;
+    font-family: inherit; font-size: 11.5px; font-weight: 700; line-height: 1.25;
+    padding: 5px 10px; min-height: 30px; border-radius: 6px; cursor: pointer;
+    border: 1px dashed var(--ai); background: var(--ai-soft); color: var(--ai);
+  }
+  .dday-btn.set { border-style: solid; background: var(--ai); color: var(--paper); font-family: var(--mono); }
+  .dday-btn.urgent { border-style: solid; border-color: var(--shu); background: var(--shu); color: #fff; font-family: var(--mono); }
+  .dday-editor {
+    margin: 0 0 9px; padding: 9px 10px; border-radius: 10px;
+    background: var(--paper2); border: 1px solid var(--rule);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  }
+  .dday-editor input[type="date"] {
+    flex: 1 1 140px; min-width: 0; min-height: 40px; padding: 6px 10px;
+    border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+    font-family: var(--mono); font-size: 13px;
+  }
+  .dday-editor button {
+    font-family: inherit; font-size: 12px; font-weight: 700; min-height: 40px;
+    padding: 7px 11px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  }
+  .dday-editor .de-save { background: var(--ai); border-color: var(--ai); color: #fff; }
+  .dday-editor .de-clear { color: var(--shu); border-color: var(--shu); background: transparent; }
+
+  body.exam-mode .routine-box, body.exam-mode #cloudNoticeHost { display: none; }
+  .routine-box {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 14px;
+    padding: 11px 14px 12px; box-shadow: var(--shadow);
+  }
+  .rt-head {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    cursor: pointer; user-select: none;
+  }
+  .rt-title { font-family: var(--disp); font-size: 14px; font-weight: 700; }
+  .rt-stat {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--matcha);
+    background: var(--matcha-soft); padding: 2px 8px; border-radius: 999px;
+  }
+  .rt-toggle {
+    margin-left: auto; font-family: inherit; font-size: 11.5px; font-weight: 700;
+    padding: 5px 10px; min-height: 32px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper2); color: var(--ink2);
+  }
+  .rt-bar {
+    height: 4px; margin-top: 8px; border-radius: 99px; background: var(--paper2); overflow: hidden;
+  }
+  .rt-bar i { display: block; height: 100%; width: 0; background: var(--matcha); border-radius: 99px; transition: width .25s ease; }
+  .rt-list {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 6px; margin-top: 9px;
+  }
+  .rt-item {
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    font-family: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.4;
+    padding: 9px 11px; min-height: 42px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  }
+  .rt-item:active { transform: scale(.99); }
+  .rt-chk {
+    flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px;
+    border: 1.5px solid var(--rule); display: grid; place-items: center;
+    font-size: 11px; font-weight: 900; color: #fff; background: var(--paper2);
+  }
+  .rt-item.done { border-color: var(--matcha); background: var(--matcha-soft); color: var(--matcha); }
+  .rt-item.done .rt-chk { border-color: var(--matcha); background: var(--matcha); }
+
+  /* ===== 클라우드 백업 & 새 데이터 알림 ===== */
+  .cloud-notice {
+    position: relative; overflow: hidden; background: var(--paper);
+    border: 1px solid var(--ai); border-radius: 14px;
+    padding: 12px 14px 13px 17px; box-shadow: var(--shadow);
+  }
+  .cloud-notice::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ai); }
+  .cloud-notice h3 { margin: 0 0 4px; font-family: var(--disp); font-size: 14px; color: var(--ai); }
+  .cloud-notice p { margin: 0 0 9px; font-size: 12.5px; line-height: 1.55; color: var(--ink2); }
+  .cloud-notice p b { color: var(--ink); }
+  .cn-act { display: flex; gap: 7px; }
+  .cn-act button {
+    font-family: inherit; font-size: 12.5px; font-weight: 800; min-height: 42px;
+    padding: 8px 12px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink2);
+  }
+  .cn-act .cn-go { flex: 1; background: var(--ai); border-color: var(--ai); color: #fff; }
+
+  .cloud-card {
+    text-align: left; background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .cloud-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    list-style: none; cursor: pointer; font-size: 12.5px; font-weight: 800; min-height: 28px;
+  }
+  .cloud-head::-webkit-details-marker { display: none; }
+  .cloud-pill {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--paper2); color: var(--ink2); border: 1px solid var(--rule);
+  }
+  .cloud-pill.ok { background: var(--matcha-soft); color: var(--matcha); border-color: var(--matcha); }
+  .cloud-pill.busy { background: var(--ai-soft); color: var(--ai); border-color: var(--ai); }
+  .cloud-pill.err { background: var(--shu-soft); color: var(--shu); border-color: var(--shu); }
+  .cloud-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+  .cloud-lbl { display: block; font-size: 11px; font-weight: 700; color: var(--ink2); margin-bottom: 5px; }
+  .cloud-tok-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cloud-input {
+    flex: 1 1 140px; min-width: 0; min-height: 40px; padding: 7px 10px;
+    border-radius: 8px; border: 1px solid var(--rule); background: var(--paper2); color: var(--ink);
+    font-family: var(--mono); font-size: 12px;
+  }
+  .cloud-link {
+    flex-shrink: 0; text-decoration: none; font-size: 11.5px; font-weight: 700;
+    padding: 8px 10px; min-height: 40px; display: inline-flex; align-items: center;
+    border-radius: 8px; border: 1px solid var(--ai); background: var(--ai-soft); color: var(--ai);
+  }
+  .cloud-check {
+    display: flex; align-items: center; gap: 7px; margin: 9px 0 0;
+    font-size: 12px; font-weight: 600; color: var(--ink); cursor: pointer;
+  }
+  .cloud-check input { width: 17px; height: 17px; accent-color: var(--ai); }
+  .cloud-acts { display: flex; gap: 6px; margin-top: 9px; }
+  .cloud-acts button {
+    flex: 1 1 0; min-width: 0; font-family: inherit; font-size: 12px; font-weight: 700;
+    min-height: 42px; padding: 8px 6px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper2); color: var(--ink);
+  }
+  .cloud-acts button:first-child { background: var(--ai); border-color: var(--ai); color: #fff; }
+  .cloud-acts button:disabled { opacity: .55; cursor: default; }
+  .cloud-msg { margin: 8px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink2); word-break: break-word; }
+  .cloud-msg code { font-family: var(--mono); font-size: 10.5px; background: var(--paper2); padding: 1px 4px; border-radius: 4px; }
+  .util-sub { margin-top: 6px; }
+  .util-sub button { font-size: 12px; min-height: 38px; background: transparent; }
 </style>
 </head>
 <body>
@@ -997,6 +1146,13 @@
     <div class="goal-row">
       <span class="goal-badge">1차 목표 <b>620</b>점 · 회사 인증 3급</span>
       <span class="goal-badge dim">최종 <b>860</b> · 1급</span>
+      <button type="button" class="dday-btn" id="btnDday">📅 시험일 설정</button>
+    </div>
+    <div class="dday-editor" id="ddayEditor" hidden>
+      <input type="date" id="ddayInput" aria-label="JPT 시험 날짜">
+      <button type="button" class="de-save" id="ddaySave">저장</button>
+      <button type="button" class="de-clear" id="ddayClear">지우기</button>
+      <button type="button" class="de-cancel" id="ddayCancel">닫기</button>
     </div>
     <div class="lvls">
       <div class="lvl">
@@ -1017,6 +1173,9 @@
     </div>
     <p class="goal-note" id="goalNote">N4 기초를 다 외우면 620점대 감각이 잡히고, N3 핵심까지 넘기면 700점 이상, 고급까지 끝내면 860점을 노릴 수 있어요. (JPT는 급수제가 아니라 990점 만점 점수제)</p>
   </section>
+
+  <div id="cloudNoticeHost"></div>
+  <section class="routine-box" id="routineBox"></section>
 
   <div class="cols">
     <div class="col-main">
@@ -1085,17 +1244,41 @@
         </div>
       </section>
       <div class="foot">
-        <a href="prompt:JPT 실전 학습장에 새 문제나 파트 더 추가해 줘">＋ 피클에게 문제 추가·난이도 조정 부탁하기</a>
         <div class="data-upd">
           <button type="button" id="btnDataUpdate">🔄 문제 업데이트 확인</button>
           <p id="dataStatus" role="status"></p>
         </div>
         <div class="util">
+          <details class="cloud-card" id="cloudCard">
+            <summary class="cloud-head">
+              <span>☁️ GitHub 클라우드 백업</span>
+              <span class="cloud-pill" id="cloudPill">미연동</span>
+            </summary>
+            <div class="cloud-body">
+              <label class="cloud-lbl" for="ghTokenInput">GitHub 비공개 Gist 토큰 (내 기기 전용 · 백업 JSON에서 제외)</label>
+              <div class="cloud-tok-row">
+                <input type="password" class="cloud-input" id="ghTokenInput" placeholder="ghp_... 또는 github_pat_..." autocomplete="off" spellcheck="false">
+                <a class="cloud-link" href="https://github.com/settings/tokens/new?scopes=gist&description=JPT%20Practice%20App%20Backup" target="_blank" rel="noopener">토큰 30초 발급 ↗</a>
+              </div>
+              <label class="cloud-check">
+                <input type="checkbox" id="ghAutoBackup">
+                <span>기록 변경 시 비공개 Gist에 자동 백업</span>
+              </label>
+              <div class="cloud-acts">
+                <button type="button" id="btnCloudBackup">☁️ 지금 백업</button>
+                <button type="button" id="btnCloudRestore">☁️ 클라우드 복원</button>
+              </div>
+              <p class="cloud-msg" id="cloudMsg" role="status"><b>연동 방법:</b> 위 <em>토큰 30초 발급</em> 링크에서 <b>gist</b> 권한만 체크해 토큰을 만들고 붙여넣으면 APK ↔ Chrome PWA 간 비공개 Gist(<code>jpt-practice-backup.json</code>)로 자동 동기화됩니다.</p>
+            </div>
+          </details>
           <div class="util-row">
             <button type="button" id="btnBackup">💾 기록 백업</button>
             <button type="button" id="btnRestore">📥 기록 복원</button>
           </div>
-          <p class="util-msg" id="utilMsg" role="status">학습 기록·오답 원인·복습 큐는 이 기기에 쌓입니다. 백업 파일로 내려받아 두면 폰을 바꿔도 되살릴 수 있어요.</p>
+          <div class="util-row util-sub">
+            <button type="button" id="btnCopyBackup">📋 기록 JSON 복사</button>
+          </div>
+          <p class="util-msg" id="utilMsg" role="status">학습 기록·오답 원인·복습 큐·모의고사 이력은 이 기기에 쌓입니다. 백업 파일이나 클라우드 Gist로 폰을 바꿔도 되살릴 수 있어요.</p>
           <div id="restorePanel"></div>
           <input type="file" id="restoreFile" accept=".json,application/json" hidden>
         </div>
@@ -7787,7 +7970,7 @@ function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { _l
 function lsDel(k) { delete _lsMem[k]; try { window.localStorage.removeItem(k); } catch (e) {} }
 const K = id => "jpt_status_" + id;
 function getStatus(id) { return lsGet(K(id)) || "unseen"; }
-function setStatus(id, v) { lsSet(K(id), v); }
+function setStatus(id, v) { lsSet(K(id), v); if (typeof markRecordMutated === "function") markRecordMutated(); }
 function num(k, d) { const v = parseInt(lsGet(k), 10); return isNaN(v) ? d : v; }
 /* 저장 데이터가 손상돼 있어도(옛 버전·수동 편집 등) 앱이 죽지 않게 거릅니다 */
 function plainObj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
@@ -7823,7 +8006,7 @@ const REVIEW_MS = 24 * 3600 * 1000;   /* 복습 큐에 올리는 기준: 24시�
 const REVIEW_CAP = 10;                /* 배너에서 한 번에 풀 최대 문항 */
 
 function causeOf(id) { const v = lsGet(CK(id)); return CAUSE_MAP[v] ? v : ""; }
-function setCause(id, k) { if (!CAUSE_MAP[k]) return false; lsSet(CK(id), k); return true; }
+function setCause(id, k) { if (!CAUSE_MAP[k]) return false; lsSet(CK(id), k); if (typeof markRecordMutated === "function") markRecordMutated(); return true; }
 function reviewAt(id) { const t = parseInt(lsGet(RK(id)), 10); return isFinite(t) && t > 0 ? t : 0; }
 /* 상태를 wrong으로 바꾼 직후에 부릅니다 — 그 시각에서 24시간을 셉니다 */
 function touchReview(id) { if (getStatus(id) === "wrong") lsSet(RK(id), String(Date.now())); }
@@ -7960,20 +8143,43 @@ function syncReviewChrome() {
   if (modes) modes.hidden = reviewMode;
 }
 
-/* ---------- 기록 백업 / 복원 ---------- */
+/* ---------- 기록 백업 / 복원 · 클라우드(Gist) 자동 동기화 ---------- */
 const BACKUP_APP = "jpt-practice-app";
 const BACKUP_KIND = "jpt-record-backup";
-/* 문제 데이터 캐시는 사람의 기록이 아니고, 되살리면 내용이 옛것으로 돌아가므로 백업에서 뺍니다 */
-const BACKUP_SKIP = ["jpt_data_cache", "jpt_data_checked_at"];
+const GISTS_API = "https://api.github.com/gists";
+const GIST_BACKUP_FILENAME = "jpt-practice-backup.json";
+/* 캐시·토큰·기기별 클라우드 메타데이터는 백업 JSON에서 철저히 제외합니다 */
+const BACKUP_SKIP = [
+  "jpt_data_cache",
+  "jpt_data_checked_at",
+  "jpt_github_token",
+  "jpt_github_gist_id",
+  "jpt_cloud_auto",
+  "jpt_cloud_synced_at",
+  "jpt_local_updated_at"
+];
 let pendingRestore = null;
+let _suppressMutation = false;
+let _cloudTimer = null;
+let _cloudBusy = false;
+let _cloudState = "idle";  /* idle | syncing | synced | error */
+let _cloudStatusNote = "";
+let _cloudNotice = null;   /* { info, updatedAt, counts, gistId } */
 
 function escHtml(s) {
   return String(s == null ? "" : s)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+function isNativeCap() {
+  return !!(window.Capacitor && ((typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) || window.Capacitor.platform === "android" || window.Capacitor.platform === "ios"));
+}
 function utilMsg(t) {
   const el = document.getElementById("utilMsg");
   if (el) el.textContent = t;
+}
+function localUpdatedMs() {
+  const n = Number(lsGet("jpt_local_updated_at"));
+  return isFinite(n) && n > 0 ? n : 0;
 }
 function storeKeys() {
   const out = [];
@@ -8005,6 +8211,7 @@ function backupPayload() {
     kind: BACKUP_KIND,
     format: 1,
     exportedAt: new Date().toISOString(),
+    updatedAt: localUpdatedMs() || Date.now(),
     counts: {
       questions: ALL.length,
       answered: num("jpt_answered", 0),
@@ -8040,6 +8247,25 @@ function downloadJSON(name, obj) {
     return true;
   } catch (e) { return false; }
 }
+function copyTextSafe(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return Promise.resolve(!!ok);
+  } catch (e) {
+    return Promise.resolve(false);
+  }
+}
 function doBackup(label) {
   const payload = backupPayload();
   const n = Object.keys(payload.keys).length;
@@ -8049,10 +8275,39 @@ function doBackup(label) {
   }
   const name = "jpt-backup-" + stampName(new Date()) + ".json";
   const ok = downloadJSON(name, payload);
-  utilMsg(ok
-    ? label + " · 기록 " + n + "개를 " + name + " 으로 내려받았어요. 파일 앱·드라이브에 옮겨 두면 폰을 바꿔도 살릴 수 있습니다."
-    : "백업 파일을 만들지 못했어요. 이 화면이 파일 내려받기를 막고 있을 수 있어요.");
+  if (ok && !isNativeCap()) {
+    utilMsg(label + " · 기록 " + n + "개를 " + name + " 으로 내려받았어요. 파일 앱·드라이브에 옮겨 두면 폰을 바꿔도 살릴 수 있습니다.");
+  } else if (ok && isNativeCap()) {
+    utilMsg(label + " · 안드로이드 앱에서 다운로드가 차단되면 아래 [기록 JSON 복사]나 [GitHub 클라우드 백업]을 이용해 주세요.");
+  } else {
+    utilMsg("백업 파일을 직접 내려받지 못했어요. 아래 [기록 JSON 복사]나 [GitHub 클라우드 백업]을 이용해 주세요.");
+  }
   return ok;
+}
+function shareOrDownloadBackup() {
+  const payload = backupPayload();
+  const n = Object.keys(payload.keys).length;
+  if (!n) {
+    utilMsg("아직 저장된 학습 기록이 없어요. 문제를 몇 개 풀고 다시 백업해 주세요.");
+    return;
+  }
+  const name = "jpt-backup-" + stampName(new Date()) + ".json";
+  const jsonText = JSON.stringify(payload, null, 2);
+  if (isNativeCap() && typeof File === "function" && navigator.share && typeof navigator.canShare === "function") {
+    try {
+      const f = new File([jsonText], name, { type: "application/json" });
+      if (navigator.canShare({ files: [f] })) {
+        navigator.share({ title: "JPT 실전 학습장 백업", files: [f] })
+          .then(function () { utilMsg("백업 완료 · 기록 " + n + "개를 공유/저장했어요."); })
+          .catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            doBackup("백업 완료");
+          });
+        return;
+      }
+    } catch (e) {}
+  }
+  doBackup("백업 완료");
 }
 function validateBackup(obj) {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
@@ -8079,15 +8334,18 @@ function validateBackup(obj) {
     clean[k] = v;
   });
   if (!Object.keys(clean).length) return null;
+  const exportedAt = meta && typeof meta.exportedAt === "string" ? meta.exportedAt : "";
+  const rawUpd = meta && typeof meta.updatedAt === "number" && isFinite(meta.updatedAt) ? meta.updatedAt : (Date.parse(exportedAt) || 0);
   return {
     keys: clean,
-    exportedAt: meta && typeof meta.exportedAt === "string" ? meta.exportedAt : "",
+    exportedAt: exportedAt,
+    updatedAt: rawUpd,
     counts: meta && meta.counts && typeof meta.counts === "object" ? meta.counts : null
   };
 }
 function fmtBackupDate(iso) {
-  const t = Date.parse(iso);
-  if (!isFinite(t)) return "";
+  const t = typeof iso === "number" ? iso : Date.parse(iso);
+  if (!isFinite(t) || t <= 0) return "";
   const d = new Date(t);
   const p = function (n) { return (n < 10 ? "0" : "") + n; };
   return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate()) +
@@ -8098,7 +8356,7 @@ function showRestorePanel(info, fileName) {
   const box = document.getElementById("restorePanel");
   if (!box) return;
   const n = Object.keys(info.keys).length;
-  const when = info.exportedAt ? fmtBackupDate(info.exportedAt) : "";
+  const when = info.exportedAt ? fmtBackupDate(info.exportedAt) : (info.updatedAt ? fmtBackupDate(info.updatedAt) : "");
   const c = info.counts || {};
   const bits = [];
   if (typeof c.statuses === "number") bits.push("풀이 " + c.statuses);
@@ -8109,7 +8367,7 @@ function showRestorePanel(info, fileName) {
       '<h3>📥 이 백업으로 복원할까요?</h3>' +
       '<p><b>' + escHtml(fileName) + '</b><br>기록 <b>' + n + '개</b>' +
         (when ? ' · ' + when + ' 백업' : '') + (bits.length ? ' · ' + bits.join(' · ') : '') + '</p>' +
-      '<p>지금 기록 위에 덮어씁니다. <b>복원 직전에 지금 기록을 자동으로 백업 파일로 내려받아</b> 두니, 마음에 안 들면 그 파일로 되돌리면 됩니다.</p>' +
+      '<p>지금 기록 위에 덮어씁니다. <b>복원 직전에 지금 기록을 자동으로 백업</b>하려 시도하니 안심하고 진행하세요.</p>' +
       '<div class="rp-act">' +
         '<button type="button" class="go" id="rpGo">이 백업으로 복원</button>' +
         '<button type="button" id="rpCancel">취소</button>' +
@@ -8119,26 +8377,381 @@ function showRestorePanel(info, fileName) {
 function applyRestore(info) {
   const keys = info.keys;
   const n = Object.keys(keys).length;
-  doBackup("복원 전 자동 백업");   /* 덮어쓰기 직전에 현재 기록을 먼저 내려받습니다 */
-  /* 백업에 없는 jpt_ 기록은 지워 '그때 상태 그대로'로 되돌립니다 */
-  storeKeys().forEach(function (k) {
-    if (k.indexOf("jpt_") !== 0) return;
-    if (BACKUP_SKIP.indexOf(k) >= 0) return;
-    if (!Object.prototype.hasOwnProperty.call(keys, k)) lsDel(k);
+  _suppressMutation = true;
+  try {
+    doBackup("복원 전 자동 백업");
+    /* 백업에 없는 jpt_ 기록은 지워 '그때 상태 그대로'로 되돌립니다 */
+    storeKeys().forEach(function (k) {
+      if (k.indexOf("jpt_") !== 0) return;
+      if (BACKUP_SKIP.indexOf(k) >= 0) return;
+      if (!Object.prototype.hasOwnProperty.call(keys, k)) lsDel(k);
+    });
+    Object.keys(keys).forEach(function (k) { lsSet(k, keys[k]); });
+    if (info.fromCloud) {
+      lsSet("jpt_local_updated_at", String(Math.max(Date.now(), info.updatedAt || 0)));
+      _cloudNotice = null;
+      renderCloudNotice();
+    } else {
+      lsSet("jpt_local_updated_at", String(Date.now()));
+    }
+    /* 화면·세션 상태도 복원된 기록에 맞춰 초기화 */
+    Object.keys(answers).forEach(function (k) { delete answers[k]; });
+    Object.keys(counted).forEach(function (k) { delete counted[k]; });
+    showFuri = lsGet("jpt_furi") !== "0";
+    rate = parseFloat(lsGet("jpt_rate")) === 0.8 ? 0.8 : 1;
+    syncFuriUI();
+    examUnseen = lsGet("jpt_exam_pref") !== "mix";
+    examSel = lsGet("jpt_exam_sel") || "1";
+    if (examSel !== "rand" && !((parseInt(examSel, 10) || 0) >= 1 && (parseInt(examSel, 10) || 0) <= EX_SET_IDS.length)) examSel = "rand";
+    examMode = lsGet("jpt_exam_mode") === "mini" ? "mini" : "full";
+    fullSel = lsGet("jpt_full_sel") || "1";
+    if (!(parseInt(fullSel, 10) >= 1 && parseInt(fullSel, 10) <= FULL_SET_IDS.length)) fullSel = "1";
+    examCur = null; fullCur = null;
+    exActivate(false);
+    fActivate();
+    pinId = null; idx = 0; revealedNote = false; scriptOpen = {};
+    reviewMode = false; causeFilter = "all"; rvDismissed = false;
+    ssSet("jpt_cause_filter", "all");
+    stopSpeech();
+    renderDday();
+    renderRoutine();
+    syncTabs(); syncLv(); syncStat(); renderBubs(); render();
+    utilMsg("복원 완료 · 기록 " + n + "개를 되살렸어요.");
+    const box = document.getElementById("restorePanel");
+    if (box) box.innerHTML = "";
+    pendingRestore = null;
+  } finally {
+    _suppressMutation = false;
+  }
+}
+
+/* ---------- GitHub 비공개 Gist 클라우드 백업/복원 ---------- */
+function ghToken() { return (lsGet("jpt_github_token") || "").trim(); }
+function ghGistId() { return (lsGet("jpt_github_gist_id") || "").trim(); }
+function isCloudAuto() { return lsGet("jpt_cloud_auto") !== "0"; }
+function ghHeaders(token) {
+  return {
+    "Accept": "application/vnd.github+json",
+    "Authorization": "Bearer " + token,
+    "X-GitHub-Api-Version": "2022-11-28",
+    "Content-Type": "application/json"
+  };
+}
+function mapGhError(status, detail) {
+  if (status === 401) return "GitHub 토큰이 유효하지 않거나 만료되었습니다. 새 토큰을 발급해 주세요.";
+  if (status === 403) return "GitHub API 권한 부족(gist 권한 확인) 또는 요청 한도 초과입니다.";
+  if (status === 404) return "저장된 클라우드 백업 Gist를 찾지 못했습니다.";
+  return "GitHub 동기화 오류 (" + status + ")" + (detail ? ": " + String(detail).slice(0, 100) : "");
+}
+function findExistingBackupGist(token) {
+  return fetch(GISTS_API + "?per_page=100", {
+    method: "GET",
+    headers: ghHeaders(token)
+  }).then(function (res) {
+    if (!res.ok) return res.text().catch(function () { return ""; }).then(function (t) { throw new Error(mapGhError(res.status, t)); });
+    return res.json();
+  }).then(function (list) {
+    if (!Array.isArray(list)) return null;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i] && list[i].files && list[i].files[GIST_BACKUP_FILENAME]) return list[i];
+    }
+    return null;
   });
-  Object.keys(keys).forEach(function (k) { lsSet(k, keys[k]); });
-  /* 화면·세션 상태도 복원된 기록에 맞춰 초기화 */
-  Object.keys(answers).forEach(function (k) { delete answers[k]; });
-  Object.keys(counted).forEach(function (k) { delete counted[k]; });
-  pinId = null; idx = 0; revealedNote = false; scriptOpen = {};
-  reviewMode = false; causeFilter = "all"; rvDismissed = false;
-  ssSet("jpt_cause_filter", "all");
-  stopSpeech();
-  syncTabs(); syncLv(); syncStat(); renderBubs(); render();
-  utilMsg("복원 완료 · 기록 " + n + "개를 되살렸어요. 복원 전 기록은 자동 백업 파일로 내려받았습니다.");
-  const box = document.getElementById("restorePanel");
-  if (box) box.innerHTML = "";
-  pendingRestore = null;
+}
+function uploadBackupToGist(token, gistId, payload) {
+  const cleanToken = (token || "").trim();
+  if (!cleanToken) return Promise.reject(new Error("GitHub Gist 토큰을 먼저 입력해 주세요."));
+  const content = JSON.stringify(payload, null, 2);
+  let targetId = (gistId || "").trim();
+  const patchGist = function (id) {
+    return fetch(GISTS_API + "/" + encodeURIComponent(id), {
+      method: "PATCH",
+      headers: ghHeaders(cleanToken),
+      body: JSON.stringify({
+        description: "JPT 실전 학습장 학습 기록 자동 백업 (Private)",
+        files: { [GIST_BACKUP_FILENAME]: { content: content } }
+      })
+    });
+  };
+  const createGist = function () {
+    return fetch(GISTS_API, {
+      method: "POST",
+      headers: ghHeaders(cleanToken),
+      body: JSON.stringify({
+        "public": false,
+        description: "JPT 실전 학습장 학습 기록 자동 백업 (Private)",
+        files: { [GIST_BACKUP_FILENAME]: { content: content } }
+      })
+    }).then(function (res) {
+      if (!res.ok) return res.text().catch(function () { return ""; }).then(function (t) { throw new Error(mapGhError(res.status, t)); });
+      return res.json();
+    });
+  };
+  const resolveAndSave = function () {
+    return findExistingBackupGist(cleanToken).then(function (existing) {
+      if (existing && existing.id) {
+        return patchGist(existing.id).then(function (res) {
+          if (!res.ok) return res.text().catch(function () { return ""; }).then(function (t) { throw new Error(mapGhError(res.status, t)); });
+          return res.json();
+        });
+      }
+      return createGist();
+    });
+  };
+  const p = targetId
+    ? patchGist(targetId).then(function (res) {
+        if (res.ok) return res.json();
+        if (res.status === 404) return resolveAndSave();
+        return res.text().catch(function () { return ""; }).then(function (t) { throw new Error(mapGhError(res.status, t)); });
+      })
+    : resolveAndSave();
+  return p.then(function (data) {
+    return {
+      gistId: data.id,
+      htmlUrl: data.html_url,
+      updatedAt: data.updated_at || new Date().toISOString()
+    };
+  });
+}
+function downloadBackupFromGist(token, gistId) {
+  const cleanToken = (token || "").trim();
+  if (!cleanToken) return Promise.reject(new Error("GitHub Gist 토큰을 먼저 입력해 주세요."));
+  const fetchById = function (id) {
+    return fetch(GISTS_API + "/" + encodeURIComponent(id), {
+      method: "GET",
+      headers: ghHeaders(cleanToken)
+    });
+  };
+  let p;
+  if (gistId && gistId.trim()) {
+    p = fetchById(gistId.trim()).then(function (res) {
+      if (res.status !== 404) return res;
+      return findExistingBackupGist(cleanToken).then(function (fb) {
+        if (!fb || !fb.id) throw new Error("GitHub 계정에 저장된 JPT 백업 Gist가 아직 없습니다. 먼저 클라우드 백업을 한 번 실행해 주세요.");
+        return fetchById(fb.id);
+      });
+    });
+  } else {
+    p = findExistingBackupGist(cleanToken).then(function (found) {
+      if (!found || !found.id) throw new Error("GitHub 계정에 저장된 JPT 백업 Gist가 아직 없습니다. 먼저 클라우드 백업을 한 번 실행해 주세요.");
+      return fetchById(found.id);
+    });
+  }
+  return p.then(function (res) {
+    if (!res.ok) return res.text().catch(function () { return ""; }).then(function (t) { throw new Error(mapGhError(res.status, t)); });
+    return res.json();
+  }).then(function (data) {
+    const fileObj = data && data.files && data.files[GIST_BACKUP_FILENAME];
+    if (!fileObj) throw new Error("Gist 안에 " + GIST_BACKUP_FILENAME + " 파일이 없습니다.");
+    const readContent = (fileObj.truncated && fileObj.raw_url)
+      ? fetch(fileObj.raw_url).then(function (r) { if (!r.ok) throw new Error("대용량 클라우드 백업 본문을 내려받지 못했습니다."); return r.text(); })
+      : Promise.resolve(fileObj.content || "");
+    return readContent.then(function (rawText) {
+      let parsed = null;
+      try { parsed = JSON.parse(rawText); } catch (e) { parsed = null; }
+      const info = validateBackup(parsed);
+      if (!info) throw new Error("클라우드 백업 JSON 형식이 올바르지 않거나 비어 있습니다.");
+      info.fromCloud = true;
+      info.gistId = data.id;
+      return { gistId: data.id, updatedAt: data.updated_at || info.exportedAt || "", info: info };
+    });
+  });
+}
+function renderCloudUI() {
+  const pill = document.getElementById("cloudPill");
+  const inp = document.getElementById("ghTokenInput");
+  const chk = document.getElementById("ghAutoBackup");
+  const b1 = document.getElementById("btnCloudBackup");
+  const b2 = document.getElementById("btnCloudRestore");
+  const msg = document.getElementById("cloudMsg");
+  const tok = ghToken();
+  const auto = isCloudAuto();
+  const lastSync = lsGet("jpt_cloud_synced_at") || "";
+  const gid = ghGistId();
+
+  if (inp && document.activeElement !== inp && inp.value !== tok) inp.value = tok;
+  if (chk) chk.checked = auto;
+  if (b1) b1.disabled = _cloudBusy || !tok;
+  if (b2) b2.disabled = _cloudBusy || !tok;
+
+  if (pill) {
+    let cls = "cloud-pill";
+    let text = "미연동";
+    if (!tok) { text = "미연동"; }
+    else if (_cloudState === "syncing") { cls += " busy"; text = "동기화 중…"; }
+    else if (_cloudState === "error") { cls += " err"; text = "오류"; }
+    else if (lastSync || _cloudState === "synced") { cls += " ok"; text = ("백업됨 " + lastSync).trim(); }
+    else if (auto) { cls += " ok"; text = "자동 백업 ON"; }
+    else { text = "토큰 연결됨"; }
+    pill.className = cls;
+    pill.textContent = text;
+  }
+  if (msg) {
+    if (_cloudStatusNote) {
+      msg.textContent = _cloudStatusNote + (gid ? " (Gist " + gid.slice(0, 8) + "…)" : "");
+    } else {
+      msg.innerHTML = '<b>연동 방법:</b> 위 <em>토큰 30초 발급</em> 링크에서 <b>gist</b> 권한만 체크해 토큰을 만들고 붙여넣으면 APK ↔ Chrome PWA 간 비공개 Gist(<code>' + GIST_BACKUP_FILENAME + '</code>)로 자동 동기화됩니다.' + (gid ? ' (연결됨: <code>' + escHtml(gid.slice(0, 8)) + '…</code>)' : '');
+    }
+  }
+}
+function renderCloudNotice() {
+  const host = document.getElementById("cloudNoticeHost");
+  if (!host) return;
+  if (!_cloudNotice) { host.innerHTML = ""; return; }
+  const c = _cloudNotice.info.counts || {};
+  const when = fmtBackupDate(_cloudNotice.updatedAt || _cloudNotice.info.updatedAt) || "최근";
+  const st = typeof c.statuses === "number" ? c.statuses : Object.keys(_cloudNotice.info.keys).length;
+  host.innerHTML =
+    '<div class="cloud-notice">' +
+      '<h3>☁️ 클라우드에 더 최신 학습 기록이 있어요</h3>' +
+      '<p><b>' + escHtml(when) + '</b> 백업 · 풀이 기록 <b>' + st + '개</b>' +
+        (typeof c.answered === "number" ? ' · 누적 풀이 ' + c.answered + '회' : '') +
+        '. 다른 기기(APK/PWA)에서 푼 기록을 불러올 수 있어요.</p>' +
+      '<div class="cn-act">' +
+        '<button type="button" class="cn-go" id="cnLoad">미리보기 &amp; 불러오기</button>' +
+        '<button type="button" id="cnDismiss">나중에</button>' +
+      '</div>' +
+    '</div>';
+}
+function runCloudUpload(isAuto) {
+  const tok = ghToken();
+  if (!tok || _cloudBusy) return Promise.resolve(false);
+  const payload = backupPayload();
+  if (!Object.keys(payload.keys).length) {
+    if (!isAuto) { _cloudStatusNote = "아직 백업할 학습 기록이 없어요. 문제를 몇 개 풀고 시도해 주세요."; renderCloudUI(); }
+    return Promise.resolve(false);
+  }
+  _cloudBusy = true;
+  _cloudState = "syncing";
+  if (!isAuto) _cloudStatusNote = "비공개 Gist로 백업 중…";
+  renderCloudUI();
+  return uploadBackupToGist(tok, ghGistId(), payload).then(function (res) {
+    if (res.gistId) lsSet("jpt_github_gist_id", res.gistId);
+    const d = new Date();
+    const p = function (n) { return (n < 10 ? "0" : "") + n; };
+    const stamp = p(d.getHours()) + ":" + p(d.getMinutes());
+    lsSet("jpt_cloud_synced_at", stamp);
+    _cloudBusy = false;
+    _cloudState = "synced";
+    _cloudStatusNote = "비공개 Gist 백업 완료 (" + stamp + ")";
+    renderCloudUI();
+    return true;
+  }).catch(function (err) {
+    _cloudBusy = false;
+    _cloudState = "error";
+    _cloudStatusNote = (err && err.message) ? err.message : "클라우드 백업 실패";
+    renderCloudUI();
+    return false;
+  });
+}
+function markRecordMutated() {
+  if (_suppressMutation) return;
+  lsSet("jpt_local_updated_at", String(Date.now()));
+  if (!ghToken() || !isCloudAuto()) return;
+  if (_cloudTimer) clearTimeout(_cloudTimer);
+  _cloudTimer = setTimeout(function () {
+    _cloudTimer = null;
+    runCloudUpload(true);
+  }, 4000);
+}
+function checkCloudOnLaunch() {
+  const tok = ghToken();
+  if (!tok || typeof fetch !== "function") return;
+  downloadBackupFromGist(tok, ghGistId()).then(function (res) {
+    if (res.gistId && res.gistId !== ghGistId()) lsSet("jpt_github_gist_id", res.gistId);
+    const cloudMs = res.info.updatedAt || Date.parse(res.updatedAt || "") || 0;
+    const localMs = localUpdatedMs();
+    if (cloudMs > localMs + 15000 && Object.keys(res.info.keys).length > 0) {
+      _cloudNotice = { info: res.info, updatedAt: res.updatedAt, gistId: res.gistId };
+      renderCloudNotice();
+    }
+  }).catch(function () { /* 오프라인/미생성 Gist는 시작 시 조용히 무시 */ });
+}
+
+/* ---------- 시험일(D-Day) & 오늘의 학습 루틴 ---------- */
+const DAILY_TASKS = [
+  { id: "review", label: "🔁 24시간 복습 큐 비우기 (또는 오답 5문항)" },
+  { id: "listen", label: "🎧 청해 Part 1~4 10문항 집중 듣기" },
+  { id: "read", label: "📖 독해 Part 5~8 15문항 시간 맞춰 풀기" },
+  { id: "tag", label: "📝 틀린 문항 오답 원인 태깅 & 요점 확인" }
+];
+function todayKey() {
+  const d = new Date();
+  const p = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function calcDaysLeft(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+  const parts = dateStr.split("-").map(Number);
+  const target = new Date(parts[0], parts[1] - 1, parts[2]);
+  if (isNaN(target.getTime())) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.ceil((target.getTime() - today.getTime()) / 86400000);
+}
+function loadRoutineDone() {
+  try {
+    const arr = JSON.parse(lsGet("jpt_routine_" + todayKey()) || "[]");
+    return Array.isArray(arr) ? arr.filter(function (id) { return DAILY_TASKS.some(function (t) { return t.id === id; }); }) : [];
+  } catch (e) { return []; }
+}
+function saveRoutineDone(arr) {
+  lsSet("jpt_routine_" + todayKey(), JSON.stringify(arr));
+  markRecordMutated();
+}
+function dailySolvedCount() {
+  return num("jpt_daily_count_" + todayKey(), 0);
+}
+function addDailySolved(n) {
+  if (!n || n <= 0) return;
+  lsSet("jpt_daily_count_" + todayKey(), String(dailySolvedCount() + n));
+  renderRoutine();
+}
+function renderDday() {
+  const btn = document.getElementById("btnDday");
+  const inp = document.getElementById("ddayInput");
+  const dateStr = (lsGet("jpt_exam_date") || "").trim();
+  if (inp && document.activeElement !== inp) inp.value = dateStr;
+  if (!btn) return;
+  const diff = calcDaysLeft(dateStr);
+  if (diff === null) {
+    btn.className = "dday-btn";
+    btn.textContent = "📅 시험일 설정";
+    return;
+  }
+  const md = dateStr.slice(5).replace("-", ".");
+  if (diff === 0) {
+    btn.className = "dday-btn urgent";
+    btn.textContent = "D-Day! (" + md + ")";
+  } else if (diff > 0) {
+    btn.className = "dday-btn " + (diff <= 14 ? "urgent" : "set");
+    btn.textContent = "D-" + diff + " (" + md + ")";
+  } else {
+    btn.className = "dday-btn set";
+    btn.textContent = "D+" + Math.abs(diff) + " (" + md + ")";
+  }
+}
+function renderRoutine() {
+  const box = document.getElementById("routineBox");
+  if (!box) return;
+  const done = loadRoutineDone();
+  const solved = dailySolvedCount();
+  const folded = ssGet("jpt_rt_fold") === "1";
+  const pct = Math.round((done.length / DAILY_TASKS.length) * 100);
+  box.innerHTML =
+    '<div class="rt-head">' +
+      '<span class="rt-title">📌 오늘의 학습 루틴</span>' +
+      '<span class="rt-stat">완료 ' + done.length + '/' + DAILY_TASKS.length + ' · 오늘 ' + solved + '문항</span>' +
+      '<button type="button" class="rt-toggle" id="rtToggle">' + (folded ? '펼치기 ▼' : '접기 ▲') + '</button>' +
+    '</div>' +
+    '<div class="rt-bar"><i style="width:' + pct + '%"></i></div>' +
+    (folded ? '' : '<div class="rt-list">' + DAILY_TASKS.map(function (t) {
+      const isOn = done.indexOf(t.id) >= 0;
+      return '<button type="button" class="rt-item' + (isOn ? ' done' : '') + '" data-rt="' + t.id + '">' +
+        '<span class="rt-chk">' + (isOn ? '✓' : '') + '</span>' +
+        '<span>' + t.label + '</span>' +
+      '</button>';
+    }).join("") + '</div>');
 }
 
 /* ---------- 화면 이벤트 ---------- */
@@ -8160,8 +8773,130 @@ document.getElementById("causeHost").addEventListener("click", function (e) {
   stopSpeech();
   render();
 });
+document.getElementById("cloudNoticeHost").addEventListener("click", function (e) {
+  if (e.target.closest("#cnDismiss")) {
+    _cloudNotice = null;
+    renderCloudNotice();
+    return;
+  }
+  if (e.target.closest("#cnLoad") && _cloudNotice) {
+    showRestorePanel(_cloudNotice.info, "GitHub 비공개 Gist 클라우드 백업");
+    const rp = document.getElementById("restorePanel");
+    if (rp && rp.scrollIntoView) rp.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+});
+document.getElementById("btnDday").addEventListener("click", function () {
+  const ed = document.getElementById("ddayEditor");
+  if (!ed) return;
+  ed.hidden = !ed.hidden;
+  if (!ed.hidden) renderDday();
+});
+document.getElementById("ddaySave").addEventListener("click", function () {
+  const inp = document.getElementById("ddayInput");
+  const val = inp ? inp.value.trim() : "";
+  if (val) lsSet("jpt_exam_date", val);
+  else lsDel("jpt_exam_date");
+  const ed = document.getElementById("ddayEditor");
+  if (ed) ed.hidden = true;
+  renderDday();
+  markRecordMutated();
+});
+document.getElementById("ddayClear").addEventListener("click", function () {
+  lsDel("jpt_exam_date");
+  const ed = document.getElementById("ddayEditor");
+  if (ed) ed.hidden = true;
+  renderDday();
+  markRecordMutated();
+});
+document.getElementById("ddayCancel").addEventListener("click", function () {
+  const ed = document.getElementById("ddayEditor");
+  if (ed) ed.hidden = true;
+});
+document.getElementById("routineBox").addEventListener("click", function (e) {
+  if (e.target.closest("#rtToggle")) {
+    const folded = ssGet("jpt_rt_fold") === "1";
+    ssSet("jpt_rt_fold", folded ? "0" : "1");
+    renderRoutine();
+    return;
+  }
+  const item = e.target.closest(".rt-item");
+  if (!item) return;
+  const id = item.dataset.rt;
+  const done = loadRoutineDone();
+  const at = done.indexOf(id);
+  if (at >= 0) done.splice(at, 1);
+  else done.push(id);
+  saveRoutineDone(done);
+  renderRoutine();
+});
+document.getElementById("ghTokenInput").addEventListener("change", function () {
+  const val = (this.value || "").trim();
+  if (val) lsSet("jpt_github_token", val);
+  else {
+    lsDel("jpt_github_token");
+    lsDel("jpt_github_gist_id");
+    lsDel("jpt_cloud_synced_at");
+    _cloudState = "idle";
+  }
+  _cloudStatusNote = val ? "토큰이 이 기기에 저장되었습니다." : "";
+  renderCloudUI();
+  if (val) checkCloudOnLaunch();
+});
+document.getElementById("ghAutoBackup").addEventListener("change", function () {
+  lsSet("jpt_cloud_auto", this.checked ? "1" : "0");
+  renderCloudUI();
+});
+document.getElementById("btnCloudBackup").addEventListener("click", function () {
+  const inp = document.getElementById("ghTokenInput");
+  if (inp) {
+    const v = (inp.value || "").trim();
+    if (v) lsSet("jpt_github_token", v);
+  }
+  runCloudUpload(false);
+});
+document.getElementById("btnCloudRestore").addEventListener("click", function () {
+  const inp = document.getElementById("ghTokenInput");
+  if (inp) {
+    const v = (inp.value || "").trim();
+    if (v) lsSet("jpt_github_token", v);
+  }
+  const tok = ghToken();
+  if (!tok || _cloudBusy) return;
+  _cloudBusy = true;
+  _cloudState = "syncing";
+  _cloudStatusNote = "클라우드 백업을 확인하는 중…";
+  renderCloudUI();
+  downloadBackupFromGist(tok, ghGistId()).then(function (res) {
+    if (res.gistId) lsSet("jpt_github_gist_id", res.gistId);
+    _cloudBusy = false;
+    _cloudState = "synced";
+    _cloudStatusNote = "클라우드 백업을 불러왔어요. 아래에서 복원을 확정해 주세요.";
+    renderCloudUI();
+    showRestorePanel(res.info, "GitHub 비공개 Gist 클라우드 백업");
+    const rp = document.getElementById("restorePanel");
+    if (rp && rp.scrollIntoView) rp.scrollIntoView({ behavior: "smooth", block: "center" });
+  }).catch(function (err) {
+    _cloudBusy = false;
+    _cloudState = "error";
+    _cloudStatusNote = (err && err.message) ? err.message : "클라우드 백업 확인 실패";
+    renderCloudUI();
+  });
+});
 document.getElementById("btnBackup").addEventListener("click", function () {
-  doBackup("백업 완료");
+  shareOrDownloadBackup();
+});
+document.getElementById("btnCopyBackup").addEventListener("click", function () {
+  const payload = backupPayload();
+  const n = Object.keys(payload.keys).length;
+  if (!n) {
+    utilMsg("아직 저장된 학습 기록이 없어요. 문제를 몇 개 풀고 다시 시도해 주세요.");
+    return;
+  }
+  copyTextSafe(JSON.stringify(payload, null, 2)).then(function (ok) {
+    utilMsg(ok
+      ? "기록 " + n + "개 JSON을 클립보드에 복사했어요. 메모장·메신저 등에 붙여넣어 보관할 수 있습니다."
+      : "클립보드 복사에 실패했어요. 상단 GitHub 클라우드 백업을 이용해 주세요.");
+  });
 });
 document.getElementById("btnRestore").addEventListener("click", function () {
   const box = document.getElementById("restorePanel");
@@ -8221,13 +8956,21 @@ let idx = 0;
 let page = 0;                 /* 지금 보고 있는 세트(15문항 단위) */
 let pinId = null;             /* 방금 답한 문항 — 상태 필터에서 빠져도 피드백을 보여 주려고 잠시 붙잡 둡니다 */
 let pinPos = 0;
-let showFuri = true;
+let showFuri = lsGet("jpt_furi") !== "0";
 let revealedNote = false;
 let hereId = null;
 let scriptOpen = {};          /* 어떤 문항의 대본을 펼쳐 뒀는지 (기기별 기억) */
-let rate = 1;               /* 낭독 속도 */
+let rate = parseFloat(lsGet("jpt_rate")) === 0.8 ? 0.8 : 1; /* 낭독 속도 */
 const answers = {};           /* 세션 내 채점 결과 */
 const counted = {};           /* 이번 세션에서 통계에 이미 센 문항 (재시도 중복 집계 방지) */
+function syncFuriUI() {
+  document.body.classList.toggle("nofuri", !showFuri);
+  const fb = document.getElementById("furiBtn");
+  if (fb) {
+    fb.classList.toggle("on", showFuri);
+    fb.textContent = showFuri ? "후리가나 ON" : "후리가나 OFF";
+  }
+}
 
 /* 예전 버전의 탭 기억(jpt_tab)을 새 영역+파트로 이어받기 */
 if (area === null) {
@@ -8916,10 +9659,12 @@ function answer(q, i) {
     } else {
       lsSet("jpt_streak", "0");
     }
+    addDailySolved(1);
   }
   /* 상태는 재시도로 올릴 수만 있게: 틀렸다 맞히면 mastered, 맞혔다 틀려도 mastered 유지 */
   if (ok) { setStatus(q.id, "mastered"); clearReview(q.id); }
   else if (getStatus(q.id) !== "mastered") { setStatus(q.id, "wrong"); touchReview(q.id); }
+  markRecordMutated();
   pinId = q.id;
   pinPos = idx;
   stopSpeech();
@@ -8948,6 +9693,8 @@ document.getElementById("stage").addEventListener("click", e => {
   const rateBtn = e.target.closest("#rateBox button");
   if (rateBtn) {
     rate = parseFloat(rateBtn.dataset.rate) || 1;
+    lsSet("jpt_rate", String(rate));
+    markRecordMutated();
     document.querySelectorAll("#rateBox button").forEach(b => b.classList.toggle("on", b === rateBtn));
     if (player) { try { player.playbackRate = rate; } catch (e) {} }
     return;
@@ -9165,11 +9912,11 @@ function syncLv() {
   document.querySelectorAll("#lvfilter .lf").forEach(t => t.classList.toggle("on", t.dataset.lvl === lvlFilter));
 }
 
-document.getElementById("furiBtn").addEventListener("click", e => {
+document.getElementById("furiBtn").addEventListener("click", () => {
   showFuri = !showFuri;
-  document.body.classList.toggle("nofuri", !showFuri);
-  e.currentTarget.classList.toggle("on", showFuri);
-  e.currentTarget.textContent = showFuri ? "후리가나 ON" : "후리가나 OFF";
+  lsSet("jpt_furi", showFuri ? "1" : "0");
+  markRecordMutated();
+  syncFuriUI();
 });
 
 document.getElementById("bubs").addEventListener("click", e => {
@@ -9336,7 +10083,7 @@ function exSetDel(k) { lsDel("jpt_exam_set_" + k); }
 /* 회차 하나의 세션 — 아직 시작하지 않았으면 start 0 */
 function exSetSession(k) {
   const ids = (EX_SET_IDS[k - 1] || []).filter(id => ALL.some(q => q.id === id));
-  const s = exSetGet(k);
+  let s = exSetGet(k);
   if (!s) return { set: k, ids: ids, picks: {}, start: 0, sub: false, at: 0, saved: false, idx: 0, total: 0 };
   s = plainObj(s);
   return {
@@ -9407,6 +10154,7 @@ function exResetSet() {
   stopSpeech();
   exSetDel(k);
   lsSet("jpt_exam_hist", JSON.stringify(exHist().filter(r => r.set !== k)));
+  markRecordMutated();
   examCur = exSetSession(k);
   examIdx = 0; examAll = false; examGradeArm = false;
   renderExam();
@@ -9422,9 +10170,11 @@ function exSave() {
       ids: examCur.ids, picks: examCur.picks, start: examCur.start, sub: !!examCur.sub,
       at: examCur.at || 0, saved: !!examCur.saved, idx: examIdx, total: examCur.total || 0
     });
+    markRecordMutated();
     return;
   }
   lsSet("jpt_exam_cur", JSON.stringify(examCur));
+  markRecordMutated();
 }
 function exLoad() {
   let c = null;
@@ -9820,6 +10570,7 @@ function exGrade() {
   });
   while (h.length > 24) h.shift();
   lsSet("jpt_exam_hist", JSON.stringify(h));
+  addDailySolved(items.length - miss);
   exSave();
   examIdx = 0;
   renderExam();
@@ -9885,6 +10636,8 @@ document.getElementById("exam").addEventListener("click", e => {
   const rt = e.target.closest("[data-exrate]");
   if (rt) {
     rate = parseFloat(rt.dataset.exrate) || 1;
+    lsSet("jpt_rate", String(rate));
+    markRecordMutated();
     if (player) { try { player.playbackRate = rate; } catch (err) {} }
     renderExam();
     return;
@@ -9910,12 +10663,13 @@ document.getElementById("exam").addEventListener("click", e => {
   if (e.target.closest(".js-pref")) {
     examUnseen = !examUnseen;
     lsSet("jpt_exam_pref", examUnseen ? "unseen" : "mix");
+    markRecordMutated();
     renderExam();
     return;
   }
   if (e.target.closest(".js-all")) { examAll = !examAll; renderExam(); return; }
   if (e.target.closest(".js-savewrong")) {
-    exItems().forEach(q => { if (examCur.picks[q.id] !== q.a) setStatus(q.id, "wrong"); });
+    exItems().forEach(q => { if (examCur.picks[q.id] !== q.a) { setStatus(q.id, "wrong"); touchReview(q.id); } });
     examCur.saved = true;
     exSave();
     updateReport();
@@ -10025,6 +10779,7 @@ function fSave() {
     ids: fullCur.ids, picks: fullCur.picks, start: fullCur.start, sub: !!fullCur.sub,
     at: fullCur.at || 0, saved: !!fullCur.saved, idx: fullIdx, total: fullCur.total || 0
   });
+  markRecordMutated();
 }
 function fHist() {
   try {
@@ -10046,6 +10801,7 @@ function fResetSet() {
   stopSpeech();
   fSetDel(k);
   lsSet("jpt_full_hist", JSON.stringify(fHist().filter(function (r) { return r.set !== k; })));
+  markRecordMutated();
   fullCur = fSetSession(k);
   fullIdx = 0; fullAll = false; fullGradeArm = false;
   renderExam();
@@ -10104,6 +10860,7 @@ function fGrade() {
   });
   while (h.length > 12) h.shift();
   lsSet("jpt_full_hist", JSON.stringify(h));
+  addDailySolved(items.length - miss);
   fSave();
   fullIdx = 0;
   renderExam();
@@ -10438,6 +11195,8 @@ document.getElementById("exam").addEventListener("click", function (e) {
   var rt = e.target.closest("[data-frate]");
   if (rt) {
     rate = parseFloat(rt.dataset.frate) || 1;
+    lsSet("jpt_rate", String(rate));
+    markRecordMutated();
     if (player) { try { player.playbackRate = rate; } catch (err) {} }
     renderExam();
     return;
@@ -10447,7 +11206,7 @@ document.getElementById("exam").addEventListener("click", function (e) {
   if (e.target.closest(".jsf-grade")) { fGrade(); return; }
   if (e.target.closest(".jsf-all")) { fullAll = !fullAll; renderExam(); return; }
   if (e.target.closest(".jsf-savewrong")) {
-    fItems().forEach(function (q2) { if (fullCur.picks[q2.id] !== q2.a) setStatus(q2.id, "wrong"); });
+    fItems().forEach(function (q2) { if (fullCur.picks[q2.id] !== q2.a) { setStatus(q2.id, "wrong"); touchReview(q2.id); } });
     fullCur.saved = true;
     fSave();
     updateReport();
@@ -10457,25 +11216,16 @@ document.getElementById("exam").addEventListener("click", function (e) {
 });
 
 /* =========================================================
-   문제 데이터 업데이트
-   ---------------------------------------------------------
-   새 문제를 주기적으로 넣는 방법:
-   1) 아래 DATA_UPDATE.url 이 가리키는 JSON 파일을 새 내용으로 교체하고
-      version 숫자를 올립니다. (형식은 함께 든 questions.json / README 참고)
-      - 앱과 같은 폴더에 questions.json 을 두는 방식이 기본값입니다.
-      - GitHub Pages 등 https 주소로 바꾸면 폰에서 열 때마다
-        checkHours 간격으로 새 버전을 확인합니다. (CORS 허용 필요)
-   2) 받은 데이터는 localStorage에 캐시되어 다음 실행부터 적용되고,
-      오프라인이거나 파일이 없어도 내장 500문항으로 그대로 동작합니다.
-   3) 같은 id의 문항은 교체(정답·해설 수정), 새 id는 뒤에 추가됩니다.
-      기존 풀이 기록(jpt_status_* 등)은 id 기준이라 그대로 유지됩니다.
+   문제 데이터 업데이트 (원격 GitHub OTA + 로컬 폴백)
    ========================================================= */
 const DATA_UPDATE = {
-  url: "questions.json",   /* ← 원격 JSON 주소로 바꾸면 자동 확인이 됩니다 */
+  url: "https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json",
+  localUrl: "./questions.json",
   checkHours: 24,          /* 자동 확인 간격(시간). 수동 확인 버튼은 즉시 확인 */
   builtinVersion: 1        /* 내장 데이터 버전 */
 };
 let dataVersion = DATA_UPDATE.builtinVersion;
+let dataUpdatedAt = "";
 
 function dataStatus(msg) {
   const el = document.getElementById("dataStatus");
@@ -10513,7 +11263,7 @@ function validQuestion(raw) {
   if (raw.seg) q.seg = true;
   if (raw.art && ART[raw.art]) q.art = raw.art;
   if (raw.artSvg) q.artSvg = sanitizeHtml(raw.artSvg);
-  if (raw.audioUrl && /^(https?:\/\/|\/|\.)/.test(String(raw.audioUrl))) q.audioUrl = String(raw.audioUrl);
+  if (raw.audioUrl && /^(https?:\/\/|\/|\.|audio\/)/.test(String(raw.audioUrl))) q.audioUrl = String(raw.audioUrl);
   if (raw.listen && Array.isArray(raw.listen.lines)) {
     q.listen = {
       lines: raw.listen.lines.filter(l => l && l.jp).map(l => ({
@@ -10535,6 +11285,16 @@ function rebuildPools() {
   });
   EX_PARTS.forEach(p => { EX_POOL[p] = ALL.filter(q => q.part === p); });
   ALL.forEach((q, i) => { q.no = i + 1; });
+}
+function refreshDataStats() {
+  document.getElementById("mastCnt").textContent = ALL.length;
+  document.getElementById("cntAll").textContent = ALL.length;
+  document.getElementById("cntListen").textContent = LISTEN_ALL.length;
+  document.getElementById("cntRead").textContent = READ_ALL.length;
+  document.getElementById("lfAll").textContent = ALL.length;
+  document.getElementById("lfN4").textContent = ALL.filter(q => q.lvl === "n4").length;
+  document.getElementById("lfN3").textContent = ALL.filter(q => q.lvl === "n3").length;
+  document.getElementById("lfN2").textContent = ALL.filter(q => q.lvl === "n2").length;
 }
 /* payload = { version, questions: [...], cho_ko: {보기문장: 한국어뜻} } */
 function applyDataPayload(payload) {
@@ -10559,10 +11319,20 @@ function loadCachedData() {
     const raw = lsGet("jpt_data_cache");
     if (!raw) return;
     const payload = JSON.parse(raw);
-    if (applyDataPayload(payload) >= 0 && typeof payload.version === "number") {
-      dataVersion = payload.version;
-    }
+    if (!payload || typeof payload.version !== "number" || payload.version < DATA_UPDATE.builtinVersion) return;
+    applyDataPayload(payload);
+    dataVersion = payload.version;
+    if (typeof payload.updatedAt === "string") dataUpdatedAt = payload.updatedAt;
   } catch (e) { /* 캐시가 깨졌으면 내장 문제로 진행 */ }
+}
+function fetchUpdateJson() {
+  return fetch(DATA_UPDATE.url, { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .catch(err => {
+      if (!DATA_UPDATE.localUrl || window.location.protocol === "file:") throw err;
+      return fetch(DATA_UPDATE.localUrl, { cache: "no-store" })
+        .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); });
+    });
 }
 function checkDataUpdate(force) {
   if (!DATA_UPDATE.url || typeof fetch !== "function") {
@@ -10574,26 +11344,33 @@ function checkDataUpdate(force) {
     return Promise.resolve(false);
   }
   if (force) dataStatus("새 문제 데이터가 있는지 확인 중…");
-  return fetch(DATA_UPDATE.url, { cache: "no-store" })
-    .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+  return fetchUpdateJson()
     .then(payload => {
       lsSet("jpt_data_checked_at", String(Date.now()));
       if (!payload || typeof payload.version !== "number" || !Array.isArray(payload.questions)) {
         throw new Error("bad format");
       }
-      const raw = JSON.stringify(payload);
-      const isNew = payload.version > dataVersion || (force && raw !== lsGet("jpt_data_cache"));
-      if (!isNew) {
+      if (payload.version < DATA_UPDATE.builtinVersion) {
         if (force) dataStatus("이미 최신 문제 데이터(v" + dataVersion + ")예요.");
         return false;
       }
-      lsSet("jpt_data_cache", raw);
-      dataStatus("새 문제 데이터 v" + payload.version + "를 받았어요. 새로고침하면 적용됩니다.");
-      const btn = document.getElementById("btnDataUpdate");
-      if (btn) {
-        btn.textContent = "↻ 새로고침해서 적용하기";
-        btn.onclick = () => location.reload();
+      const raw = JSON.stringify(payload);
+      const isNew = payload.version > dataVersion || (force && raw !== lsGet("jpt_data_cache") && payload.questions.length > 0);
+      if (!isNew) {
+        if (force) dataStatus("이미 최신 문제 데이터(v" + dataVersion + " · 총 " + ALL.length + "문항)예요.");
+        return false;
       }
+      lsSet("jpt_data_cache", raw);
+      const added = applyDataPayload(payload);
+      dataVersion = payload.version;
+      dataUpdatedAt = typeof payload.updatedAt === "string" ? payload.updatedAt : "";
+      refreshDataStats();
+      renderBubs();
+      render();
+      const note = Array.isArray(payload.changelog) && payload.changelog[0] && payload.changelog[0].summary
+        ? " · " + payload.changelog[0].summary
+        : "";
+      dataStatus("업데이트 적용 완료 · v" + payload.version + " (총 " + ALL.length + "문항, OTA " + added + "문항)" + note);
       return true;
     })
     .catch(() => {
@@ -10603,18 +11380,21 @@ function checkDataUpdate(force) {
 }
 
 /* 초기화 */
+if ("serviceWorker" in navigator && window.location.protocol.indexOf("http") === 0 && !isNativeCap()) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+syncFuriUI();
 loadCachedData();
 document.getElementById("btnDataUpdate").addEventListener("click", () => checkDataUpdate(true));
-dataStatus("문제 데이터 v" + dataVersion + " · 내장 " + ALL.length + "문항");
+dataStatus("문제 데이터 v" + dataVersion + " · 총 " + ALL.length + "문항" + (dataUpdatedAt ? " (" + dataUpdatedAt + ")" : ""));
+refreshDataStats();
+renderDday();
+renderRoutine();
+renderCloudUI();
 checkDataUpdate(false);
-document.getElementById("mastCnt").textContent = ALL.length;
-document.getElementById("cntAll").textContent = ALL.length;
-document.getElementById("cntListen").textContent = LISTEN_ALL.length;
-document.getElementById("cntRead").textContent = READ_ALL.length;
-document.getElementById("lfAll").textContent = ALL.length;
-document.getElementById("lfN4").textContent = ALL.filter(q => q.lvl === "n4").length;
-document.getElementById("lfN3").textContent = ALL.filter(q => q.lvl === "n3").length;
-document.getElementById("lfN2").textContent = ALL.filter(q => q.lvl === "n2").length;
+checkCloudOnLaunch();
 renderBubs();
 syncTabs();
 syncLv();
