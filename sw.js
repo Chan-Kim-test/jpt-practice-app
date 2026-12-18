@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jpt-practice-app-v3';
+const CACHE_NAME = 'jpt-practice-app-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -50,6 +50,22 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
+  // Network-first for app shell HTML / navigation so Chrome PWA picks up updates immediately when online
+  if (request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
   // Cache-first for illustrations and non-range audio assets
   if (url.pathname.includes('/images/') || url.pathname.includes('/audio/')) {
     event.respondWith(
@@ -69,7 +85,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static assets on same origin
+  // Stale-while-revalidate for other static assets on same origin
   event.respondWith(
     caches.match(request).then((cached) => {
       const fetchPromise = fetch(request)

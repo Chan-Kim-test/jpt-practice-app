@@ -9181,7 +9181,7 @@ function artHTML(q) {
   if (q.art && ART[q.art]) {
     var m = ART[q.art].match(/aria-label="([^"]*)"/);
     var alt = m ? m[1] : "";
-    return '<img src="images/' + q.art + '.svg" alt="' + alt + '" data-art="' + q.art + '" onerror="__artFallback(this)">';
+    return '<img src="images/' + q.art + '.svg" alt="' + alt + '" data-art="' + q.art + '" loading="lazy" decoding="async" onerror="__artFallback(this)">';
   }
   return q.artSvg || "";
 }
@@ -9309,17 +9309,20 @@ const AUDIO_PACK = {
 };
 
 const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-const AUDIO_BLOB_CAP = 24;
-const audioBlobCache = {};    /* non-Range GET으로 받아 둔 Blob URL 캐시 (Capacitor Range 버그 우회) */
-const audioBlobPending = {};  /* 동시 요청 합치기 */
-const audioBlobOrder = [];    /* 개별 문항 Blob LRU 목록 (pack 파일은 영구 보관) */
+const AUDIO_CLIP_CAP = 16;
+const audioPackBytes = {};    /* pack-n1~n4 원본 바이트 (non-Range GET 1회 보관) */
+const audioPackPending = {};
+const audioClipCache = {};    /* 문항별 디코딩 완료된 독립 WAV Blob 캐시 */
+const audioClipPending = {};
+const audioClipOrder = [];
 
-let player = null;            /* 단일 Audio 요소 재사용 (모바일 오디오 잠금·블루투스 워밍업 유지) */
-let playerSrcKey = "";
+let decodeCtx = null;
+let player = null;            /* 단일 Audio 요소 재사용 (모바일 오디오 포커스·블루투스 워밍업 유지) */
+let playerClipKey = "";
 let playerResolvedSrc = "";
-let playerEnd = 0;            /* 지금 문항의 팩 안 끝 지점(초) */
-let playerSeeking = false;    /* seek 완료 전 ontimeupdate 오작동 방지 */
-let playerUnlocking = false;  /* 무음 WAV 잠금 해제 중 이벤트 무시 */
+let playerEnd = 0;            /* 폴백 MP3 탐색용 끝 지점(초). 독립 WAV는 0 */
+let playerSeeking = false;
+let playerUnlocking = false;
 let playerOnError = null;
 let pendingCleanup = null;
 let audioUnlocked = false;
@@ -9333,6 +9336,133 @@ function audioSrc(q) {
   const pk = audioPackOf(q);
   return pk ? "audio/pack-" + pk[0] + ".mp3" : "audio/" + q.id + ".mp3";
 }
+function isIOSAudio() {
+  return /iP(hone|ad|od)/.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
+}
+function getDecodeCtx() {
+  if (decodeCtx) return decodeCtx;
+  const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (typeof Off === "function") {
+    try { decodeCtx = new Off(1, 1, 24000); return decodeCtx; } catch (e) {}
+  }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (typeof Ctx === "function") {
+    try { decodeCtx = new Ctx(); return decodeCtx; } catch (e) {}
+  }
+  return null;
+}
+function decodeMp3Buffer(ab) {
+  const ctx = getDecodeCtx();
+  if (!ctx || typeof ctx.decodeAudioData !== "function") return Promise.reject(new Error("no AudioContext"));
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const ok = buf => { if (!settled) { settled = true; resolve(buf); } };
+    const ng = err => { if (!settled) { settled = true; reject(err || new Error("decode failed")); } };
+    try {
+      const res = ctx.decodeAudioData(ab, ok, ng);
+      if (res && typeof res.then === "function") res.then(ok, ng);
+    } catch (e) {
+      ng(e);
+    }
+  });
+}
+/* 디코딩된 PCM 샘플 앞뒤에 무음 여유를 붙여 탐색 없는 순수 16-bit WAV Blob 생성 */
+function encodePcmWavBlob(samples, sampleRate, padLeadSec) {
+  const leadPad = Math.max(0, Math.floor((padLeadSec || 0) * sampleRate));
+  const tailPad = Math.max(0, Math.floor(0.08 * sampleRate));
+  const totalLen = leadPad + samples.length + tailPad;
+  const buf = new ArrayBuffer(44 + totalLen * 2);
+  const v = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, "RIFF"); v.setUint32(4, 36 + totalLen * 2, true); ws(8, "WAVE");
+  ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  ws(36, "data"); v.setUint32(40, totalLen * 2, true);
+  let off = 44 + leadPad * 2;
+  for (let i = 0; i < samples.length; i++, off += 2) {
+    let x = samples[i];
+    if (x > 1) x = 1;
+    else if (x < -1) x = -1;
+    v.setInt16(off, x < 0 ? x * 32768 : x * 32767, true);
+  }
+  return new Blob([buf], { type: "audio/wav" });
+}
+function fetchAudioBytes(src) {
+  if (audioPackBytes[src]) return Promise.resolve(audioPackBytes[src]);
+  if (audioPackPending[src]) return audioPackPending[src];
+  const p = fetch(src)
+    .then(res => {
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.arrayBuffer();
+    })
+    .then(ab => {
+      const bytes = new Uint8Array(ab);
+      if (/^audio\/pack-n\d+\.mp3$/.test(src)) audioPackBytes[src] = bytes;
+      delete audioPackPending[src];
+      return bytes;
+    })
+    .catch(err => {
+      delete audioPackPending[src];
+      throw err;
+    });
+  audioPackPending[src] = p;
+  return p;
+}
+function verifyFixedPackLayout(bytes) {
+  if (!bytes || bytes.length < 600) return null;
+  let pos = 0;
+  if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+    pos = 10 + (((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f));
+  }
+  if (pos + 500 >= bytes.length) return null;
+  let dataStart = pos;
+  if (bytes[pos] === 0xff && (bytes[pos + 1] & 0xfe) === 0xf2) {
+    const bri = (bytes[pos + 2] >> 4) & 15;
+    const brTbl = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0];
+    const br = brTbl[bri] * 1000;
+    if (!br || ((bytes[pos + 2] >> 2) & 3) !== 1) return null;
+    const flen0 = Math.floor(72 * br / 24000) + ((bytes[pos + 2] >> 1) & 1);
+    let isInfo = false;
+    for (let k = pos; k < pos + Math.min(flen0, 64) - 3; k++) {
+      if ((bytes[k] === 0x49 && bytes[k + 1] === 0x6e && bytes[k + 2] === 0x66 && bytes[k + 3] === 0x6f) ||
+          (bytes[k] === 0x58 && bytes[k + 1] === 0x69 && bytes[k + 2] === 0x6e && bytes[k + 3] === 0x67)) {
+        isInfo = true;
+        break;
+      }
+    }
+    if (isInfo) dataStart = pos + flen0;
+  }
+  if (dataStart + 288 > bytes.length) return null;
+  for (let i = 0; i < 3; i++) {
+    const o = dataStart + i * 96;
+    if (bytes[o] !== 0xff || (bytes[o + 1] & 0xfe) !== 0xf2 || (bytes[o + 2] >> 4) !== 4) return null;
+  }
+  return {
+    dataStart: dataStart,
+    frameBytes: 96,
+    frameSec: 0.024,
+    totalFrames: Math.floor((bytes.length - dataStart) / 96)
+  };
+}
+function cacheQuestionClip(qid, clip) {
+  audioClipCache[qid] = clip;
+  const existing = audioClipOrder.indexOf(qid);
+  if (existing >= 0) audioClipOrder.splice(existing, 1);
+  audioClipOrder.push(qid);
+  while (audioClipOrder.length > AUDIO_CLIP_CAP) {
+    const idxOld = audioClipOrder.findIndex(k => k !== playerClipKey);
+    if (idxOld < 0) break;
+    const oldId = audioClipOrder.splice(idxOld, 1)[0];
+    const oldClip = audioClipCache[oldId];
+    delete audioClipCache[oldId];
+    if (oldClip && oldClip.url && oldClip.url.indexOf("blob:") === 0 &&
+        oldClip.url !== playerResolvedSrc && typeof URL.revokeObjectURL === "function") {
+      try { URL.revokeObjectURL(oldClip.url); } catch (e) {}
+    }
+  }
+  return clip;
+}
 function cleanupAudioPending() {
   if (typeof pendingCleanup === "function") {
     const fn = pendingCleanup;
@@ -9340,44 +9470,75 @@ function cleanupAudioPending() {
     try { fn(); } catch (e) {}
   }
 }
-/* HTTP Range 없는 일반 GET으로 MP3를 Blob에 올려 탐색 끊김·초반 잘림을 막습니다 */
-function resolveAudioUrl(src) {
-  if (!src) return Promise.resolve("");
-  if (audioBlobCache[src]) return Promise.resolve(audioBlobCache[src]);
-  if (audioBlobPending[src]) return audioBlobPending[src];
+/* 각 문항 음성을 프레임 단위로 정확히 잘라 독립 16-bit WAV로 변환해 탐색 지터/초반 1番 잘림을 제거합니다 */
+function buildQuestionClip(q) {
+  const src = audioSrc(q);
+  const pk = q.audioUrl ? null : audioPackOf(q);
+  const fallbackStart = pk ? (pk[1] > 0 ? Math.max(0, pk[1] - 0.12) : 0) : 0;
+  const fallbackEnd = pk ? pk[2] + 0.08 : 0;
+  if (!src) return Promise.resolve(null);
+  if (audioClipCache[q.id]) return Promise.resolve(audioClipCache[q.id]);
+  if (audioClipPending[q.id]) return audioClipPending[q.id];
   if (window.location.protocol === "file:" || typeof fetch !== "function" ||
       typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
-    return Promise.resolve(src);
+    return Promise.resolve({ url: src, isStandalone: false, start: fallbackStart, end: fallbackEnd });
   }
-  const p = fetch(src)
-    .then(res => {
-      if (!res.ok) throw new Error("http " + res.status);
-      return res.blob();
-    })
-    .then(b => {
-      const url = URL.createObjectURL(new Blob([b], { type: b.type || "audio/mpeg" }));
-      audioBlobCache[src] = url;
-      if (!/^audio\/pack-n\d+\.mp3$/.test(src)) {
-        audioBlobOrder.push(src);
-        while (audioBlobOrder.length > AUDIO_BLOB_CAP) {
-          const idxOld = audioBlobOrder.findIndex(k => k !== playerSrcKey);
-          if (idxOld < 0) break;
-          const oldKey = audioBlobOrder.splice(idxOld, 1)[0];
-          const oldUrl = audioBlobCache[oldKey];
-          delete audioBlobCache[oldKey];
-          if (oldUrl && typeof URL.revokeObjectURL === "function") {
-            try { URL.revokeObjectURL(oldUrl); } catch (e) {}
-          }
-        }
+  let task;
+  if (pk) {
+    task = fetchAudioBytes(src).then(bytes => {
+      const layout = verifyFixedPackLayout(bytes);
+      if (layout) {
+        const pre = pk[1] > 0 ? 8 : 0;
+        const post = 8;
+        const f0 = Math.max(0, Math.floor(pk[1] / layout.frameSec) - pre);
+        const f1 = Math.min(layout.totalFrames, Math.ceil(pk[2] / layout.frameSec) + post);
+        const slice = bytes.slice(layout.dataStart + f0 * layout.frameBytes, layout.dataStart + f1 * layout.frameBytes);
+        return decodeMp3Buffer(slice.buffer).then(audioBuf => {
+          const ch = audioBuf.getChannelData(0);
+          const sr = audioBuf.sampleRate;
+          const trimStart = pre > 0 ? Math.min(ch.length, Math.floor(0.12 * sr)) : 0;
+          const padLead = pk[1] > 0 ? 0.08 : 0.15;
+          const wav = encodePcmWavBlob(ch.subarray(trimStart), sr, padLead);
+          return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), isStandalone: true, start: 0, end: 0 });
+        });
       }
-      delete audioBlobPending[src];
-      return url;
-    })
-    .catch(() => {
-      delete audioBlobPending[src];
-      return src;
+      return decodeMp3Buffer(bytes.slice(0).buffer).then(fullBuf => {
+        const ch = fullBuf.getChannelData(0);
+        const sr = fullBuf.sampleRate;
+        const s0 = Math.max(0, Math.floor(pk[1] * sr));
+        const s1 = Math.min(ch.length, Math.ceil((pk[2] + 0.12) * sr));
+        const padLead = pk[1] > 0 ? 0.08 : 0.15;
+        const wav = encodePcmWavBlob(ch.subarray(s0, s1), sr, padLead);
+        return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), isStandalone: true, start: 0, end: 0 });
+      }).catch(() => {
+        const mp3Url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+        return { url: mp3Url, isStandalone: false, start: fallbackStart, end: fallbackEnd };
+      });
     });
-  audioBlobPending[src] = p;
+  } else {
+    task = fetch(src)
+      .then(res => {
+        if (!res.ok) throw new Error("http " + res.status);
+        return res.arrayBuffer();
+      })
+      .then(ab => decodeMp3Buffer(ab.slice(0))
+        .then(audioBuf => {
+          const wav = encodePcmWavBlob(audioBuf.getChannelData(0), audioBuf.sampleRate, 0.15);
+          return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), isStandalone: true, start: 0, end: 0 });
+        })
+        .catch(() => cacheQuestionClip(q.id, {
+          url: URL.createObjectURL(new Blob([ab], { type: "audio/mpeg" })),
+          isStandalone: false, start: 0, end: 0
+        }))
+      );
+  }
+  const p = task
+    .then(clip => { delete audioClipPending[q.id]; return clip; })
+    .catch(() => {
+      delete audioClipPending[q.id];
+      return { url: src, isStandalone: false, start: fallbackStart, end: fallbackEnd };
+    });
+  audioClipPending[q.id] = p;
   return p;
 }
 function ensurePlayer() {
@@ -9460,14 +9621,9 @@ function stopSpeech() {
   paintSpeak(false);
 }
 /* 학습·미니·풀 모의고사 공용 재생.
-   Blob 캐시 + seeked/canplay 대기 + 앞뒤 여유(-0.12s/+0.08s)로
-   1番·2番 초반 끊김과 역방향 탐색 중 오작동을 막습니다. */
+   문항별 독립 16-bit PCM WAV Blob으로 디코딩해 1番·2番 초반 끊김·탐색 지터를 원천 차단합니다. */
 function speakQuestion(q, rerender) {
   if (!q || !isListen(q)) return;
-  const src = audioSrc(q);
-  const pk = q.audioUrl ? null : audioPackOf(q);
-  const start = pk ? (pk[1] > 0 ? Math.max(0, pk[1] - 0.12) : 0) : 0;
-  playerEnd = pk ? pk[2] + 0.08 : 0;
   const a = ensurePlayer();
   const token = ++playToken;
   cleanupAudioPending();
@@ -9483,10 +9639,11 @@ function speakQuestion(q, rerender) {
   speaking = true;
   paintSpeak(true);
 
-  if (!audioUnlocked && !audioBlobCache[src] && playerSrcKey !== src) {
+  /* iOS Safari만 제스처 안에서 무음 WAV 1회 잠금 해제 (안드로이드 이중 오디오 포커스 유발 방지) */
+  if (isIOSAudio() && !audioUnlocked && !audioClipCache[q.id] && playerClipKey !== q.id) {
     audioUnlocked = true;
     playerUnlocking = true;
-    playerSrcKey = "";
+    playerClipKey = "";
     playerResolvedSrc = "";
     try {
       a.src = SILENT_WAV;
@@ -9525,61 +9682,72 @@ function speakQuestion(q, rerender) {
     });
   };
 
-  resolveAudioUrl(src).then(resolvedSrc => {
+  const seekTo = (target, next) => {
     if (token !== playToken) return;
-    if (!resolvedSrc) { fail(); return; }
+    const diff = Math.abs((a.currentTime || 0) - target);
+    if (diff <= 0.02 && !a.seeking) { next(); return; }
+    let sDone = false;
+    let sTimer = null;
+    const onSeeked = () => {
+      if (sDone) return;
+      sDone = true;
+      a.removeEventListener("seeked", onSeeked);
+      if (sTimer) clearTimeout(sTimer);
+      if (token === playToken) next();
+    };
+    a.addEventListener("seeked", onSeeked, { once: true });
+    sTimer = setTimeout(onSeeked, 400);
+    cleanups.push(() => {
+      a.removeEventListener("seeked", onSeeked);
+      if (sTimer) clearTimeout(sTimer);
+    });
+    try { a.currentTime = target; } catch (e) { onSeeked(); return; }
+    if (!a.seeking && Math.abs((a.currentTime || 0) - target) <= 0.02) onSeeked();
+  };
+
+  const playReady = () => {
+    waitReady(() => a.readyState >= 3, "canplay", 500, () => {
+      if (token !== playToken) return;
+      try { a.playbackRate = rate; } catch (e) {}
+      playerSeeking = false;
+      let pr = null;
+      try { pr = a.play(); } catch (e) { pr = null; }
+      if (pr && typeof pr.catch === "function") {
+        pr.catch(err => {
+          if (err && err.name === "AbortError") return;
+          fail();
+        });
+      } else if (!pr) {
+        fail();
+        return;
+      }
+      delete audioErr[q.id];
+    });
+  };
+
+  buildQuestionClip(q).then(clip => {
+    if (token !== playToken) return;
+    if (!clip || !clip.url) { fail(); return; }
     try { a.pause(); } catch (e) {}
     playerUnlocking = false;
-    if (playerSrcKey !== src || playerResolvedSrc !== resolvedSrc) {
-      playerSrcKey = src;
-      playerResolvedSrc = resolvedSrc;
-      a.src = resolvedSrc;
+    playerEnd = clip.isStandalone ? 0 : (clip.end || 0);
+    const sameLoaded = playerClipKey === q.id && playerResolvedSrc === clip.url && a.readyState >= 1;
+    if (!sameLoaded) {
+      playerClipKey = q.id;
+      playerResolvedSrc = clip.url;
+      a.src = clip.url;
       try { a.load(); } catch (e) { fail(); return; }
+    }
+    if (clip.isStandalone) {
+      if (sameLoaded) seekTo(0, playReady);
+      else playReady();
+      return;
     }
     waitReady(() => a.readyState >= 1, "loadedmetadata", 0, () => {
       if (token !== playToken) return;
       const dur = a.duration;
-      const target = Math.min(start, isFinite(dur) && dur > 0 ? Math.max(0, dur - 0.05) : start);
-      const startPlay = () => {
-        waitReady(() => a.readyState >= 3, "canplay", 500, () => {
-          if (token !== playToken) return;
-          try { a.playbackRate = rate; } catch (e) {}
-          playerSeeking = false;
-          let pr = null;
-          try { pr = a.play(); } catch (e) { pr = null; }
-          if (pr && typeof pr.catch === "function") {
-            pr.catch(err => {
-              if (err && err.name === "AbortError") return;
-              fail();
-            });
-          } else if (!pr) {
-            fail();
-            return;
-          }
-          delete audioErr[q.id];
-        });
-      };
-      if (Math.abs((a.currentTime || 0) - target) <= 0.04 && !a.seeking) {
-        startPlay();
-        return;
-      }
-      let sDone = false;
-      let sTimer = null;
-      const onSeeked = () => {
-        if (sDone) return;
-        sDone = true;
-        a.removeEventListener("seeked", onSeeked);
-        if (sTimer) clearTimeout(sTimer);
-        if (token === playToken) startPlay();
-      };
-      a.addEventListener("seeked", onSeeked, { once: true });
-      sTimer = setTimeout(onSeeked, 400);
-      cleanups.push(() => {
-        a.removeEventListener("seeked", onSeeked);
-        if (sTimer) clearTimeout(sTimer);
-      });
-      try { a.currentTime = target; } catch (e) { onSeeked(); return; }
-      if (!a.seeking && Math.abs((a.currentTime || 0) - target) <= 0.04) onSeeked();
+      const target = Math.min(clip.start || 0, isFinite(dur) && dur > 0 ? Math.max(0, dur - 0.05) : (clip.start || 0));
+      seekTo(target, playReady);
     });
   });
 }
@@ -11654,6 +11822,7 @@ document.getElementById("exam").addEventListener("click", function (e) {
 /* =========================================================
    문제 데이터 업데이트 (원격 GitHub OTA + 로컬 폴백)
    ========================================================= */
+const APP_VERSION = "1.0.3";
 const DATA_UPDATE = {
   url: "https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json",
   localUrl: "./questions.json",
@@ -11824,7 +11993,7 @@ if ("serviceWorker" in navigator && window.location.protocol.indexOf("http") ===
 syncFuriUI();
 loadCachedData();
 document.getElementById("btnDataUpdate").addEventListener("click", () => checkDataUpdate(true));
-dataStatus("문제 데이터 v" + dataVersion + " · 총 " + ALL.length + "문항" + (dataUpdatedAt ? " (" + dataUpdatedAt + ")" : ""));
+dataStatus("앱 v" + APP_VERSION + " · 문제 데이터 v" + dataVersion + " · 총 " + ALL.length + "문항" + (dataUpdatedAt ? " (" + dataUpdatedAt + ")" : ""));
 refreshDataStats();
 renderDday();
 renderRoutine();
