@@ -131,10 +131,10 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v4 cache, network-first navigation, and v1.0.1-v1.0.3 invariants
+// 9. Check sw.js Range guard, v5 cache, network-first navigation, and v1.0.1-v1.0.4 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v4'), 'sw.js CACHE_NAME must be bumped to v4');
+assert.ok(swText.includes('jpt-practice-app-v5'), 'sw.js CACHE_NAME must be bumped to v5');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
 
 assert.ok(
@@ -165,10 +165,24 @@ assert.ok(
   js.includes('function encodePcmWavBlob(') &&
     js.includes('function buildQuestionClip(') &&
     js.includes('function verifyFixedPackLayout(') &&
-    js.includes('const APP_VERSION = "1.0.3"') &&
+    js.includes('const APP_VERSION = "1.0.4"') &&
     js.includes('loading="lazy" decoding="async"'),
-  'Standalone PCM WAV audio engine, APP_VERSION 1.0.3, and lazy image decoding must be present'
+  'Standalone PCM WAV audio engine, APP_VERSION 1.0.4, and lazy image decoding must be present'
 );
+
+// 10. Unit-test normalizeGhToken sanitization against non-ISO-8859-1 chars & fine-grained PATs
+const normMatch = js.match(/function normalizeGhToken\(raw\)\s*\{[\s\S]*?\n\}/);
+assert.ok(normMatch, 'normalizeGhToken helper must exist');
+const normCtx = {};
+vm.runInNewContext(`${normMatch[0]}\nthis.normalizeGhToken = normalizeGhToken;`, normCtx);
+const ng = normCtx.normalizeGhToken;
+assert.equal(ng('토큰: ghp_1234567890abcdefghij123456\u200B').token, 'ghp_1234567890abcdefghij123456');
+assert.equal(ng('Bearer ghp_1234567890abcdefghij123456').token, 'ghp_1234567890abcdefghij123456');
+assert.equal(ng('github_pat_1234567890abcdefghij123456').kind, 'fine');
+assert.ok(ng('github_pat_1234567890abcdefghij123456').error.includes('Fine-grained'));
+assert.equal(ng('한글토큰…').kind, 'invalid');
+assert.ok(ng('한글토큰…').error.includes('영문·숫자 외 문자'));
+assert.equal(ng('  \u200B  ').kind, 'empty');
 
 execFileSync('node', ['--check', 'scripts/build-web.mjs', 'sw.js'], {
   cwd: ROOT,
@@ -179,4 +193,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, v1.0.3 PCM audio, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, v1.0.4 Gist fix, scripts, PWA, Capacitor)');
