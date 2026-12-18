@@ -17,8 +17,8 @@
 5. **APK ↔ Chrome PWA 클라우드 자동 동기화 & 안전 백업/복원**:
    - GitHub 비공개 Gist(`jpt-practice-backup.json`)를 통한 기기 간 자동 백업/복원(토큰·캐시 메타데이터는 백업에서 엄격히 제외)
    - JSON 백업 파일 다운로드, 클립보드 JSON 복사, 복원 직전 자동 안전 백업 지원
-6. **매주 월요일 청해(Part 1~4 MP3 포함) + 독해(Part 5~8) 자동 OTA 업데이트**:
-   - 앱 재설치 없이 `questions.json` 및 `audio/ota-*.mp3` 원격 OTA 동기화로 매주 신규 JPT 8문항 자동 반영
+6. **매주 월요일 뮤즈(Muse) 전담 OTA 문제 업데이트**:
+   - 매주 월요일 뮤즈가 `main` 브랜치의 `questions.json`(청해 오디오 포함 가능)을 갱신하면 앱 재설치 없이 원격 OTA 동기화로 자동·수동 반영
 
 ---
 
@@ -46,7 +46,6 @@ cd android && ./gradlew -I init.mirror.gradle assembleDebug --no-daemon
 
 ---
 
-## 매주 월요일 청해+독해 문제 자동 업데이트 설정 (GitHub Actions)
-1. 앱 내부에 원격 OTA 주소(`Chan-Kim-test/jpt-practice-app/main/questions.json`)가 **이미 기본 내장**되어 있어 별도 설정이 필요 없습니다.
-2. GitHub 저장소 **Settings → Secrets and variables → Actions**에 `GEMINI_API_KEY` 시크릿 1개만 등록합니다.
-3. `.github/workflows/weekly-content-update.yml`이 매주 월요일 오전 9시(KST)마다 **Part 1~4 청해(일본어 TTS MP3 합성 포함) + Part 5~8 독해** 총 8문항을 `questions.json`과 `audio/ota-*.mp3`에 자동 커밋·푸시하며, 앱 실행 또는 **🔄 문제 업데이트 확인** 버튼으로 즉시 반영됩니다.
+## 매주 월요일 문제 업데이트 운영 (뮤즈 전담)
+1. 매주 월요일 신규·보강 문제 업데이트는 **뮤즈(Muse)를 통해서만** `main` 브랜치의 `questions.json`(청해 문항 추가 시 `audio/` + raw GitHub HTTPS `audioUrl` 포함)에 반영합니다. (별도 GitHub Actions 주간 크론이나 `GEMINI_API_KEY` 시크릿은 사용하지 않습니다.)
+2. 앱 내부에 원격 OTA 주소(`https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json`)가 **이미 기본 내장**되어 있어, 앱 실행 시(24시간 주기) 또는 화면 아래 **🔄 문제 업데이트 확인** 버튼을 누르면 APK·Chrome PWA 모두 재설치 없이 즉시 반영됩니다.

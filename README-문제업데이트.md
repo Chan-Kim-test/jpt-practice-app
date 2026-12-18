@@ -5,15 +5,11 @@
 
 ---
 
-## 1. 매주 월요일 자동 업데이트 (청해 Part 1~4 MP3 + 독해 Part 5~8)
+## 1. 매주 월요일 문제 업데이트 (뮤즈 전담 OTA)
 
-1. GitHub 저장소 **Settings → Secrets and variables → Actions**에 `GEMINI_API_KEY` 시크릿을 등록합니다.
-2. `.github/workflows/weekly-content-update.yml`이 매주 월요일 오전 9시(KST, `0 0 * * 1` UTC)에 자동 실행됩니다. (Actions 탭에서 **Run workflow**로 수동 실행도 가능)
-3. 워크플로가 `scripts/weekly-content-updater.mjs`와 `scripts/generate-ota-audio.py`를 실행해:
-   - **청해 Part 1~4** 각 1문항 + 일본어 원어민 TTS MP3(`audio/ota-YYYYMMDD-p1~p4.mp3`)
-   - **독해 Part 5~8** 각 1문항
-   총 **8문항**을 생성해 `questions.json`의 `version`을 올려 `main` 브랜치에 자동 반영합니다.
-4. 앱은 원격 URL(`https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json`)을 24시간마다 자동 확인하며, 화면 아래 **🔄 문제 업데이트 확인** 버튼을 누르면 새로고침 없이 즉시 반영됩니다.
+1. 매주 월요일 신규·보강 문제 업데이트는 **뮤즈(Muse)를 통해서만** 진행합니다. (충돌을 막기 위해 별도의 GitHub Actions 주간 자동 생성 크론이나 `GEMINI_API_KEY` 시크릿은 사용하지 않습니다.)
+2. 뮤즈가 `main` 브랜치의 `questions.json`(청해 문항 포함 시 `audio/` 파일 및 raw GitHub HTTPS `audioUrl` 포함)을 업데이트해 푸시합니다.
+3. 앱은 원격 URL(`https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json`)을 24시간마다 자동 확인하며, 화면 아래 **🔄 문제 업데이트 확인** 버튼을 누르면 APK·Chrome PWA 모두 재설치 없이 즉시 반영됩니다.
 
 ---
 

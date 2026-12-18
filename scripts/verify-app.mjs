@@ -161,11 +161,11 @@ assert.ok(
   'Official JPT exam schedule link must be present in #ddayEditor'
 );
 
-execFileSync('node', ['--check', 'scripts/build-web.mjs', 'scripts/weekly-content-updater.mjs', 'sw.js'], {
+execFileSync('node', ['--check', 'scripts/build-web.mjs', 'sw.js'], {
   cwd: ROOT,
   stdio: 'inherit',
 });
-execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py', 'scripts/generate-ota-audio.py'], {
+execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   cwd: ROOT,
   stdio: 'inherit',
 });

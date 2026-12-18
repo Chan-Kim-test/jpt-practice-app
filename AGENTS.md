@@ -12,7 +12,7 @@
   - **12/20(일)**: JPT 응시 (앱 내 D-Day 설정으로 관리)
 - **핵심 학습 전략**:
   - 500문항 내장 문제(청해 P1~4 180문항 + 독해 P5~8 314문항 + 일상·J-POP 6문항)를 N4 → N3 → N2~N1 순으로 `외웠어요(mastered)` 전환
-  - 오답 시 **5대 오답 원인**(`단어·어휘`, `문법·조사`, `조건·의도 놓침`, `소리 구분`, `실수·시간 부족`)을 태깅하고, **24시간 복습 큐**에서 재출제해 장기 기억화
+  - 오답 시 **5대 오답 원인**(`단어·어휘`, `문법·조사`, `조건·의도 놓침`, `소리 구분`, `실수·시간 부족`)을 태깅하고, **2단계 간격 복습 큐(`24시간 → 7일 최종 확인`)**에서 재출제해 장기 기억화
   - **풀 실전 모의고사(200문항 · 100분 · 5회)** 및 **미니 모의고사(32문항 · 20분 · 10회 + 랜덤)**로 파트별 시간 안배 및 점수 추이 점검
 
 ---
@@ -29,9 +29,9 @@
   - `.github/workflows/release-android-apk.yml`이 `v*` 태그 푸시 시 Debug APK를 빌드해 `jpt-practice-app-v*.apk` 이름으로 Release를 생성·업로드합니다.
 - **원격 OTA 콘텐츠 피드 URL**:
   `https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json`
-- **주간 자동 OTA 업데이트 (청해 MP3 + 독해)**:
-  - `.github/workflows/weekly-content-update.yml`: 매주 월요일 오전 9시(KST, `cron: '0 0 * * 1'` UTC)에 `scripts/weekly-content-updater.mjs`와 `scripts/generate-ota-audio.py`를 실행해 신규 **Part 1~4 청해(일본어 TTS MP3 합성 포함) + Part 5~8 독해** 8문항을 `questions.json`과 `audio/ota-*.mp3`에 자동 커밋·푸시합니다.
-  - GitHub Repository Secret `GEMINI_API_KEY`를 사용하며, 기본 모델은 `gemini-3.5-flash-lite`입니다.
+- **주간 문제 업데이트 (뮤즈 전담)**:
+  - 매주 월요일 신규·보강 문제 업데이트는 **뮤즈(Muse)를 통해서만** `main` 브랜치의 `questions.json`(및 필요 시 `audio/`)에 직접 반영합니다.
+  - 충돌을 방지하기 위해 GitHub Actions 기반 주간 자동 생성 크론 워크플로는 사용하지 않으며, 앱의 `DATA_UPDATE.url` 원격 OTA 페치만 유지합니다.
 
 ---
 
@@ -54,10 +54,6 @@
    - `npx cap sync android`로 웹 자산을 동기화하고, 로컬 Gradle 검증 시 `./gradlew -I init.mirror.gradle assembleDebug --no-daemon`을 사용합니다.
    - `v*` 태그(예: `v1.0.1`)를 푸시해 `.github/workflows/release-android-apk.yml`이 APK 릴리즈를 생성하도록 합니다.
 
-### D. Gemini API 구현 규칙
-- 무료 티어 기본 모델은 `gemini-3.5-flash-lite` (또는 `gemini-4-hydrogen`)를 유지합니다. (`gemini-2.5-*` 폐기 모델 사용 금지; `gemini-4-neon`, `gemini-4-carbon`은 유료 API 전용)
-- Gemini 3.5 이상 모델 응답 파싱 시 `scripts/weekly-content-updater.mjs`처럼 thinking 파트(`part.thought === true`)를 제외하고 JSON 블록을 추출합니다.
-
-### E. 보안 및 Git 제외 규칙
-- `GEMINI_API_KEY`, GitHub PAT(`jpt_github_token`), 기타 시크릿·개인 토큰 등 민감 정보는 **절대 코드, 커밋, `questions.json`, JSON 백업 파일(`BACKUP_SKIP` 제외 목록)에 포함하지 않습니다.**
+### D. 보안 및 Git 제외 규칙
+- GitHub PAT(`jpt_github_token`), 각종 API 키, 기타 시크릿·개인 토큰 등 민감 정보는 **절대 코드, 커밋, `questions.json`, JSON 백업 파일(`BACKUP_SKIP` 제외 목록)에 포함하지 않습니다.**
 - `node_modules/`, `dist/`, `*.apk`, `android/local.properties`, `android/app/build/`, `android/app/src/main/assets/public/`는 `.gitignore`를 통해 커밋에서 항상 제외합니다.

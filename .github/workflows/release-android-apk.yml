@@ -44,7 +44,7 @@ jobs:
 
           - **Android APK**: \`${APK_NAME}\` (Android 기기에서 직접 설치 · 내장 500문항 + 청해 오디오 + 일러스트 오프라인 지원)
           - **Chrome PWA 웹앱**: https://chan-kim-test.github.io/jpt-practice-app/
-          - **주간 자동 OTA 업데이트**: 매주 월요일 오전 9시(KST) GitHub Actions를 통해 청해(Part 1~4 MP3 포함) + 독해(Part 5~8) 신규 문제 자동 업데이트
+          - **원격 OTA 문제 업데이트**: 뮤즈(Muse)가 \`main\` 브랜치의 \`questions.json\`(및 청해 오디오)을 업데이트하면 앱 재설치 없이 자동·수동 반영
           - **클라우드 동기화**: GitHub 비공개 Gist 기반 APK ↔ Chrome PWA 학습 기록 자동 백업·복원
           EOF
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
