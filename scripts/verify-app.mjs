@@ -131,9 +131,35 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard and Node/Python script syntax
+// 9. Check sw.js Range guard, v2 cache, and v1.0.1 feature invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
+assert.ok(swText.includes('jpt-practice-app-v2'), 'sw.js CACHE_NAME must be bumped to v2');
+
+assert.ok(
+  /function exGrade\(\)[\s\S]*?touchReview\(q\.id\)[\s\S]*?examCur\.saved\s*=\s*true/.test(js),
+  'exGrade() must auto-save wrong answers to wrong status + 24h review queue'
+);
+assert.ok(
+  /function fGrade\(\)[\s\S]*?touchReview\(q\.id\)[\s\S]*?fullCur\.saved\s*=\s*true/.test(js),
+  'fGrade() must auto-save wrong answers to wrong status + 24h review queue'
+);
+assert.ok(
+  /function exReviewCard\([\s\S]*?data-revplay=[\s\S]*?causeTagsHTML\(q\)/.test(js),
+  'exReviewCard() must include inline audio replay (data-revplay) and cause tagging (causeTagsHTML)'
+);
+assert.ok(
+  js.includes('jpt_rvstage_') && js.includes('REVIEW_STAGE2_MS') && js.includes('function promoteReview('),
+  '2-stage spaced repetition (24h -> 7d) must be present'
+);
+assert.ok(
+  js.includes('function buildExamSummaryText(') && js.includes('js-copyres') && js.includes('jsf-copyres'),
+  'Mock exam result summary copy helper and buttons must be present'
+);
+assert.ok(
+  html.includes('https://m.jpt.co.kr/receipt/examSchList.php'),
+  'Official JPT exam schedule link must be present in #ddayEditor'
+);
 
 execFileSync('node', ['--check', 'scripts/build-web.mjs', 'scripts/weekly-content-updater.mjs', 'sw.js'], {
   cwd: ROOT,
@@ -144,4 +170,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py', 'scrip
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, v1.0.1 features, scripts, PWA, Capacitor)');

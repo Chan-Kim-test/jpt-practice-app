@@ -1016,6 +1016,35 @@
   }
   .dday-editor .de-save { background: var(--ai); border-color: var(--ai); color: #fff; }
   .dday-editor .de-clear { color: var(--shu); border-color: var(--shu); background: transparent; }
+  .dday-editor .de-link {
+    flex: 1 0 100%; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    margin-top: 2px; padding: 8px 10px; min-height: 38px; border-radius: 8px;
+    border: 1px solid var(--ai); background: var(--ai-soft); color: var(--ai);
+    text-decoration: none; font-size: 12px; font-weight: 700;
+  }
+  .rv-stage-pill {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; line-height: 1.2;
+    background: var(--shu-soft); color: var(--shu); border: 1px solid var(--shu);
+  }
+  .rv-stage-pill.s2 { background: var(--ai-soft); color: var(--ai); border-color: var(--ai); }
+  .rv-note {
+    margin: 9px 0 0; padding: 8px 11px; border-radius: 9px;
+    background: var(--ai-soft); border-left: 3px solid var(--ai);
+    font-size: 12.5px; line-height: 1.6; color: var(--ink);
+  }
+  .rv-note.done { background: var(--matcha-soft); border-left-color: var(--matcha); color: var(--matcha); font-weight: 700; }
+  .mini.warn { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+  .mini.grad { border-color: var(--matcha); color: var(--matcha); background: var(--matcha-soft); }
+  .ex-rev-audio { margin: 8px 0 10px; }
+  .ex-auto-note {
+    margin: 9px 0 0; padding: 9px 11px; border-radius: 10px;
+    background: var(--matcha-soft); border-left: 3px solid var(--matcha);
+    font-size: 12.5px; line-height: 1.6; color: var(--ink);
+  }
+  .ex-auto-note b { color: var(--matcha); }
+  .ex-copy-msg { margin: 7px 0 0; font-size: 12px; font-weight: 700; color: var(--matcha); text-align: center; min-height: 0; }
+  .ex-copy-msg:empty { display: none; }
 
   body.exam-mode .routine-box, body.exam-mode #cloudNoticeHost { display: none; }
   .routine-box {
@@ -1153,6 +1182,7 @@
       <button type="button" class="de-save" id="ddaySave">저장</button>
       <button type="button" class="de-clear" id="ddayClear">지우기</button>
       <button type="button" class="de-cancel" id="ddayCancel">닫기</button>
+      <a class="de-link" href="https://m.jpt.co.kr/receipt/examSchList.php" target="_blank" rel="noopener">🗓️ 공식 JPT 시험·접수 일정 확인 ↗</a>
     </div>
     <div class="lvls">
       <div class="lvl">
@@ -8002,22 +8032,43 @@ const CAUSE_MAP = {};
 CAUSES.forEach(function (c) { CAUSE_MAP[c.k] = c; });
 function CK(id) { return "jpt_cause_" + id; }
 function RK(id) { return "jpt_review_" + id; }
-const REVIEW_MS = 24 * 3600 * 1000;   /* 복습 큐에 올리는 기준: 24시간 */
-const REVIEW_CAP = 10;                /* 배너에서 한 번에 풀 최대 문항 */
+function RSK(id) { return "jpt_rvstage_" + id; }
+const REVIEW_MS = 24 * 3600 * 1000;          /* 1차 복습 기준: 24시간 */
+const REVIEW_STAGE2_MS = 7 * 24 * 3600 * 1000; /* 2차 최종 확인 기준: 7일 */
+const REVIEW_CAP = 10;                       /* 배너에서 한 번에 풀 최대 문항 */
 
 function causeOf(id) { const v = lsGet(CK(id)); return CAUSE_MAP[v] ? v : ""; }
 function setCause(id, k) { if (!CAUSE_MAP[k]) return false; lsSet(CK(id), k); if (typeof markRecordMutated === "function") markRecordMutated(); return true; }
 function reviewAt(id) { const t = parseInt(lsGet(RK(id)), 10); return isFinite(t) && t > 0 ? t : 0; }
-/* 상태를 wrong으로 바꾼 직후에 부릅니다 — 그 시각에서 24시간을 셉니다 */
-function touchReview(id) { if (getStatus(id) === "wrong") lsSet(RK(id), String(Date.now())); }
-function clearReview(id) { lsDel(RK(id)); }
-
-/* 24시간을 넘긴 미숙달 오답. 이 기능이 생기기 전에 틀린 문항은 시각이 없으므로
-   바로 복습 대상으로 봅니다(첫 복습에서 다시 틀리면 그때부터 24시간). */
-function isDue(id) {
-  if (getStatus(id) !== "wrong") return false;
+function rvStage(id) { return lsGet(RSK(id)) === "1" ? 1 : 0; }
+/* 상태를 wrong으로 바꾼 직후에 부릅니다 — 1차(24시간) 복습 타이머 시작 */
+function touchReview(id) {
+  if (getStatus(id) === "wrong") {
+    lsSet(RK(id), String(Date.now()));
+    lsDel(RSK(id));
+  }
+}
+/* 오답(1차)을 맞혔을 때 2차(7일 뒤 최종 확인)로 승급 */
+function promoteReview(id) {
+  lsSet(RSK(id), "1");
+  lsSet(RK(id), String(Date.now()));
+  if (typeof markRecordMutated === "function") markRecordMutated();
+}
+function clearReview(id) { lsDel(RK(id)); lsDel(RSK(id)); }
+function isStage2Due(id) {
+  if (getStatus(id) === "wrong" || rvStage(id) !== 1) return false;
   const t = reviewAt(id);
-  return !t || (Date.now() - t >= REVIEW_MS);
+  return t > 0 && (Date.now() - t >= REVIEW_STAGE2_MS);
+}
+
+/* 1차: 24시간을 넘긴 미숙달 오답 (시각 없는 구 오답은 바로 대상)
+   2차: 1차 복습을 통과한 뒤 7일이 지난 최종 확인 문항 */
+function isDue(id) {
+  if (getStatus(id) === "wrong") {
+    const t = reviewAt(id);
+    return !t || (Date.now() - t >= REVIEW_MS);
+  }
+  return isStage2Due(id);
 }
 function dueList() {
   return ALL.filter(function (q) { return isDue(q.id); })
@@ -8033,6 +8084,7 @@ function causeCounts(list) {
 
 let reviewMode = false;
 let rvDismissed = false;   /* "나중에"로 접은 상태 — 이번 실행에서만 (다시 열면 배너가 다시 뜹니다) */
+const rvOutcome = {};      /* 세션 내 복습 승급/졸업 결과 표시용 */
 let causeFilter = ssGet("jpt_cause_filter") || "all";
 if (causeFilter !== "all" && !CAUSE_MAP[causeFilter]) causeFilter = "all";
 
@@ -8043,7 +8095,7 @@ function causeTagsHTML(q) {
     '<p class="cause-lead">왜 틀렸는지 하나만 골라 두세요. 같은 함정을 피하는 팁을 같이 보여 드립니다.</p>' +
     '<div class="causes">' +
       CAUSES.map(function (c) {
-        return '<button type="button" class="cchip' + (cur === c.k ? " on" : "") + '" data-cause="' + c.k + '">' +
+        return '<button type="button" class="cchip' + (cur === c.k ? " on" : "") + '" data-qid="' + q.id + '" data-cause="' + c.k + '">' +
           '<i></i>' + c.label + '</button>';
       }).join("") +
     '</div>' +
@@ -8077,22 +8129,33 @@ function renderReviewCard() {
   const host = document.getElementById("rvHost");
   if (!host) return;
   if (reviewMode) {
-    const rest = dueList().length;
-    host.innerHTML = '<div class="rv-bar">🔁 24시간 복습' +
-      (rest ? ' · 남은 <b>' + rest + '</b>문제' : ' · 오늘 몫은 끝났어요') +
+    const dueNow = dueList();
+    const s2 = dueNow.filter(function (q) { return isStage2Due(q.id); }).length;
+    const s1 = dueNow.length - s2;
+    const detail = dueNow.length
+      ? ' · 남은 <b>' + dueNow.length + '</b>문제' + (s2 ? ' (24h ' + s1 + ' · 7일 최종 ' + s2 + ')' : '')
+      : ' · 오늘 몫은 끝났어요';
+    host.innerHTML = '<div class="rv-bar">🔁 간격 복습' + detail +
       '<button type="button" id="rvExit">복습 나가기</button></div>';
     return;
   }
   const due = dueList();
   if (!due.length || rvDismissed) { host.innerHTML = ""; return; }
   const n = Math.min(due.length, REVIEW_CAP);
+  const s2 = due.filter(function (q) { return isStage2Due(q.id); }).length;
+  const s1 = due.length - s2;
+  const summary = s1 && s2
+    ? '1차 복습(24h) <b>' + s1 + '문제</b>와 7일 최종 확인 <b>' + s2 + '문제</b>(총 <b>' + due.length + '문제</b>)가 기다리고 있어요.'
+    : s2
+    ? '1차 복습을 통과한 뒤 7일이 지난 최종 확인 <b>' + s2 + '문제</b>가 기다리고 있어요.'
+    : '24시간이 지난 미숙달 오답 <b>' + s1 + '문제</b>가 기다리고 있어요.';
   host.innerHTML =
     '<div class="rv-card">' +
-      '<div class="rv-h"><b>🔁 오늘의 24시간 복습 <span class="rv-cap">(최대 ' + REVIEW_CAP + '문제)</span></b>' +
-        '<span class="rv-stamp">24h</span></div>' +
-      '<p class="rv-p">24시간이 지난 미숙달 오답 <b>' + due.length + '문제</b>가 기다리고 있어요. ' +
-        (due.length > REVIEW_CAP ? '가장 오래된 ' + REVIEW_CAP + '문제부터 풀어 보세요.' : '가장 오래된 것부터 풀면 기억이 굳지 않아요.') +
-        ' 맞혀서 숙달되면 이 큐에서 빠집니다.</p>' +
+      '<div class="rv-h"><b>🔁 오늘의 간격 복습 <span class="rv-cap">(최대 ' + REVIEW_CAP + '문제)</span></b>' +
+        '<span class="rv-stamp">' + (s2 ? '24h·7d' : '24h') + '</span></div>' +
+      '<p class="rv-p">' + summary + ' ' +
+        (due.length > REVIEW_CAP ? '가장 오래된 ' + REVIEW_CAP + '문제부터 풀어 보세요.' : '1차 통과 시 7일 뒤 최종 확인으로 한 번 더 굳혀 드립니다.') +
+      '</p>' +
       '<div class="rv-act">' +
         '<button type="button" class="rv-go" id="rvStart">복습 ' + n + '문제 풀기</button>' +
         '<button type="button" class="rv-later" id="rvLater">나중에</button>' +
@@ -8248,23 +8311,26 @@ function downloadJSON(name, obj) {
   } catch (e) { return false; }
 }
 function copyTextSafe(text) {
+  const fallback = function () {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  };
   if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-    return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
+    return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallback(); });
   }
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(ta);
-    return Promise.resolve(!!ok);
-  } catch (e) {
-    return Promise.resolve(false);
-  }
+  return Promise.resolve(fallback());
 }
 function doBackup(label) {
   const payload = backupPayload();
@@ -9312,6 +9378,11 @@ function paintSpeak(on) {
     y.className = on ? "play on" : "play";
     y.textContent = on ? "⏹ 멈추기" : "🔊 음성 듣기";
   }
+  document.querySelectorAll("[data-revplay]").forEach(btn => {
+    const active = !!(on && player && player._qid === btn.dataset.revplay);
+    btn.className = active ? "play on" : "play";
+    btn.textContent = active ? "⏹ 멈추기" : "🔊 음성 다시 듣기";
+  });
 }
 function stopSpeech() {
   playToken++;
@@ -9448,6 +9519,13 @@ function renderQuiz(q, list) {
     const ok = picked === q.a;
     const ansChar = "①②③④".charAt(q.a);
     const st = getStatus(q.id);
+    const stage = rvStage(q.id);
+    const out = rvOutcome[q.id] || "";
+    const rvNote = out === "graduated"
+      ? '<p class="rv-note done">🎉 7일 최종 확인 통과 · 완전 졸업했습니다!</p>'
+      : stage === 1 && st !== "wrong"
+      ? '<p class="rv-note">🗓️ 1차 복습 통과 · <b>7일 뒤 최종 확인</b> 큐에서 한 번 더 점검해요.</p>'
+      : "";
     fb =
       '<div class="verdict">' +
         '<span class="vmark ' + (ok ? "ok" : "ng") + '">' + (ok ? "◯" : "✕") + "</span>" +
@@ -9462,21 +9540,29 @@ function renderQuiz(q, list) {
         '<div class="fb-h">' + fbHead + "</div>" +
         '<p class="full">' + q.full + "</p>" +
         '<p class="ko">' + q.ko + "</p>" +
+        rvNote +
         '<div class="fb-act">' +
           (st === "wrong"
-            ? '<button class="mini got" disabled>오답 노트에 담김 ✓</button>'
-            : '<button class="mini js-towrong">다시 볼래요로 담기</button>') +
+            ? '<button class="mini got" disabled>오답 노트·24h 복습 담김 ✓</button>'
+            : '<button class="mini warn js-towrong">🤔 헷갈렸어요 (24h 복습)</button>') +
+          (stage === 1 && st !== "wrong"
+            ? '<button class="mini grad js-graduate">✅ 바로 졸업</button>'
+            : "") +
           '<button class="mini js-retry">한 번 더 풀기</button>' +
         "</div>" +
-        (ok ? "" : causeTagsHTML(q)) +
+        ((!ok || st === "wrong") ? causeTagsHTML(q) : "") +
       "</div>";
   }
+
+  const rvPill = isStage2Due(q.id)
+    ? '<span class="rv-stage-pill s2">7일 최종</span>'
+    : (reviewMode && getStatus(q.id) === "wrong" ? '<span class="rv-stage-pill">24h 1차</span>' : "");
 
   return (
     '<div class="page">' +
       '<div class="page-head">' +
         '<span class="pnum">No. <b>' + q.no + "</b></span>" +
-        '<span class="chips">' + partChip(q) + lvChip(q) + "</span>" +
+        '<span class="chips">' + partChip(q) + lvChip(q) + rvPill + "</span>" +
       "</div>" +
       '<p class="inst">' + q.inst + "</p>" +
       head +
@@ -9545,7 +9631,7 @@ function render() {
   if (exBox) exBox.hidden = !examOn;
   if (examOn) { renderExam(); return; }
 
-  /* 24시간 복습 카드·오답 원인 요약·복습 중 필터 감추기 */
+  /* 24시간·7일 간격 복습 카드·오답 원인 요약·복습 중 필터 감추기 */
   syncReviewChrome();
 
   const list = getList();
@@ -9554,7 +9640,7 @@ function render() {
   if (list.length === 0) {
     hereId = null;
     stage.innerHTML = reviewMode
-      ? renderEmpty("오늘 복습 끝!", "24시간이 지난 오답을 다 풀었어요. 맞힌 문항은 '외웠어요'로 바뀌어 큐에서 빠졌습니다.<br>새로 틀린 문제는 24시간 뒤에 다시 올라옵니다.")
+      ? renderEmpty("오늘 복습 끝!", "예정된 간격 복습 문항을 모두 풀었어요. 1차(24h) 통과 문항은 <b>7일 뒤 최종 확인</b>으로 예약되고, 최종 확인까지 통과하면 완전히 졸업합니다.")
       : area === "wrong" && causeFilter !== "all"
       ? renderEmpty("이 원인으로 태그된 오답이 없어요", "위 <b>전체</b>를 누르면 오답 노트 전체가 나옵니다. 원인은 틀린 문항의 해설 아래에서 태그할 수 있어요.")
       : area === "wrong" && statFilter === "unseen"
@@ -9623,7 +9709,7 @@ function singleLineNote(list) {
   const bits = [];
   if (lvlFilter !== "all") bits.push(LVL_NAME[lvlFilter]);
   if (area === "wrong" && causeFilter !== "all" && CAUSE_MAP[causeFilter]) bits.push(CAUSE_MAP[causeFilter].label);
-  if (reviewMode) bits.push("24시간 복습");
+  if (reviewMode) bits.push("간격 복습");
   if (statFilter === "unseen") bits.push("안 푼 문제");
   if (statFilter === "wrong") bits.push("오답만");
   const tail = bits.length ? " · 지금 " + bits.join(" · ") + " " + list.length + "문항" : "";
@@ -9661,9 +9747,34 @@ function answer(q, i) {
     }
     addDailySolved(1);
   }
-  /* 상태는 재시도로 올릴 수만 있게: 틀렸다 맞히면 mastered, 맞혔다 틀려도 mastered 유지 */
-  if (ok) { setStatus(q.id, "mastered"); clearReview(q.id); }
-  else if (getStatus(q.id) !== "mastered") { setStatus(q.id, "wrong"); touchReview(q.id); }
+  /* 2단계 간격 복습:
+     - wrong(1차) → 맞히면 mastered + 7일 뒤 최종 확인(stage 1) 예약
+     - stage 1(7일 최종) → 맞히면 완전 졸업(clearReview), 틀리면 다시 24시간 1차 복습
+     - 일반 unseen → 맞히면 mastered, 틀리면 wrong + 24시간 1차 복습 */
+  const prevSt = getStatus(q.id);
+  const prevStage = rvStage(q.id);
+  const wasDueStage2 = isStage2Due(q.id);
+  if (ok) {
+    if (prevSt === "wrong") {
+      setStatus(q.id, "mastered");
+      promoteReview(q.id);
+      rvOutcome[q.id] = "stage2";
+    } else if (prevStage === 1 && (wasDueStage2 || reviewMode)) {
+      setStatus(q.id, "mastered");
+      clearReview(q.id);
+      rvOutcome[q.id] = "graduated";
+    } else {
+      setStatus(q.id, "mastered");
+      if (prevStage !== 1) clearReview(q.id);
+      rvOutcome[q.id] = "";
+    }
+  } else {
+    rvOutcome[q.id] = "";
+    if (reviewMode || prevStage === 1 || prevSt !== "mastered") {
+      setStatus(q.id, "wrong");
+      touchReview(q.id);
+    }
+  }
   markRecordMutated();
   pinId = q.id;
   pinPos = idx;
@@ -9743,9 +9854,14 @@ document.getElementById("stage").addEventListener("click", e => {
     if (!cur) return;
     const target = list[idx + 1] || null;
     const toMastered = !!e.target.closest("#btnMastered");
+    const wasWrong = getStatus(cur.id) === "wrong";
     setStatus(cur.id, toMastered ? "mastered" : "wrong");
-    if (toMastered) clearReview(cur.id);
-    else if (getStatus(cur.id) === "wrong") touchReview(cur.id);
+    if (toMastered) {
+      if (wasWrong) promoteReview(cur.id);
+      else clearReview(cur.id);
+    } else if (getStatus(cur.id) === "wrong") {
+      touchReview(cur.id);
+    }
     pinId = null;
     const after = getList();
     idx = target ? after.indexOf(target) : 0;
@@ -9756,14 +9872,32 @@ document.getElementById("stage").addEventListener("click", e => {
   }
   if (e.target.closest(".js-towrong")) {
     const list = getList();
-    setStatus(list[idx].id, "wrong");
-    touchReview(list[idx].id);
+    const q = list[idx];
+    if (!q) return;
+    setStatus(q.id, "wrong");
+    touchReview(q.id);
+    rvOutcome[q.id] = "";
+    markRecordMutated();
+    render();
+    return;
+  }
+  if (e.target.closest(".js-graduate")) {
+    const list = getList();
+    const q = list[idx];
+    if (!q) return;
+    setStatus(q.id, "mastered");
+    clearReview(q.id);
+    rvOutcome[q.id] = "graduated";
+    markRecordMutated();
     render();
     return;
   }
   if (e.target.closest(".js-retry")) {
     const list = getList();
-    delete answers[list[idx].id];
+    const q = list[idx];
+    if (!q) return;
+    delete answers[q.id];
+    delete rvOutcome[q.id];
     render();
     return;
   }
@@ -10384,6 +10518,48 @@ function exGoalNote(total) {
   return '1차 목표 <b>620점</b>까지 <b>' + (620 - total) + '점</b> 남았습니다. 지금은 약한 파트 하나만 잡아도 점수가 크게 움직여요.';
 }
 
+function buildExamSummaryText(items, picks, meta) {
+  const r = exScore(items, picks);
+  const wrong = items.filter(q => picks[q.id] !== q.a);
+  const parts = EX_PARTS.filter(p => r.part[p]);
+  let worst = null;
+  const partLines = parts.map(p => {
+    const s = r.part[p], pct = Math.round(s.ok / s.n * 100);
+    if (!worst || (s.ok / s.n) < worst.pct) worst = { p: p, pct: s.ok / s.n };
+    return "- " + p + " " + PART_NAME[p] + ": " + s.ok + "/" + s.n + " (" + pct + "%)";
+  });
+  const cnt = causeCounts(wrong);
+  const taggedLines = CAUSES.filter(c => cnt[c.k] > 0).map(c => c.label + " " + cnt[c.k]);
+  const untagged = wrong.length - CAUSES.reduce((s, c) => s + cnt[c.k], 0);
+  const dday = lsGet("jpt_exam_date");
+  const lines = [
+    "[JPT 실전 학습장 모의고사 결과]",
+    "회차: " + meta.title + " (" + exDate(meta.at) + " · " + items.length + "문항 · " + exMMSS(meta.used) + " 소요)",
+    "예상 총점: " + r.total + " / 990 (오차 범위 " + r.lo + "~" + r.hi + "점)",
+    "- 청해: " + r.lis + " / 495 · 독해: " + r.read + " / 495",
+    "- 정답률: " + r.ok + "/" + items.length + " (" + Math.round(r.ok / items.length * 100) + "%)",
+    "- 난이도별: N4 " + (r.lvl.n4 ? r.lvl.n4.ok + "/" + r.lvl.n4.n : "0") +
+      " · N3 " + (r.lvl.n3 ? r.lvl.n3.ok + "/" + r.lvl.n3.n : "0") +
+      " · N2~N1 " + (r.lvl.n2 ? r.lvl.n2.ok + "/" + r.lvl.n2.n : "0"),
+    (dday ? "- 목표 시험일: " + dday + " (1차 목표 620점 / 최종 860점)" : "- 목표: 1차 620점 / 최종 860점"),
+    "",
+    "[파트별 정답률]",
+    partLines.join("\n"),
+    (worst ? "가장 약한 파트: " + PART_LABEL[worst.p] + " " + PART_NAME[worst.p] + " (" + Math.round(worst.pct * 100) + "%)" : ""),
+    "",
+    "[오답 원인 요약 (오답 " + wrong.length + "문항)]",
+    taggedLines.length
+      ? taggedLines.join(" · ") + (untagged > 0 ? " (미태그 " + untagged + ")" : "")
+      : (wrong.length ? "아직 태그된 원인이 없습니다. (오답 " + wrong.length + "문항 모두 24시간 복습 큐에 자동 저장됨)" : "오답 없음 (전 문항 정답!)")
+  ];
+  return lines.filter(l => l !== null && l !== undefined).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function showExamCopyMsg(txt) {
+  const el = document.getElementById("exCopyMsg");
+  if (el) el.textContent = txt;
+}
+
 function exResultHTML(items) {
   const r = exScore(items, examCur.picks);
   const used = Math.max(0, Math.floor(((examCur.at || Date.now()) - examCur.start) / 1000));
@@ -10416,6 +10592,9 @@ function exResultHTML(items) {
       ' · N3 ' + (r.lvl.n3 ? r.lvl.n3.ok + '/' + r.lvl.n3.n : '0') +
       ' · N2~N1 ' + (r.lvl.n2 ? r.lvl.n2.ok + '/' + r.lvl.n2.n : '0') + '</p>' +
     '<p class="ex-note">난이도 가중치(N4 1.0 · N3 1.25 · N2 1.55)로 환산한 추정치입니다. 실제 JPT는 200문항이라 오차가 있을 수 있어요.</p>' +
+    (wrong.length && examCur.saved
+      ? '<p class="ex-auto-note">📌 오답(무응답 포함) <b>' + wrong.length + '문항</b>이 오답 노트와 24시간 복습 큐에 자동 저장되었어요. 아래 해설에서 음성을 다시 듣고 오답 원인을 태그해 두세요.</p>'
+      : '') +
   '</div>';
 
   h += '<div class="ex-parts"><div class="ex-h">파트별 정답률</div>' +
@@ -10446,9 +10625,11 @@ function exResultHTML(items) {
       : '<button class="ex-btn primary js-new">⚡ 새 모의고사 뽑기</button>') +
     (wrong.length
       ? '<button class="ex-btn js-savewrong"' + (examCur.saved ? ' disabled' : '') + '>' +
-        (examCur.saved ? '오답 노트에 담김 ✓' : '틀린 문제 오답 노트에 담기') + '</button>'
+        (examCur.saved ? '오답·24h 복습 자동 담김 ✓' : '틀린 문제 오답 노트에 담기') + '</button>'
       : '') +
-  '</div>';
+    '<button class="ex-btn js-copyres">📋 결과 요약 복사 (AI 상담용)</button>' +
+  '</div>' +
+  '<p class="ex-copy-msg" id="exCopyMsg" role="status"></p>';
   h += exHistHTML();
   return h;
 }
@@ -10470,6 +10651,19 @@ function exReviewCard(q, i, picksIn) {
   const ANS = "①②③④";
   let head = "";
   if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + '</figure>';
+  if (isListen(q)) {
+    const playing = !!(speaking && player && player._qid === q.id);
+    head += '<div class="audio ex-rev-audio">' +
+      '<button type="button" class="play' + (playing ? ' on' : '') + '" data-revplay="' + q.id + '">' +
+        (playing ? '⏹ 멈추기' : '🔊 음성 다시 듣기') + '</button>' +
+      '<span class="rate">' +
+        '<button type="button" data-revrate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
+        '<button type="button" data-revrate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
+      '</span></div>';
+    if (audioErr[q.id]) {
+      head += '<p class="nospeech">음성 파일을 재생하지 못했어요. 아래 대본으로 확인해 주세요.</p>';
+    }
+  }
   if (q.listen) {
     const lines = q.part === "P2" ? (q.listen.lines || []) : scriptLines(q);
     head += '<div class="script">' + lines.map(l => {
@@ -10505,6 +10699,7 @@ function exReviewCard(q, i, picksIn) {
       '<div class="fb-h">' + (isListen(q) ? '정답 문장과 해석' : q.part === "P8" ? '정답 근거' : '완성 문장') + '</div>' +
       '<p class="full">' + q.full + '</p>' +
       '<p class="ko">' + q.ko + '</p>' +
+      (ok ? '' : causeTagsHTML(q)) +
     '</div>' +
   '</div>';
 }
@@ -10562,6 +10757,14 @@ function exGrade() {
   examCur.at = Date.now();
   const r = exScore(items, examCur.picks);
   examCur.total = r.total;
+  /* 채점 직후 오답(무응답 포함)을 오답 노트와 24시간 복습 큐에 자동 저장 */
+  items.forEach(q => {
+    if (examCur.picks[q.id] !== q.a) {
+      setStatus(q.id, "wrong");
+      touchReview(q.id);
+    }
+  });
+  examCur.saved = true;
   const h = exHist();
   h.push({
     t: examCur.at, total: r.total, lis: r.lis, read: r.read, ok: r.ok, n: items.length,
@@ -10572,6 +10775,7 @@ function exGrade() {
   lsSet("jpt_exam_hist", JSON.stringify(h));
   addDailySolved(items.length - miss);
   exSave();
+  updateReport();
   examIdx = 0;
   renderExam();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -10598,6 +10802,47 @@ setInterval(exTick, 1000);
 document.getElementById("exam").addEventListener("click", e => {
   const mb = e.target.closest("[data-exmode]");
   if (mb) { setExamMode(mb.dataset.exmode); return; }
+  /* 미니·풀 모의고사 해설 카드 공용 인터랙션 (스크롤 유지) */
+  const rplay = e.target.closest("[data-revplay]");
+  if (rplay) {
+    const qid = rplay.dataset.revplay;
+    const q = ALL.find(x => x.id === qid);
+    if (!q) return;
+    if (speaking && player && player._qid === qid) stopSpeech();
+    else speakQuestion(q, () => {
+      paintSpeak(false);
+      const card = rplay.closest(".ex-rev");
+      if (card && !card.querySelector(".nospeech")) {
+        const p = document.createElement("p");
+        p.className = "nospeech";
+        p.textContent = "음성 파일을 재생하지 못했어요. 아래 대본으로 확인해 주세요.";
+        const bar = rplay.closest(".ex-rev-audio");
+        if (bar && bar.parentNode) bar.parentNode.insertBefore(p, bar.nextSibling);
+      }
+    });
+    return;
+  }
+  const rrt = e.target.closest("[data-revrate]");
+  if (rrt) {
+    rate = parseFloat(rrt.dataset.revrate) || 1;
+    lsSet("jpt_rate", String(rate));
+    markRecordMutated();
+    if (player) { try { player.playbackRate = rate; } catch (err) {} }
+    document.querySelectorAll("[data-revrate]").forEach(b => {
+      b.classList.toggle("on", parseFloat(b.dataset.revrate) === rate);
+    });
+    return;
+  }
+  const rcchip = e.target.closest(".ex-rev .cchip");
+  if (rcchip) {
+    const qid = rcchip.dataset.qid;
+    const q = ALL.find(x => x.id === qid);
+    if (!q) return;
+    setCause(qid, rcchip.dataset.cause);
+    const box = rcchip.closest(".cause-box");
+    if (box) box.outerHTML = causeTagsHTML(q);
+    return;
+  }
   if (typeof examMode !== "undefined" && examMode === "full") return;
   if (!examCur) return;
   const chip = e.target.closest("[data-exset]");
@@ -10674,6 +10919,19 @@ document.getElementById("exam").addEventListener("click", e => {
     exSave();
     updateReport();
     renderExam();
+    return;
+  }
+  if (e.target.closest(".js-copyres")) {
+    const items = exItems();
+    const used = Math.max(0, Math.floor(((examCur.at || Date.now()) - examCur.start) / 1000));
+    const txt = buildExamSummaryText(items, examCur.picks, {
+      title: examCur.set ? "미니 모의고사 제" + examCur.set + "회" : "미니 모의고사 (랜덤)",
+      at: examCur.at || Date.now(),
+      used: used
+    });
+    copyTextSafe(txt).then(ok => {
+      showExamCopyMsg(ok ? "결과 요약을 클립보드에 복사했어요. AI 코치에 그대로 붙여 넣어 상담해 보세요!" : "복사에 실패했어요. 브라우저 권한을 확인해 주세요.");
+    });
     return;
   }
 });
@@ -10853,6 +11111,14 @@ function fGrade() {
   fullCur.at = Date.now();
   var r = exScore(items, fullCur.picks);
   fullCur.total = r.total;
+  /* 채점 직후 오답(무응답 포함)을 오답 노트와 24시간 복습 큐에 자동 저장 */
+  items.forEach(function (q) {
+    if (fullCur.picks[q.id] !== q.a) {
+      setStatus(q.id, "wrong");
+      touchReview(q.id);
+    }
+  });
+  fullCur.saved = true;
   var h = fHist();
   h.push({
     t: fullCur.at, total: r.total, lis: r.lis, read: r.read, ok: r.ok, n: items.length,
@@ -10862,6 +11128,7 @@ function fGrade() {
   lsSet("jpt_full_hist", JSON.stringify(h));
   addDailySolved(items.length - miss);
   fSave();
+  updateReport();
   fullIdx = 0;
   renderExam();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -11079,6 +11346,9 @@ function fResultHTML(items) {
       ' · N3 ' + (r.lvl.n3 ? r.lvl.n3.ok + '/' + r.lvl.n3.n : '0') +
       ' · N2~N1 ' + (r.lvl.n2 ? r.lvl.n2.ok + '/' + r.lvl.n2.n : '0') + '</p>' +
     '<p class="ex-note">난이도 가중치(N4 1.0 · N3 1.25 · N2~N1 1.55)로 환산한 추정치입니다. 실제 JPT도 200문항이지만 배점·문항이 달라 점수는 참고용입니다.</p>' +
+    (wrong.length && fullCur.saved
+      ? '<p class="ex-auto-note">📌 오답(무응답 포함) <b>' + wrong.length + '문항</b>이 오답 노트와 24시간 복습 큐에 자동 저장되었어요. 아래 해설에서 음성을 다시 듣고 오답 원인을 태그해 두세요.</p>'
+      : '') +
   '</div>';
   h += fPartsHTML(r);
   h += '<div class="ex-revhead"><span>' + (fullAll ? '전 문항 해설' : '오답 해설') +
@@ -11091,9 +11361,11 @@ function fResultHTML(items) {
     (fullCur.set < FULL_SET_IDS.length ? '<button class="ex-btn jsf-nextset">제' + (fullCur.set + 1) + '회 ▶</button>' : '') +
     (wrong.length
       ? '<button class="ex-btn jsf-savewrong"' + (fullCur.saved ? ' disabled' : '') + '>' +
-        (fullCur.saved ? '오답 노트에 담김 ✓' : '틀린 문제 오답 노트에 담기') + '</button>'
+        (fullCur.saved ? '오답·24h 복습 자동 담김 ✓' : '틀린 문제 오답 노트에 담기') + '</button>'
       : '') +
-  '</div>';
+    '<button class="ex-btn jsf-copyres">📋 결과 요약 복사 (AI 상담용)</button>' +
+  '</div>' +
+  '<p class="ex-copy-msg" id="exCopyMsg" role="status"></p>';
   h += fHistHTML();
   return h;
 }
@@ -11211,6 +11483,19 @@ document.getElementById("exam").addEventListener("click", function (e) {
     fSave();
     updateReport();
     renderExam();
+    return;
+  }
+  if (e.target.closest(".jsf-copyres")) {
+    var items2 = fItems();
+    var used2 = Math.max(0, Math.floor(((fullCur.at || Date.now()) - fullCur.start) / 1000));
+    var txt2 = buildExamSummaryText(items2, fullCur.picks, {
+      title: "풀 실전 모의고사 제" + (fullCur.set || 1) + "회",
+      at: fullCur.at || Date.now(),
+      used: used2
+    });
+    copyTextSafe(txt2).then(function (ok) {
+      showExamCopyMsg(ok ? "결과 요약을 클립보드에 복사했어요. AI 코치에 그대로 붙여 넣어 상담해 보세요!" : "복사에 실패했어요. 브라우저 권한을 확인해 주세요.");
+    });
     return;
   }
 });
