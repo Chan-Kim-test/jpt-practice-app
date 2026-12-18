@@ -2,6 +2,7 @@
   "name": "JPT 실전 학습장 — 620·860점 실전 트레이너",
   "short_name": "JPT 학습장",
   "description": "청해 Part 1~4 + 독해 Part 5~8 500문항, 모의고사, 24시간 복습, 오답 원인 분석, 클라우드 동기화",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

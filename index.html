@@ -1151,6 +1151,12 @@
   .cloud-acts button:disabled { opacity: .55; cursor: default; }
   .cloud-msg { margin: 8px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink2); word-break: break-word; }
   .cloud-msg code { font-family: var(--mono); font-size: 10.5px; background: var(--paper2); padding: 1px 4px; border-radius: 4px; }
+  .cloud-guard {
+    margin: 8px 0 0; padding: 7px 9px; border-radius: 7px;
+    font-size: 11px; line-height: 1.5; color: var(--ink2);
+    background: var(--paper2); border: 1px dashed var(--rule);
+  }
+  .cloud-guard.ok { background: var(--matcha-soft); border-color: var(--matcha); color: var(--matcha); border-style: solid; }
   .util-sub { margin-top: 6px; }
   .util-sub button { font-size: 12px; min-height: 38px; background: transparent; }
 </style>
@@ -1287,7 +1293,7 @@
             <div class="cloud-body">
               <label class="cloud-lbl" for="ghTokenInput">GitHub 비공개 Gist 토큰 (내 기기 전용 · 백업 JSON에서 제외)</label>
               <div class="cloud-tok-row">
-                <input type="password" class="cloud-input" id="ghTokenInput" placeholder="ghp_... (Classic 토큰 · gist 권한)" autocomplete="off" spellcheck="false">
+                <input type="password" class="cloud-input" id="ghTokenInput" name="jpt_gist_pat_field" placeholder="ghp_... (Classic 토큰 · gist 권한)" autocomplete="new-password" spellcheck="false">
                 <a class="cloud-link" href="https://github.com/settings/tokens/new?scopes=gist&description=JPT%20Practice%20App%20Backup" target="_blank" rel="noopener">토큰 30초 발급 ↗</a>
               </div>
               <label class="cloud-check">
@@ -1299,6 +1305,7 @@
                 <button type="button" id="btnCloudRestore">☁️ 클라우드 복원</button>
               </div>
               <p class="cloud-msg" id="cloudMsg" role="status"><b>연동 방법:</b> 위 <em>토큰 30초 발급</em> 링크에서 <b>Classic 토큰(<code>ghp_…</code>) · <code>gist</code> 권한만</b> 체크해 만들고 붙여넣으면 APK ↔ Chrome PWA 간 비공개 Gist(<code>jpt-practice-backup.json</code>)로 자동 동기화됩니다.</p>
+              <p class="cloud-guard" id="storageGuard" role="status"></p>
             </div>
           </details>
           <div class="util-row">
@@ -7995,9 +8002,147 @@ Object.assign(CHO_KO, CHO_KO4);
 /* localStorage가 막힌 웹뷰(파일 열기·시크릿 등)에서도 앱이 죽지 않도록 감쌉니다.
    막혀 있으면 메모리로 대체되어 그 세션 동안만 유지됩니다. 키 이름은 기존과 동일합니다. */
 const _lsMem = {};
+const IDB_VAULT_NAME = "jpt_practice_vault";
+const IDB_VAULT_STORE = "kv";
+let _idbDb = null;
+let _idbPromise = null;
+let _idbReady = false;
+let _idbPending = {};
+let _idbTimer = null;
+let _hydratingIdb = false;
+let _storagePersisted = null;
+function isVaultKey(k) {
+  return typeof k === "string" && k.indexOf("jpt_") === 0 && k !== "jpt_data_cache" && k !== "jpt_data_checked_at";
+}
+function openIdbVault() {
+  if (_idbDb) return Promise.resolve(_idbDb);
+  if (_idbPromise) return _idbPromise;
+  try {
+    if (typeof window === "undefined" || !window.indexedDB || typeof window.indexedDB.open !== "function") {
+      return Promise.resolve(null);
+    }
+    _idbPromise = new Promise(function (resolve) {
+      try {
+        const req = window.indexedDB.open(IDB_VAULT_NAME, 1);
+        req.onupgradeneeded = function () {
+          try {
+            const db = req.result;
+            if (db && !db.objectStoreNames.contains(IDB_VAULT_STORE)) {
+              db.createObjectStore(IDB_VAULT_STORE, { keyPath: "k" });
+            }
+          } catch (e) {}
+        };
+        req.onsuccess = function () {
+          _idbDb = req.result || null;
+          _idbReady = !!_idbDb;
+          if (_idbDb) {
+            _idbDb.onversionchange = function () {
+              try { _idbDb.close(); } catch (e) {}
+              _idbDb = null;
+              _idbPromise = null;
+            };
+          }
+          resolve(_idbDb);
+        };
+        req.onerror = function () { _idbPromise = null; resolve(null); };
+        req.onblocked = function () { resolve(null); };
+      } catch (e) {
+        _idbPromise = null;
+        resolve(null);
+      }
+    });
+    return _idbPromise;
+  } catch (e) {
+    return Promise.resolve(null);
+  }
+}
+function flushIdbVault() {
+  if (_idbTimer) { clearTimeout(_idbTimer); _idbTimer = null; }
+  const entries = Object.keys(_idbPending);
+  if (!entries.length) return Promise.resolve(false);
+  const batch = _idbPending;
+  _idbPending = {};
+  return openIdbVault().then(function (db) {
+    if (!db) return false;
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_VAULT_STORE, "readwrite");
+        const st = tx.objectStore(IDB_VAULT_STORE);
+        entries.forEach(function (k) {
+          if (batch[k] === null) st.delete(k);
+          else st.put({ k: k, v: String(batch[k]) });
+        });
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+        tx.onabort = function () { resolve(false); };
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  }).catch(function () { return false; });
+}
+function queueIdbWrite(k, v, immediate) {
+  if (_hydratingIdb || !isVaultKey(k)) return;
+  _idbPending[k] = v === null ? null : String(v);
+  if (immediate) {
+    flushIdbVault();
+    return;
+  }
+  if (_idbTimer) clearTimeout(_idbTimer);
+  _idbTimer = setTimeout(function () {
+    _idbTimer = null;
+    flushIdbVault();
+  }, 250);
+}
+function syncAllToIdbVault(replaceStudyKeys) {
+  if (_idbTimer) { clearTimeout(_idbTimer); _idbTimer = null; }
+  _idbPending = {};
+  const snap = {};
+  storeKeys().forEach(function (k) {
+    if (!isVaultKey(k)) return;
+    const v = lsGet(k);
+    if (typeof v === "string") snap[k] = v;
+  });
+  return openIdbVault().then(function (db) {
+    if (!db) return false;
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_VAULT_STORE, "readwrite");
+        const st = tx.objectStore(IDB_VAULT_STORE);
+        if (replaceStudyKeys) {
+          const req = st.getAllKeys();
+          req.onsuccess = function () {
+            const existing = Array.isArray(req.result) ? req.result : [];
+            existing.forEach(function (ek) {
+              if (typeof ek === "string" && ek.indexOf("jpt_") === 0 && BACKUP_SKIP.indexOf(ek) < 0 && !Object.prototype.hasOwnProperty.call(snap, ek)) {
+                st.delete(ek);
+              }
+            });
+            Object.keys(snap).forEach(function (k) { st.put({ k: k, v: snap[k] }); });
+          };
+        } else {
+          Object.keys(snap).forEach(function (k) { st.put({ k: k, v: snap[k] }); });
+        }
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+        tx.onabort = function () { resolve(false); };
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  }).catch(function () { return false; });
+}
 function lsGet(k) { if (k in _lsMem) return _lsMem[k]; try { return window.localStorage.getItem(k); } catch (e) { return null; } }
-function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { _lsMem[k] = String(v); } }
-function lsDel(k) { delete _lsMem[k]; try { window.localStorage.removeItem(k); } catch (e) {} }
+function lsSet(k, v) {
+  const str = String(v);
+  try { window.localStorage.setItem(k, str); delete _lsMem[k]; } catch (e) { _lsMem[k] = str; }
+  queueIdbWrite(k, str, k === "jpt_github_token" || k === "jpt_github_gist_id");
+}
+function lsDel(k) {
+  delete _lsMem[k];
+  try { window.localStorage.removeItem(k); } catch (e) {}
+  queueIdbWrite(k, null, k === "jpt_github_token" || k === "jpt_github_gist_id");
+}
 const K = id => "jpt_status_" + id;
 function getStatus(id) { return lsGet(K(id)) || "unseen"; }
 function setStatus(id, v) { lsSet(K(id), v); if (typeof markRecordMutated === "function") markRecordMutated(); }
@@ -8485,6 +8630,7 @@ function applyRestore(info) {
     utilMsg("복원 완료 · 기록 " + n + "개를 되살렸어요.");
     const box = document.getElementById("restorePanel");
     if (box) box.innerHTML = "";
+    syncAllToIdbVault(true);
     pendingRestore = null;
   } finally {
     _suppressMutation = false;
@@ -8582,31 +8728,36 @@ function findExistingBackupGist(token) {
     return null;
   });
 }
-function uploadBackupToGist(token, gistId, payload) {
+function uploadBackupToGist(token, gistId, payload, opts) {
   return Promise.resolve().then(function () {
     const cleanToken = validateTokenForApi(token);
     const content = JSON.stringify(payload, null, 2);
     const targetId = (gistId || "").trim();
-    const patchGist = function (id) {
-      return fetch(GISTS_API + "/" + encodeURIComponent(id), {
-        method: "PATCH",
+    const wantKeepalive = !!(opts && opts.keepalive);
+    const buildInit = function (method, bodyObj) {
+      const bodyStr = JSON.stringify(bodyObj);
+      const init = {
+        method: method,
         headers: ghHeaders(cleanToken, true),
-        body: JSON.stringify({
-          description: "JPT 실전 학습장 학습 기록 자동 백업 (Private)",
-          files: { [GIST_BACKUP_FILENAME]: { content: content } }
-        })
-      });
+        body: bodyStr
+      };
+      if (wantKeepalive && typeof Blob === "function" && new Blob([bodyStr]).size < 60000) {
+        init.keepalive = true;
+      }
+      return init;
+    };
+    const patchGist = function (id) {
+      return fetch(GISTS_API + "/" + encodeURIComponent(id), buildInit("PATCH", {
+        description: "JPT 실전 학습장 학습 기록 자동 백업 (Private)",
+        files: { [GIST_BACKUP_FILENAME]: { content: content } }
+      }));
     };
     const createGist = function () {
-      return fetch(GISTS_API, {
-        method: "POST",
-        headers: ghHeaders(cleanToken, true),
-        body: JSON.stringify({
-          "public": false,
-          description: "JPT 실전 학습장 학습 기록 자동 백업 (Private)",
-          files: { [GIST_BACKUP_FILENAME]: { content: content } }
-        })
-      }).then(function (res) {
+      return fetch(GISTS_API, buildInit("POST", {
+        "public": false,
+        description: "JPT 실전 학습장 학습 기록 자동 백업 (Private)",
+        files: { [GIST_BACKUP_FILENAME]: { content: content } }
+      })).then(function (res) {
         if (!res.ok) return res.text().catch(function () { return ""; }).then(function (t) { throw new Error(mapGhError(res.status, t)); });
         return res.json();
       });
@@ -8741,7 +8892,7 @@ function renderCloudNotice() {
       '</div>' +
     '</div>';
 }
-function runCloudUpload(isAuto) {
+function runCloudUpload(isAuto, opts) {
   const tok = ghToken();
   if (!tok || _cloudBusy) return Promise.resolve(false);
   const payload = backupPayload();
@@ -8753,7 +8904,7 @@ function runCloudUpload(isAuto) {
   _cloudState = "syncing";
   if (!isAuto) _cloudStatusNote = "비공개 Gist로 백업 중…";
   renderCloudUI();
-  return uploadBackupToGist(tok, ghGistId(), payload).then(function (res) {
+  return uploadBackupToGist(tok, ghGistId(), payload, opts).then(function (res) {
     if (res.gistId) lsSet("jpt_github_gist_id", res.gistId);
     const d = new Date();
     const p = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -8795,6 +8946,202 @@ function checkCloudOnLaunch() {
     }
   }).catch(function () { /* 오프라인/미생성 Gist는 시작 시 조용히 무시 */ });
 }
+function renderStorageGuard() {
+  const el = document.getElementById("storageGuard");
+  if (!el) return;
+  if (isNativeCap()) {
+    el.className = "cloud-guard ok";
+    el.textContent = "🛡️ Android 앱 영구 저장소 + IndexedDB 이중 보관 활성 (고정 서명으로 업데이트 시 유지)";
+    return;
+  }
+  const isStandalone = !!(
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    (typeof navigator !== "undefined" && navigator.standalone === true)
+  );
+  if (_storagePersisted === true) {
+    el.className = "cloud-guard ok";
+    el.textContent = "🛡️ Chrome 영구 저장소 보호 ON · " + (_idbReady ? "IndexedDB 이중 보관 활성" : "로컬 저장소 활성") + " (업데이트·캐시 정리 시에도 유지)";
+  } else if (isStandalone) {
+    el.className = "cloud-guard";
+    el.textContent = "🛡️ PWA IndexedDB 이중 보관 활성 · GitHub 클라우드 자동 백업과 함께 보호 중";
+  } else {
+    el.className = "cloud-guard";
+    el.textContent = "🛡️ IndexedDB 이중 보관 활성 · Chrome 메뉴 [홈 화면에 추가/앱 설치] 시 브라우저 영구 저장소 보호가 강화됩니다.";
+  }
+}
+function requestPersistOnce() {
+  try {
+    if (typeof navigator === "undefined" || !navigator.storage || typeof navigator.storage.persist !== "function") {
+      return Promise.resolve(false);
+    }
+    return navigator.storage.persist().then(function (granted) {
+      _storagePersisted = !!granted;
+      renderStorageGuard();
+      return _storagePersisted;
+    }).catch(function () { return false; });
+  } catch (e) {
+    return Promise.resolve(false);
+  }
+}
+function ensurePersistentStorage() {
+  renderStorageGuard();
+  if (isNativeCap()) return Promise.resolve(true);
+  try {
+    if (typeof navigator === "undefined" || !navigator.storage || typeof navigator.storage.persisted !== "function") {
+      return Promise.resolve(false);
+    }
+    return navigator.storage.persisted().then(function (already) {
+      _storagePersisted = !!already;
+      renderStorageGuard();
+      if (_storagePersisted) return true;
+      return requestPersistOnce().then(function (granted) {
+        if (!granted && typeof document !== "undefined") {
+          const retryOnGesture = function () {
+            if (_storagePersisted !== true) requestPersistOnce();
+          };
+          document.addEventListener("pointerdown", retryOnGesture, { once: true, passive: true });
+          document.addEventListener("keydown", retryOnGesture, { once: true, passive: true });
+        }
+        return granted;
+      });
+    }).catch(function () { return false; });
+  } catch (e) {
+    return Promise.resolve(false);
+  }
+}
+function hydrateFromIdbVault() {
+  return openIdbVault().then(function (db) {
+    renderStorageGuard();
+    if (!db) return false;
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_VAULT_STORE, "readonly");
+        const st = tx.objectStore(IDB_VAULT_STORE);
+        const req = st.getAll();
+        req.onsuccess = function () {
+          const rows = Array.isArray(req.result) ? req.result : [];
+          const vaultMap = {};
+          rows.forEach(function (row) {
+            if (row && typeof row.k === "string" && typeof row.v === "string" && isVaultKey(row.k)) {
+              vaultMap[row.k] = row.v;
+            }
+          });
+          const inp = document.getElementById("ghTokenInput");
+          const hasLocalToken = !!(lsGet("jpt_github_token") || "").trim();
+          const inputHasVal = !!(inp && (inp.value || "").trim());
+          const localRecordCount = Object.keys(backupKeys()).length;
+          const vaultRecordKeys = Object.keys(vaultMap).filter(function (k) {
+            return k.indexOf("jpt_") === 0 && BACKUP_SKIP.indexOf(k) < 0;
+          });
+          let restoredToken = false;
+          let restoredRecords = false;
+          _hydratingIdb = true;
+          try {
+            if (!hasLocalToken && !inputHasVal && vaultMap.jpt_github_token) {
+              const norm = normalizeGhToken(vaultMap.jpt_github_token);
+              if (norm.token && !norm.error) {
+                lsSet("jpt_github_token", norm.token);
+                ["jpt_github_gist_id", "jpt_cloud_auto", "jpt_cloud_synced_at"].forEach(function (mk) {
+                  if (!lsGet(mk) && typeof vaultMap[mk] === "string") lsSet(mk, vaultMap[mk]);
+                });
+                restoredToken = true;
+              }
+            }
+            if (localRecordCount === 0 && vaultRecordKeys.length > 0) {
+              _suppressMutation = true;
+              try {
+                vaultRecordKeys.forEach(function (k) { lsSet(k, vaultMap[k]); });
+                if (!lsGet("jpt_local_updated_at") && typeof vaultMap.jpt_local_updated_at === "string") {
+                  lsSet("jpt_local_updated_at", vaultMap.jpt_local_updated_at);
+                }
+                restoredRecords = true;
+              } finally {
+                _suppressMutation = false;
+              }
+            }
+          } finally {
+            _hydratingIdb = false;
+          }
+          if (!restoredToken && !restoredRecords) {
+            let needsSeed = false;
+            storeKeys().forEach(function (k) {
+              if (!isVaultKey(k)) return;
+              const lv = lsGet(k);
+              if (typeof lv === "string" && vaultMap[k] !== lv) needsSeed = true;
+            });
+            if (needsSeed) syncAllToIdbVault(false);
+          } else if (!restoredRecords && localRecordCount > 0) {
+            syncAllToIdbVault(false);
+          } else if (restoredRecords && !restoredToken && hasLocalToken) {
+            syncAllToIdbVault(false);
+          }
+          if (restoredRecords) {
+            showFuri = lsGet("jpt_furi") !== "0";
+            rate = parseFloat(lsGet("jpt_rate")) === 0.8 ? 0.8 : 1;
+            syncFuriUI();
+            examUnseen = lsGet("jpt_exam_pref") !== "mix";
+            examSel = lsGet("jpt_exam_sel") || "1";
+            if (examSel !== "rand" && !((parseInt(examSel, 10) || 0) >= 1 && (parseInt(examSel, 10) || 0) <= EX_SET_IDS.length)) examSel = "rand";
+            examMode = lsGet("jpt_exam_mode") === "mini" ? "mini" : "full";
+            fullSel = lsGet("jpt_full_sel") || "1";
+            if (!(parseInt(fullSel, 10) >= 1 && parseInt(fullSel, 10) <= FULL_SET_IDS.length)) fullSel = "1";
+            renderDday();
+            renderRoutine();
+            syncTabs();
+            syncLv();
+            syncStat();
+            renderBubs();
+            render();
+            utilMsg("🛡️ 기기 이중 저장소(IndexedDB)에서 학습 기록 " + vaultRecordKeys.length + "개를 자동 복구했어요.");
+          }
+          if (restoredToken || restoredRecords) renderCloudUI();
+          if (restoredToken) checkCloudOnLaunch();
+          renderStorageGuard();
+          resolve(restoredToken || restoredRecords);
+        };
+        req.onerror = function () { resolve(false); };
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  }).catch(function () { return false; });
+}
+function flushOnBackground() {
+  flushIdbVault();
+  if (_cloudTimer) {
+    clearTimeout(_cloudTimer);
+    _cloudTimer = null;
+    runCloudUpload(true, { keepalive: true });
+  }
+}
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "hidden") flushOnBackground();
+});
+window.addEventListener("pagehide", flushOnBackground);
+window.addEventListener("storage", function (e) {
+  if (!e || !e.key || e.key.indexOf("jpt_") !== 0) return;
+  delete _lsMem[e.key];
+  if (
+    e.key === "jpt_github_token" ||
+    e.key === "jpt_github_gist_id" ||
+    e.key === "jpt_cloud_auto" ||
+    e.key === "jpt_cloud_synced_at"
+  ) {
+    if (e.key === "jpt_github_token" && !e.newValue) {
+      _cloudState = "idle";
+      _cloudStatusNote = "";
+    }
+    renderCloudUI();
+    return;
+  }
+  if (e.key === "jpt_local_updated_at") {
+    renderDday();
+    renderRoutine();
+    syncStat();
+    renderBubs();
+    renderCloudUI();
+  }
+});
 
 /* ---------- 시험일(D-Day) & 오늘의 학습 루틴 ---------- */
 const DAILY_TASKS = [
@@ -8966,6 +9313,7 @@ function saveTokenFromInput() {
     lsDel("jpt_github_token");
     lsDel("jpt_github_gist_id");
     lsDel("jpt_cloud_synced_at");
+    flushIdbVault();
     _cloudState = "idle";
     _cloudStatusNote = "";
     renderCloudUI();
@@ -11928,7 +12276,7 @@ document.getElementById("exam").addEventListener("click", function (e) {
 /* =========================================================
    문제 데이터 업데이트 (원격 GitHub OTA + 로컬 폴백)
    ========================================================= */
-const APP_VERSION = "1.0.5";
+const APP_VERSION = "1.0.6";
 const DATA_UPDATE = {
   url: "https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json",
   localUrl: "./questions.json",
@@ -12093,7 +12441,15 @@ function checkDataUpdate(force) {
 /* 초기화 */
 if ("serviceWorker" in navigator && window.location.protocol.indexOf("http") === 0 && !isNativeCap()) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+      let lastSwCheck = Date.now();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && Date.now() - lastSwCheck >= 30 * 60 * 1000) {
+          lastSwCheck = Date.now();
+          if (reg && typeof reg.update === "function") reg.update().catch(() => {});
+        }
+      });
+    }).catch(() => {});
   });
 }
 syncFuriUI();
@@ -12104,6 +12460,9 @@ refreshDataStats();
 renderDday();
 renderRoutine();
 renderCloudUI();
+renderStorageGuard();
+ensurePersistentStorage();
+hydrateFromIdbVault();
 checkDataUpdate(false);
 checkCloudOnLaunch();
 renderBubs();

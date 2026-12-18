@@ -23,6 +23,7 @@
 - **Chrome PWA (GitHub Pages)**: `https://chan-kim-test.github.io/jpt-practice-app/` (`main` 브랜치 루트 `/` 직접 서빙)
   - 루트에 `index.html`, `questions.json`, `audio/`, `images/`, `manifest.webmanifest`, `sw.js`, `icons/`가 위치해야 GitHub Pages가 즉시 반영됩니다.
   - `sw.js`는 `<audio>` 탐색(HTTP `Range` 요청)을 가로채지 않도록 반드시 `if (request.headers.has('range')) return;` 규칙을 유지합니다.
+  - PWA 저장 안정화: `navigator.storage.persist()` 영구 저장소 요청, `localStorage` + IndexedDB(`jpt_practice_vault`) 이중 저장 및 자동 복구(`hydrateFromIdbVault`), 백그라운드 이탈 시 `keepalive` 즉시 Gist 동기화(`flushOnBackground`), `storage` 이벤트 다중 탭 실시간 동기화를 유지합니다.
 - **Android APK Releases**: `https://github.com/Chan-Kim-test/jpt-practice-app/releases/latest`
   - Capacitor ID: `com.jptcoach.app` (`capacitor.config.json`, `webDir: "dist"`).
   - `scripts/build-web.mjs`가 루트 웹 자산을 `dist/`로 복사하고, `npx cap sync android`가 이를 Android 패키지로 묶습니다.
