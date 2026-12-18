@@ -9308,12 +9308,24 @@ const AUDIO_PACK = {
   "p4-45": ["n4", 418.992, 434.28]
 };
 
-let player = null;        /* 지금 문항의 Audio 객체 */
-let playerId = null;
-let playerEnd = 0;        /* 지금 문항의 팩 안 끝 지점(초) */
+const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+const AUDIO_BLOB_CAP = 24;
+const audioBlobCache = {};    /* non-Range GET으로 받아 둔 Blob URL 캐시 (Capacitor Range 버그 우회) */
+const audioBlobPending = {};  /* 동시 요청 합치기 */
+const audioBlobOrder = [];    /* 개별 문항 Blob LRU 목록 (pack 파일은 영구 보관) */
+
+let player = null;            /* 단일 Audio 요소 재사용 (모바일 오디오 잠금·블루투스 워밍업 유지) */
+let playerSrcKey = "";
+let playerResolvedSrc = "";
+let playerEnd = 0;            /* 지금 문항의 팩 안 끝 지점(초) */
+let playerSeeking = false;    /* seek 완료 전 ontimeupdate 오작동 방지 */
+let playerUnlocking = false;  /* 무음 WAV 잠금 해제 중 이벤트 무시 */
+let playerOnError = null;
+let pendingCleanup = null;
+let audioUnlocked = false;
 let speaking = false;
-let playToken = 0;        /* 재생 요청 세대 — 멈춤/이동 뒤 늦게 도착한 재생을 무시 */
-const audioErr = {};      /* 문항별 재생 실패 표시 — 실패하면 대본으로 안내 */
+let playToken = 0;            /* 재생 요청 세대 — 멈춤/이동 뒤 늦게 도착한 재생을 무시 */
+const audioErr = {};          /* 문항별 재생 실패 표시 — 실패하면 대본으로 안내 */
 
 function audioPackOf(q) { return AUDIO_PACK[q.id] || null; }
 function audioSrc(q) {
@@ -9321,32 +9333,84 @@ function audioSrc(q) {
   const pk = audioPackOf(q);
   return pk ? "audio/pack-" + pk[0] + ".mp3" : "audio/" + q.id + ".mp3";
 }
-function audioFor(q) {
-  const pk = audioPackOf(q);
-  const key = q.audioUrl ? "url:" + q.audioUrl : pk ? "pack-" + pk[0] : q.id;
-  if (player && playerId === key) { player._qid = q.id; return player; }
-  if (player) { try { player.pause(); } catch (e) {} }
+function cleanupAudioPending() {
+  if (typeof pendingCleanup === "function") {
+    const fn = pendingCleanup;
+    pendingCleanup = null;
+    try { fn(); } catch (e) {}
+  }
+}
+/* HTTP Range 없는 일반 GET으로 MP3를 Blob에 올려 탐색 끊김·초반 잘림을 막습니다 */
+function resolveAudioUrl(src) {
+  if (!src) return Promise.resolve("");
+  if (audioBlobCache[src]) return Promise.resolve(audioBlobCache[src]);
+  if (audioBlobPending[src]) return audioBlobPending[src];
+  if (window.location.protocol === "file:" || typeof fetch !== "function" ||
+      typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
+    return Promise.resolve(src);
+  }
+  const p = fetch(src)
+    .then(res => {
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.blob();
+    })
+    .then(b => {
+      const url = URL.createObjectURL(new Blob([b], { type: b.type || "audio/mpeg" }));
+      audioBlobCache[src] = url;
+      if (!/^audio\/pack-n\d+\.mp3$/.test(src)) {
+        audioBlobOrder.push(src);
+        while (audioBlobOrder.length > AUDIO_BLOB_CAP) {
+          const idxOld = audioBlobOrder.findIndex(k => k !== playerSrcKey);
+          if (idxOld < 0) break;
+          const oldKey = audioBlobOrder.splice(idxOld, 1)[0];
+          const oldUrl = audioBlobCache[oldKey];
+          delete audioBlobCache[oldKey];
+          if (oldUrl && typeof URL.revokeObjectURL === "function") {
+            try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+          }
+        }
+      }
+      delete audioBlobPending[src];
+      return url;
+    })
+    .catch(() => {
+      delete audioBlobPending[src];
+      return src;
+    });
+  audioBlobPending[src] = p;
+  return p;
+}
+function ensurePlayer() {
+  if (player) return player;
   const a = new Audio();
-  player = a;
-  playerId = key;
-  a._qid = q.id;
   try { a.preload = "auto"; } catch (e) {}
-  a.onended = () => { speaking = false; paintSpeak(false); };
-  a.onerror = () => {
-    if (player !== a) return;
-    audioErr[a._qid || q.id] = true;
+  try {
+    a.preservesPitch = true;
+    a.mozPreservesPitch = true;
+    a.webkitPreservesPitch = true;
+  } catch (e) {}
+  a.onended = () => {
+    if (playerUnlocking || playerSeeking || player !== a) return;
     speaking = false;
     paintSpeak(false);
-    render();
+  };
+  a.onerror = () => {
+    if (playerUnlocking || player !== a) return;
+    if (a._qid) audioErr[a._qid] = true;
+    speaking = false;
+    playerSeeking = false;
+    paintSpeak(false);
+    if (typeof playerOnError === "function") playerOnError();
   };
   a.ontimeupdate = () => {
-    if (playerEnd && a.currentTime >= playerEnd - 0.12) {
+    if (!speaking || playerSeeking || a.seeking || playerUnlocking || player !== a) return;
+    if (playerEnd && a.currentTime >= playerEnd) {
       try { a.pause(); } catch (e) {}
       speaking = false;
       paintSpeak(false);
     }
   };
-  a.src = audioSrc(q);
+  player = a;
   return a;
 }
 
@@ -9386,51 +9450,138 @@ function paintSpeak(on) {
 }
 function stopSpeech() {
   playToken++;
+  cleanupAudioPending();
+  playerSeeking = false;
+  playerUnlocking = false;
   if (player) {
-    player.onloadedmetadata = null;
     try { player.pause(); } catch (e) {}
   }
   speaking = false;
   paintSpeak(false);
 }
-/* 학습·미니·풀 모의고사 공용 재생. 멈춤으로 인한 AbortError나
-   문항 이동 뒤 늦게 끝난 재생 요청을 "재생 실패"로 오인하지 않습니다. */
+/* 학습·미니·풀 모의고사 공용 재생.
+   Blob 캐시 + seeked/canplay 대기 + 앞뒤 여유(-0.12s/+0.08s)로
+   1番·2番 초반 끊김과 역방향 탐색 중 오작동을 막습니다. */
 function speakQuestion(q, rerender) {
   if (!q || !isListen(q)) return;
+  const src = audioSrc(q);
   const pk = q.audioUrl ? null : audioPackOf(q);
-  const a = audioFor(q);
-  const start = pk ? pk[1] : 0;
-  playerEnd = pk ? pk[2] : 0;
+  const start = pk ? (pk[1] > 0 ? Math.max(0, pk[1] - 0.12) : 0) : 0;
+  playerEnd = pk ? pk[2] + 0.08 : 0;
+  const a = ensurePlayer();
   const token = ++playToken;
+  cleanupAudioPending();
+  const cleanups = [];
+  pendingCleanup = () => {
+    while (cleanups.length) {
+      try { cleanups.pop()(); } catch (e) {}
+    }
+  };
+  a._qid = q.id;
+  playerOnError = rerender;
+  playerSeeking = true;
+  speaking = true;
+  paintSpeak(true);
+
+  if (!audioUnlocked && !audioBlobCache[src] && playerSrcKey !== src) {
+    audioUnlocked = true;
+    playerUnlocking = true;
+    playerSrcKey = "";
+    playerResolvedSrc = "";
+    try {
+      a.src = SILENT_WAV;
+      const up = a.play();
+      if (up && typeof up.catch === "function") up.catch(() => {});
+    } catch (e) {}
+  }
+
   const fail = () => {
     if (token !== playToken) return;
+    cleanupAudioPending();
     audioErr[q.id] = true;
     speaking = false;
+    playerSeeking = false;
     paintSpeak(false);
-    rerender();
+    if (typeof rerender === "function") rerender();
   };
-  const go = () => {
+
+  const waitReady = (checkFn, evtName, fallbackMs, cb) => {
     if (token !== playToken) return;
-    try { a.pause(); } catch (e) {}
-    try { a.playbackRate = rate; } catch (e) {}
-    try { a.currentTime = start + (pk ? 0.03 : 0); } catch (e) {}
-    let pr = null;
-    try { pr = a.play(); } catch (e) { pr = null; }
-    if (pr && typeof pr.catch === "function") {
-      pr.catch(err => {
-        if (err && err.name === "AbortError") return;   /* 멈춤/이동으로 중단된 것 */
-        fail();
-      });
-    } else if (!pr) { fail(); return; }
-    delete audioErr[q.id];
-    speaking = true;
-    paintSpeak(true);
+    if (checkFn()) { cb(); return; }
+    let done = false;
+    let timer = null;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      a.removeEventListener(evtName, finish);
+      if (timer) clearTimeout(timer);
+      if (token === playToken) cb();
+    };
+    a.addEventListener(evtName, finish, { once: true });
+    if (fallbackMs > 0) timer = setTimeout(finish, fallbackMs);
+    cleanups.push(() => {
+      a.removeEventListener(evtName, finish);
+      if (timer) clearTimeout(timer);
+    });
   };
-  if (a.readyState >= 1) go();
-  else {
-    a.onloadedmetadata = go;
-    try { a.load(); } catch (e) { fail(); }
-  }
+
+  resolveAudioUrl(src).then(resolvedSrc => {
+    if (token !== playToken) return;
+    if (!resolvedSrc) { fail(); return; }
+    try { a.pause(); } catch (e) {}
+    playerUnlocking = false;
+    if (playerSrcKey !== src || playerResolvedSrc !== resolvedSrc) {
+      playerSrcKey = src;
+      playerResolvedSrc = resolvedSrc;
+      a.src = resolvedSrc;
+      try { a.load(); } catch (e) { fail(); return; }
+    }
+    waitReady(() => a.readyState >= 1, "loadedmetadata", 0, () => {
+      if (token !== playToken) return;
+      const dur = a.duration;
+      const target = Math.min(start, isFinite(dur) && dur > 0 ? Math.max(0, dur - 0.05) : start);
+      const startPlay = () => {
+        waitReady(() => a.readyState >= 3, "canplay", 500, () => {
+          if (token !== playToken) return;
+          try { a.playbackRate = rate; } catch (e) {}
+          playerSeeking = false;
+          let pr = null;
+          try { pr = a.play(); } catch (e) { pr = null; }
+          if (pr && typeof pr.catch === "function") {
+            pr.catch(err => {
+              if (err && err.name === "AbortError") return;
+              fail();
+            });
+          } else if (!pr) {
+            fail();
+            return;
+          }
+          delete audioErr[q.id];
+        });
+      };
+      if (Math.abs((a.currentTime || 0) - target) <= 0.04 && !a.seeking) {
+        startPlay();
+        return;
+      }
+      let sDone = false;
+      let sTimer = null;
+      const onSeeked = () => {
+        if (sDone) return;
+        sDone = true;
+        a.removeEventListener("seeked", onSeeked);
+        if (sTimer) clearTimeout(sTimer);
+        if (token === playToken) startPlay();
+      };
+      a.addEventListener("seeked", onSeeked, { once: true });
+      sTimer = setTimeout(onSeeked, 400);
+      cleanups.push(() => {
+        a.removeEventListener("seeked", onSeeked);
+        if (sTimer) clearTimeout(sTimer);
+      });
+      try { a.currentTime = target; } catch (e) { onSeeked(); return; }
+      if (!a.seeking && Math.abs((a.currentTime || 0) - target) <= 0.04) onSeeked();
+    });
+  });
 }
 function speakCurrent() { speakQuestion(getList()[idx], render); }
 

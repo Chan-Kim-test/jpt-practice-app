@@ -131,10 +131,10 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v2 cache, and v1.0.1 feature invariants
+// 9. Check sw.js Range guard, v3 cache, and v1.0.1/v1.0.2 feature invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v2'), 'sw.js CACHE_NAME must be bumped to v2');
+assert.ok(swText.includes('jpt-practice-app-v3'), 'sw.js CACHE_NAME must be bumped to v3');
 
 assert.ok(
   /function exGrade\(\)[\s\S]*?touchReview\(q\.id\)[\s\S]*?examCur\.saved\s*=\s*true/.test(js),
@@ -160,6 +160,10 @@ assert.ok(
   html.includes('https://m.jpt.co.kr/receipt/examSchList.php'),
   'Official JPT exam schedule link must be present in #ddayEditor'
 );
+assert.ok(
+  js.includes('audioBlobCache') && js.includes('function resolveAudioUrl(') && js.includes('playerSeeking') && js.includes('"seeked"'),
+  'Blob-cached seeked-safe audio engine must be present'
+);
 
 execFileSync('node', ['--check', 'scripts/build-web.mjs', 'sw.js'], {
   cwd: ROOT,
@@ -170,4 +174,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, v1.0.1 features, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, v1.0.2 audio, scripts, PWA, Capacitor)');
