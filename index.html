@@ -441,6 +441,7 @@
     overflow: hidden; background: var(--paper2);
   }
   .figure svg { display: block; width: 100%; height: auto; }
+  .figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
   .audio { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
   .play {
     display: inline-flex; align-items: center; gap: 6px;
@@ -8366,7 +8367,15 @@ function renderBubs() {
 function lvChip(q) {
   return '<span class="lchip ' + q.lvl + '">' + (LVL_NAME[q.lvl] || q.lvl) + "</span>";
 }
-function artHTML(q) { return (q.art && ART[q.art]) || q.artSvg || ""; }
+window.__artFallback = function (el) { el.outerHTML = ART[el.dataset.art] || ""; };
+function artHTML(q) {
+  if (q.art && ART[q.art]) {
+    var m = ART[q.art].match(/aria-label="([^"]*)"/);
+    var alt = m ? m[1] : "";
+    return '<img src="images/' + q.art + '.svg" alt="' + alt + '" data-art="' + q.art + '" onerror="__artFallback(this)">';
+  }
+  return q.artSvg || "";
+}
 function partChip(q) {
   return '<span class="pchip">' + PART_LABEL[q.part] + " · " + q.tag + "</span>";
 }
