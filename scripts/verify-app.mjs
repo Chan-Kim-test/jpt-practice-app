@@ -133,10 +133,10 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v7 cache, network-first navigation, and v1.0.1-v1.0.6 invariants
+// 9. Check sw.js Range guard, v10 cache, network-first navigation, and v1.0.1-v1.0.7 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v9'), 'sw.js CACHE_NAME must be bumped to v9');
+assert.ok(swText.includes('jpt-practice-app-v10'), 'sw.js CACHE_NAME must be bumped to v10');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
 
 assert.ok(
@@ -167,9 +167,9 @@ assert.ok(
   js.includes('function encodePcmWavBlob(') &&
     js.includes('function buildQuestionClip(') &&
     js.includes('function verifyFixedPackLayout(') &&
-    js.includes('const APP_VERSION = "1.0.6"') &&
+    js.includes('const APP_VERSION = "1.0.7"') &&
     js.includes('loading="lazy" decoding="async"'),
-  'Standalone PCM WAV audio engine, APP_VERSION 1.0.6, and lazy image decoding must be present'
+  'Standalone PCM WAV audio engine, APP_VERSION 1.0.7, and lazy image decoding must be present'
 );
 
 // 9b. Check Chrome PWA persistence hardening invariants
@@ -235,4 +235,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 questions, 180 audio refs, 35 images, sets, v1.0.6 Chrome PWA + APK persistence, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.7, scripts, PWA, Capacitor)');
