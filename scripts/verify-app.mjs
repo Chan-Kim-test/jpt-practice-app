@@ -133,10 +133,10 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v10 cache, network-first navigation, and v1.0.1-v1.0.7 invariants
+// 9. Check sw.js Range guard, v11 cache, network-first navigation, and v1.0.1-v1.0.7 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v10'), 'sw.js CACHE_NAME must be bumped to v10');
+assert.ok(swText.includes('jpt-practice-app-v11'), 'sw.js CACHE_NAME must be bumped to v11');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
 
 assert.ok(
