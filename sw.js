@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jpt-practice-app-v8';
+const CACHE_NAME = 'jpt-practice-app-v9';
 const APP_SHELL = [
   './',
   './index.html',

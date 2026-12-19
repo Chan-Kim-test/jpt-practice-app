@@ -136,7 +136,7 @@ assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mism
 // 9. Check sw.js Range guard, v7 cache, network-first navigation, and v1.0.1-v1.0.6 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v8'), 'sw.js CACHE_NAME must be bumped to v8');
+assert.ok(swText.includes('jpt-practice-app-v9'), 'sw.js CACHE_NAME must be bumped to v9');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
 
 assert.ok(
