@@ -203,6 +203,7 @@
     font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
     padding: 3px 7px; border-radius: 5px; background: var(--paper2); color: var(--ink2);
   }
+  .gchip { font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: var(--ai-soft); color: var(--ai); }
   .lchip { font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 5px; }
   .lchip.n4 { background: var(--ai-soft); color: var(--ai); }
   .lchip.n3 { background: var(--shu-soft); color: var(--shu); }
@@ -847,7 +848,7 @@
   .nav-btn { min-height: 50px; font-size: 14px; padding: 13px 10px; }
   .note-actions .btn, .reveal-btn { min-height: 50px; font-size: 13.5px; }
   .note-sub { font-size: 12.5px; }
-  .pchip, .lchip { font-size: 11.5px; padding: 4px 8px; }
+  .pchip, .lchip, .gchip { font-size: 11.5px; padding: 4px 8px; }
   .bubs { grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
   .bc { font-size: 11px; min-height: 34px; }
   .exq, .fq { min-height: 40px; font-size: 12.5px; }
@@ -9552,6 +9553,7 @@ function getList() {
     /* 오답 노트에서 원인별 모아보기 */
     if (area === "wrong" && causeFilter !== "all") base = base.filter(q => causeOf(q.id) === causeFilter);
   }
+  if (!reviewMode) base = groupOrderList(base);
   /* 답한 문항이 '안 푼 문제' 목록에서 빠져도 그 자리에 남겨 피드백을 보여 줍니다 */
   if (pinId) {
     const pq = ALL.find(x => x.id === pinId);
@@ -9639,6 +9641,27 @@ function artHTML(q) {
 }
 function partChip(q) {
   return '<span class="pchip">' + PART_LABEL[q.part] + " · " + q.tag + "</span>";
+}
+/* 세트 문항(P4 1음성·P8 1지문 연계) 라벨 */
+function groupChip(q) {
+  if (!q.groupId) return "";
+  const title = q.groupTitle || "연계 세트";
+  const pos = (q.groupOrder && q.groupTotal) ? " · " + q.groupOrder + "/" + q.groupTotal : "";
+  return '<span class="gchip">🔗 ' + title + pos + "</span>";
+}
+/* 목록 안에서 같은 세트 문항들을 groupOrder 순으로 연속 배치합니다.
+   목록에 들어 있는 문항만 모으므로 오답만·안 푼 문제 필터 동작은 그대로입니다. */
+function groupOrderList(list) {
+  const seen = {}, out = [];
+  list.forEach(q => {
+    if (!q.groupId) { out.push(q); return; }
+    if (seen[q.groupId]) return;
+    seen[q.groupId] = 1;
+    list.filter(x => x.groupId === q.groupId)
+      .sort((a, b) => (a.groupOrder || 0) - (b.groupOrder || 0))
+      .forEach(x => out.push(x));
+  });
+  return out;
 }
 
 /* =========================================================
@@ -10363,7 +10386,7 @@ function audioPanel(q, done) {
   const playing = !!(speaking && player && player._qid === q.id);
   let h = '<div class="audio">' +
     '<button class="play' + (playing ? " on" : "") + '" id="btnSpeak">' +
-      (playing ? "⏹ 멈추기" : "🔊 음성 듣기") + '</button>' +
+      (playing ? "⏹ 멈추기" : (q.groupId && q.groupOrder > 1 ? "🔊 다시 듣기" : "🔊 음성 듣기")) + '</button>' +
     '<span class="rate" id="rateBox">' +
       '<button data-rate="1" class="' + (rate === 1 ? "on" : "") + '">1.0x</button>' +
       '<button data-rate="0.8" class="' + (rate === 0.8 ? "on" : "") + '">0.8x</button>' +
@@ -10381,7 +10404,9 @@ function audioPanel(q, done) {
       ? "보기 글자를 공개했어요. 들린 소리와 하나씩 견줘 보세요."
       : "선택지 1~4번이 그대로 낭독됩니다. 그림을 보고 맞는 설명을 고르고 나면 보기 글자가 열립니다.") + "</p>";
   } else if (!shown) {
-    h += '<p class="hint">' + (q.listen && q.listen.q
+    h += '<p class="hint">' + (q.groupId && q.groupOrder > 1
+      ? "앞 문항과 같은 안내방송 세트예요. 필요하면 다시 듣기를 눌러 주세요."
+      : q.listen && q.listen.q
       ? "대화·안내 방송은 음성파일로 나옵니다. 아래 質問은 문제지에 인쇄된 질문입니다."
       : q.part === "P2"
       ? "질문에 이어 보기 1~4번이 음성으로 나옵니다. 답을 고르거나 대본을 열면 보기 글자가 보입니다."
@@ -10486,7 +10511,7 @@ function renderQuiz(q, list) {
     '<div class="page">' +
       '<div class="page-head">' +
         '<span class="pnum">No. <b>' + q.no + "</b></span>" +
-        '<span class="chips">' + partChip(q) + lvChip(q) + rvPill + "</span>" +
+        '<span class="chips">' + partChip(q) + lvChip(q) + groupChip(q) + rvPill + "</span>" +
       "</div>" +
       '<p class="inst">' + q.inst + "</p>" +
       head +
@@ -10517,7 +10542,7 @@ function renderNote(q, list) {
     '<div class="page">' +
       '<div class="page-head">' +
         '<span class="pnum">카드 <b>' + (idx + 1) + "</b> / " + list.length + "</span>" +
-        '<span class="chips">' + partChip(q) + lvChip(q) + "</span>" +
+        '<span class="chips">' + partChip(q) + lvChip(q) + groupChip(q) + "</span>" +
       "</div>" +
       '<h2 class="note-title">' + q.note + "</h2>" +
       '<p class="note-sub">' + q.inst + "</p>" +
@@ -11092,7 +11117,7 @@ function exRecent() {
 /* 파트·난이도 배분에 맞춰 32문항 id를 뽑습니다 (중복 없음) */
 function exBuild(seed, unseenFirst) {
   const rnd = exRng(seed);
-  const used = {}, tagUsed = {}, recent = exRecent(), out = [];
+  const used = {}, tagUsed = {}, groupUsed = {}, recent = exRecent(), out = [];
   EX_QUOTA.forEach(plan => {
     const p = plan[0], pool = EX_POOL[p] || [], mine = [];
     Object.keys(plan[1]).forEach(lvl => {
@@ -11108,12 +11133,14 @@ function exBuild(seed, unseenFirst) {
           else if (unseenFirst && st === "mastered") s += 25;
           if (recent[q.id]) s += 40;
           if (tagUsed[p + "|" + q.tag]) s += 30;
+          if (q.groupId && groupUsed[q.groupId]) s += 60;
           q.__exS = s;
         });
         cand.sort((a, b) => a.__exS - b.__exS);
         const pick = cand[0];
         used[pick.id] = 1;
         tagUsed[p + "|" + pick.tag] = 1;
+        if (pick.groupId) groupUsed[pick.groupId] = 1;
         mine.push(pick);
       }
     });
@@ -11121,7 +11148,7 @@ function exBuild(seed, unseenFirst) {
       const j = Math.floor(rnd() * (i + 1));
       const t = mine[i]; mine[i] = mine[j]; mine[j] = t;
     }
-    mine.forEach(q => out.push(q));
+    groupOrderList(mine).forEach(q => out.push(q));
   });
   if (out.length < EX_NO) {                              /* 안전망 */
     ALL.forEach(q => {
@@ -11375,7 +11402,7 @@ function exCardHTML(q, i) {
   if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + '</figure>';
   if (isListen(q)) {
     head += '<div class="audio">' +
-      '<button class="play' + (playing ? ' on' : '') + '" id="exSpeak">' + (playing ? '⏹ 멈추기' : '🔊 음성 듣기') + '</button>' +
+      '<button class="play' + (playing ? ' on' : '') + '" id="exSpeak">' + (playing ? '⏹ 멈추기' : (q.groupId && q.groupOrder > 1 ? '🔊 다시 듣기' : '🔊 음성 듣기')) + '</button>' +
       '<span class="rate" id="exRate">' +
         '<button data-exrate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
         '<button data-exrate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
@@ -11405,7 +11432,7 @@ function exCardHTML(q, i) {
   return '<div class="page ex-page">' +
     '<div class="page-head">' +
       '<span class="pnum">No. <b>' + (i + 1) + '</b> / ' + n + '</span>' +
-      '<span class="chips">' + partChip(q) + lvChip(q) + '</span>' +
+      '<span class="chips">' + partChip(q) + lvChip(q) + groupChip(q) + '</span>' +
     '</div>' +
     '<p class="inst">' + q.inst + '</p>' +
     head +
@@ -11611,7 +11638,7 @@ function exReviewCard(q, i, picksIn) {
   return '<div class="page ex-rev">' +
     '<div class="page-head">' +
       '<span class="pnum">No. <b>' + (i + 1) + '</b></span>' +
-      '<span class="chips">' + partChip(q) + lvChip(q) + '</span>' +
+      '<span class="chips">' + partChip(q) + lvChip(q) + groupChip(q) + '</span>' +
       '<span class="ex-mark ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '◯' : '✕') + '</span>' +
     '</div>' +
     '<p class="ex-ans">내 답 <b>' + (pick === undefined ? '무응답' : ANS.charAt(pick)) + '</b>' +
@@ -12169,7 +12196,7 @@ function fCardHTML(q, i) {
   if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + '</figure>';
   if (isListen(q)) {
     head += '<div class="audio">' +
-      '<button class="play' + (playing ? ' on' : '') + '" id="fSpeak">' + (playing ? '⏹ 멈추기' : '🔊 음성 듣기') + '</button>' +
+      '<button class="play' + (playing ? ' on' : '') + '" id="fSpeak">' + (playing ? '⏹ 멈추기' : (q.groupId && q.groupOrder > 1 ? '🔊 다시 듣기' : '🔊 음성 듣기')) + '</button>' +
       '<span class="rate" id="fRate">' +
         '<button data-frate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
         '<button data-frate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
@@ -12199,7 +12226,7 @@ function fCardHTML(q, i) {
   return '<div class="page ex-page">' +
     '<div class="page-head">' +
       '<span class="pnum">No. <b>' + (i + 1) + '</b> / ' + n + '</span>' +
-      '<span class="chips">' + partChip(q) + lvChip(q) + '</span>' +
+      '<span class="chips">' + partChip(q) + lvChip(q) + groupChip(q) + '</span>' +
     '</div>' +
     '<p class="inst">' + q.inst + '</p>' +
     head +
@@ -12433,7 +12460,7 @@ document.getElementById("exam").addEventListener("click", function (e) {
 /* =========================================================
    문제 데이터 업데이트 (원격 GitHub OTA + 로컬 폴백)
    ========================================================= */
-const APP_VERSION = "1.0.10";
+const APP_VERSION = "1.0.11";
 const DATA_UPDATE = {
   url: "https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json",
   localUrl: "./questions.json",
@@ -12488,6 +12515,13 @@ function validQuestion(raw) {
     };
     if (raw.listen.q) q.listen.q = sanitizeHtml(raw.listen.q);
     if (!q.listen.lines.length) delete q.listen;
+  }
+  /* 세트 필드는 선택 항목 — 값이 이상하면 세트 정보만 버리고 문항은 살립니다 */
+  if (raw.groupId && /^[A-Za-z0-9_-]{1,40}$/.test(String(raw.groupId))) {
+    q.groupId = String(raw.groupId);
+    if (raw.groupTitle) q.groupTitle = sanitizeHtml(String(raw.groupTitle)).replace(/<[^>]+>/g, "").slice(0, 60);
+    if (Number.isInteger(raw.groupOrder) && raw.groupOrder >= 1 && raw.groupOrder <= 20) q.groupOrder = raw.groupOrder;
+    if (Number.isInteger(raw.groupTotal) && raw.groupTotal >= 1 && raw.groupTotal <= 20) q.groupTotal = raw.groupTotal;
   }
   if (!q.stem && !q.passage && !q.listen && !q.art && !q.artSvg) return null;
   return q;
