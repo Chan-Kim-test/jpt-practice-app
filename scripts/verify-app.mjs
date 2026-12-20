@@ -133,10 +133,10 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v12 cache, network-first navigation, and v1.0.1-v1.0.9 invariants
+// 9. Check sw.js Range guard, v13 cache, network-first navigation, and v1.0.1-v1.0.10 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v12'), 'sw.js CACHE_NAME must be bumped to v12');
+assert.ok(swText.includes('jpt-practice-app-v13'), 'sw.js CACHE_NAME must be bumped to v13');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
 
 assert.ok(
@@ -164,12 +164,14 @@ assert.ok(
   'Official JPT exam schedule link must be present in #ddayEditor'
 );
 assert.ok(
-  js.includes('function encodePcmWavBlob(') &&
+  js.includes('function prepareCleanPcm(') &&
+    js.includes('function warmLiveAudioCtx(') &&
+    js.includes('function encodePcmWavBlob(') &&
     js.includes('function buildQuestionClip(') &&
     js.includes('function verifyFixedPackLayout(') &&
-    js.includes('const APP_VERSION = "1.0.9"') &&
+    js.includes('const APP_VERSION = "1.0.10"') &&
     js.includes('loading="lazy" decoding="async"'),
-  'Standalone PCM WAV audio engine, APP_VERSION 1.0.9, and lazy image decoding must be present'
+  'Web Audio engine, warm-up dither PCM WAV, APP_VERSION 1.0.10, and lazy image decoding must be present'
 );
 
 // 9b. Check Chrome PWA persistence hardening invariants
@@ -235,4 +237,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.9, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.10, scripts, PWA, Capacitor)');

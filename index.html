@@ -9769,7 +9769,10 @@ const audioClipPending = {};
 const audioClipOrder = [];
 
 let decodeCtx = null;
-let player = null;            /* 단일 Audio 요소 재사용 (모바일 오디오 포커스·블루투스 워밍업 유지) */
+let liveAudioCtx = null;      /* 1.0x 즉시 재생용 상주 Web AudioContext (안드로이드 AudioTrack 재기동 뭉개짐 방지) */
+let activeWebSource = null;
+let webAudioPlaying = false;
+let player = null;            /* 0.8x 배속(피치 유지) 및 폴백용 단일 Audio 요소 재사용 */
 let playerClipKey = "";
 let playerResolvedSrc = "";
 let playerEnd = 0;            /* 폴백 MP3 탐색용 끝 지점(초). 독립 WAV는 0 */
@@ -9803,6 +9806,47 @@ function getDecodeCtx() {
   }
   return null;
 }
+function getLiveAudioCtx() {
+  if (liveAudioCtx) return liveAudioCtx;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (typeof Ctx === "function") {
+    try { liveAudioCtx = new Ctx(); return liveAudioCtx; } catch (e) {}
+  }
+  return null;
+}
+function stopActiveWebSource() {
+  if (activeWebSource) {
+    try { activeWebSource.onended = null; } catch (e) {}
+    try { activeWebSource.stop(0); } catch (e) {}
+    try { activeWebSource.disconnect(); } catch (e) {}
+    activeWebSource = null;
+  }
+  webAudioPlaying = false;
+}
+function warmLiveAudioCtx() {
+  const ctx = getLiveAudioCtx();
+  if (!ctx) return null;
+  try {
+    if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+      const rp = ctx.resume();
+      if (rp && typeof rp.catch === "function") rp.catch(() => {});
+    }
+    if (!webAudioPlaying && typeof ctx.createBuffer === "function") {
+      const len = Math.max(1, Math.floor(ctx.sampleRate * 0.06));
+      const b = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (i & 1 ? 1 : -1) * 0.0003;
+      }
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.onended = () => { try { s.disconnect(); } catch (e) {} };
+      s.start(0);
+    }
+  } catch (e) {}
+  return ctx;
+}
 function decodeMp3Buffer(ab) {
   const ctx = getDecodeCtx();
   if (!ctx || typeof ctx.decodeAudioData !== "function") return Promise.reject(new Error("no AudioContext"));
@@ -9818,11 +9862,47 @@ function decodeMp3Buffer(ab) {
     }
   });
 }
-/* 디코딩된 PCM 샘플 앞뒤에 무음 여유를 붙여 탐색 없는 순수 16-bit WAV Blob 생성 */
-function encodePcmWavBlob(samples, sampleRate, padLeadSec) {
-  const leadPad = Math.max(0, Math.floor((padLeadSec || 0) * sampleRate));
+/* 원본 앞 무음을 정리해 일정한 0.25초 비가청(-66dB) 워밍업 디더 + 미세 온셋 볼륨 보정 PCM 생성.
+   완전 0x0000 무음 대신 미세 디더를 넣어 Android Audio HAL·블루투스 절전 게이트를 발성 전에 미리 깨웁니다. */
+function prepareCleanPcm(samples, sampleRate, targetLeadSec) {
+  let firstSound = -1;
+  for (let i = 0; i < samples.length; i++) {
+    if (Math.abs(samples[i]) > 0.008) { firstSound = i; break; }
+  }
+  const preGuard = Math.floor(0.025 * sampleRate);
+  const trimAt = firstSound > 0 ? Math.max(0, firstSound - preGuard) : 0;
+  const body = trimAt > 0 ? samples.subarray(trimAt) : samples;
+  let peak = 0;
+  for (let i = 0; i < body.length; i++) {
+    const a = Math.abs(body[i]);
+    if (a > peak) peak = a;
+  }
+  const gain = (peak > 0.05 && peak < 0.78) ? Math.min(1.25, 0.82 / peak) : 1;
+  const leadPad = Math.max(0, Math.floor((targetLeadSec == null ? 0.25 : targetLeadSec) * sampleRate));
   const tailPad = Math.max(0, Math.floor(0.08 * sampleRate));
-  const totalLen = leadPad + samples.length + tailPad;
+  const out = new Float32Array(leadPad + body.length + tailPad);
+  const fadeIn = Math.min(leadPad, Math.floor(0.015 * sampleRate));
+  const fadeOut = Math.min(leadPad, Math.floor(0.010 * sampleRate));
+  for (let i = 0; i < leadPad; i++) {
+    let env = 1;
+    if (fadeIn > 0 && i < fadeIn) env = i / fadeIn;
+    else if (fadeOut > 0 && i >= leadPad - fadeOut) env = (leadPad - i) / fadeOut;
+    /* 결정론적 저진폭 삼각파/교번 디더 (~ -66 dB, 클릭음 없음, 0x0000 방지) */
+    const sgn = ((i * 1103515245 + 12345) & 1024) ? 1 : -1;
+    out[i] = sgn * 0.0005 * env;
+  }
+  for (let i = 0; i < body.length; i++) {
+    let x = body[i] * gain;
+    if (x > 1) x = 1;
+    else if (x < -1) x = -1;
+    out[leadPad + i] = x;
+  }
+  return out;
+}
+/* 디코딩된 PCM 샘플을 순수 16-bit WAV Blob으로 변환 (padLeadSec > 0이면 prepareCleanPcm 적용) */
+function encodePcmWavBlob(samples, sampleRate, padLeadSec) {
+  const pcm = padLeadSec > 0 ? prepareCleanPcm(samples, sampleRate, padLeadSec) : samples;
+  const totalLen = pcm.length;
   const buf = new ArrayBuffer(44 + totalLen * 2);
   const v = new DataView(buf);
   const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -9831,9 +9911,9 @@ function encodePcmWavBlob(samples, sampleRate, padLeadSec) {
   v.setUint16(22, 1, true); v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
   v.setUint16(32, 2, true); v.setUint16(34, 16, true);
   ws(36, "data"); v.setUint32(40, totalLen * 2, true);
-  let off = 44 + leadPad * 2;
-  for (let i = 0; i < samples.length; i++, off += 2) {
-    let x = samples[i];
+  let off = 44;
+  for (let i = 0; i < totalLen; i++, off += 2) {
+    let x = pcm[i];
     if (x > 1) x = 1;
     else if (x < -1) x = -1;
     v.setInt16(off, x < 0 ? x * 32768 : x * 32767, true);
@@ -9957,9 +10037,9 @@ function buildQuestionClip(q) {
           const ch = audioBuf.getChannelData(0);
           const sr = audioBuf.sampleRate;
           const trimStart = pre > 0 ? Math.min(ch.length, Math.floor(0.25 * sr)) : 0;
-          const padLead = 0.35;
-          const wav = encodePcmWavBlob(ch.subarray(trimStart), sr, padLead);
-          return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), isStandalone: true, start: 0, end: 0 });
+          const pcm = prepareCleanPcm(ch.subarray(trimStart), sr, 0.25);
+          const wav = encodePcmWavBlob(pcm, sr, 0);
+          return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), pcm: pcm, sr: sr, isStandalone: true, start: 0, end: 0 });
         });
       }
       return decodeMp3Buffer(bytes.slice(0).buffer).then(fullBuf => {
@@ -9967,9 +10047,9 @@ function buildQuestionClip(q) {
         const sr = fullBuf.sampleRate;
         const s0 = Math.max(0, Math.floor(pk[1] * sr));
         const s1 = Math.min(ch.length, Math.ceil((pk[2] + 0.12) * sr));
-        const padLead = 0.35;
-        const wav = encodePcmWavBlob(ch.subarray(s0, s1), sr, padLead);
-        return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), isStandalone: true, start: 0, end: 0 });
+        const pcm = prepareCleanPcm(ch.subarray(s0, s1), sr, 0.25);
+        const wav = encodePcmWavBlob(pcm, sr, 0);
+        return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), pcm: pcm, sr: sr, isStandalone: true, start: 0, end: 0 });
       }).catch(() => {
         const mp3Url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
         return { url: mp3Url, isStandalone: false, start: fallbackStart, end: fallbackEnd };
@@ -9980,8 +10060,10 @@ function buildQuestionClip(q) {
     task = fetchAudioBytes(src)
       .then(bytes => decodeMp3Buffer(bytes.slice(0).buffer)
         .then(audioBuf => {
-          const wav = encodePcmWavBlob(audioBuf.getChannelData(0), audioBuf.sampleRate, 0.35);
-          return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), isStandalone: true, start: 0, end: 0 });
+          const sr = audioBuf.sampleRate;
+          const pcm = prepareCleanPcm(audioBuf.getChannelData(0), sr, 0.25);
+          const wav = encodePcmWavBlob(pcm, sr, 0);
+          return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), pcm: pcm, sr: sr, isStandalone: true, start: 0, end: 0 });
         })
         .catch(() => cacheQuestionClip(q.id, {
           url: URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" })),
@@ -10069,6 +10151,7 @@ function paintSpeak(on) {
 function stopSpeech() {
   playToken++;
   cleanupAudioPending();
+  stopActiveWebSource();
   playerSeeking = false;
   playerUnlocking = false;
   if (player) {
@@ -10078,12 +10161,14 @@ function stopSpeech() {
   paintSpeak(false);
 }
 /* 학습·미니·풀 모의고사 공용 재생.
-   문항별 독립 16-bit PCM WAV Blob으로 디코딩해 1番·2番 초반 끊김·탐색 지터를 원천 차단합니다. */
+   1.0x는 상주 Web AudioContext로 즉시 재생해 Android AudioTrack 재기동 뭉개짐을 없애고,
+   0.8x는 피치 유지(preservesPitch) HTMLAudioElement + 0.25초 비가청 디더 WAV로 재생합니다. */
 function speakQuestion(q, rerender) {
   if (!q || !isListen(q)) return;
   const a = ensurePlayer();
   const token = ++playToken;
   cleanupAudioPending();
+  stopActiveWebSource();
   const cleanups = [];
   pendingCleanup = () => {
     while (cleanups.length) {
@@ -10095,6 +10180,9 @@ function speakQuestion(q, rerender) {
   playerSeeking = true;
   speaking = true;
   paintSpeak(true);
+
+  /* 제스처 안에서 상주 AudioContext를 즉시 깨워 오디오 칩·블루투스를 병렬 워밍업 */
+  if (rate === 1) warmLiveAudioCtx();
 
   /* iOS Safari만 제스처 안에서 무음 WAV 1회 잠금 해제 (안드로이드 이중 오디오 포커스 유발 방지) */
   if (isIOSAudio() && !audioUnlocked && !audioClipCache[q.id] && playerClipKey !== q.id) {
@@ -10112,6 +10200,7 @@ function speakQuestion(q, rerender) {
   const fail = () => {
     if (token !== playToken) return;
     cleanupAudioPending();
+    stopActiveWebSource();
     audioErr[q.id] = true;
     speaking = false;
     playerSeeking = false;
@@ -10182,11 +10271,9 @@ function speakQuestion(q, rerender) {
     });
   };
 
-  buildQuestionClip(q).then(clip => {
+  const playWithHtmlAudio = clip => {
     if (token !== playToken) return;
-    if (!clip || !clip.url) { fail(); return; }
-    try { a.pause(); } catch (e) {}
-    playerUnlocking = false;
+    stopActiveWebSource();
     playerEnd = clip.isStandalone ? 0 : (clip.end || 0);
     const sameLoaded = playerClipKey === q.id && playerResolvedSrc === clip.url && a.readyState >= 1;
     if (!sameLoaded) {
@@ -10206,6 +10293,67 @@ function speakQuestion(q, rerender) {
       const target = Math.min(clip.start || 0, isFinite(dur) && dur > 0 ? Math.max(0, dur - 0.05) : (clip.start || 0));
       seekTo(target, playReady);
     });
+  };
+
+  const playWithWebAudio = clip => {
+    const ctx = getLiveAudioCtx();
+    if (!ctx || typeof ctx.createBuffer !== "function" || typeof ctx.createBufferSource !== "function") {
+      return Promise.resolve(false);
+    }
+    const ensureRunning = ctx.state === "suspended" && typeof ctx.resume === "function"
+      ? ctx.resume().then(() => ctx.state === "running", () => false)
+      : Promise.resolve(ctx.state === "running");
+    return ensureRunning.then(ok => {
+      if (token !== playToken) return true;
+      if (!ok) return false;
+      try {
+        const ab = ctx.createBuffer(1, clip.pcm.length, clip.sr);
+        if (typeof ab.copyToChannel === "function") ab.copyToChannel(clip.pcm, 0);
+        else ab.getChannelData(0).set(clip.pcm);
+        const srcNode = ctx.createBufferSource();
+        srcNode.buffer = ab;
+        srcNode.playbackRate.value = rate;
+        srcNode.connect(ctx.destination);
+        stopActiveWebSource();
+        activeWebSource = srcNode;
+        webAudioPlaying = true;
+        playerSeeking = false;
+        playerClipKey = q.id;
+        playerResolvedSrc = clip.url;
+        srcNode.onended = () => {
+          if (activeWebSource === srcNode) {
+            try { srcNode.disconnect(); } catch (e) {}
+            activeWebSource = null;
+            webAudioPlaying = false;
+          }
+          if (token === playToken) {
+            speaking = false;
+            paintSpeak(false);
+          }
+        };
+        srcNode.start(0);
+        delete audioErr[q.id];
+        return true;
+      } catch (e) {
+        stopActiveWebSource();
+        return false;
+      }
+    });
+  };
+
+  buildQuestionClip(q).then(clip => {
+    if (token !== playToken) return;
+    if (!clip || !clip.url) { fail(); return; }
+    try { a.pause(); } catch (e) {}
+    playerUnlocking = false;
+    if (rate === 1 && clip.isStandalone && clip.pcm && clip.sr) {
+      playWithWebAudio(clip).then(started => {
+        if (token !== playToken) return;
+        if (!started) playWithHtmlAudio(clip);
+      });
+      return;
+    }
+    playWithHtmlAudio(clip);
   });
 }
 function speakCurrent() { speakQuestion(getList()[idx], render); }
@@ -10583,6 +10731,7 @@ document.getElementById("stage").addEventListener("click", e => {
     lsSet("jpt_rate", String(rate));
     markRecordMutated();
     document.querySelectorAll("#rateBox button").forEach(b => b.classList.toggle("on", b === rateBtn));
+    if (activeWebSource) { try { activeWebSource.playbackRate.value = rate; } catch (e) {} }
     if (player) { try { player.playbackRate = rate; } catch (e) {} }
     return;
   }
@@ -11603,6 +11752,7 @@ document.getElementById("exam").addEventListener("click", e => {
     rate = parseFloat(rrt.dataset.revrate) || 1;
     lsSet("jpt_rate", String(rate));
     markRecordMutated();
+    if (activeWebSource) { try { activeWebSource.playbackRate.value = rate; } catch (err) {} }
     if (player) { try { player.playbackRate = rate; } catch (err) {} }
     document.querySelectorAll("[data-revrate]").forEach(b => {
       b.classList.toggle("on", parseFloat(b.dataset.revrate) === rate);
@@ -11659,6 +11809,7 @@ document.getElementById("exam").addEventListener("click", e => {
     rate = parseFloat(rt.dataset.exrate) || 1;
     lsSet("jpt_rate", String(rate));
     markRecordMutated();
+    if (activeWebSource) { try { activeWebSource.playbackRate.value = rate; } catch (err) {} }
     if (player) { try { player.playbackRate = rate; } catch (err) {} }
     renderExam();
     return;
@@ -12247,6 +12398,7 @@ document.getElementById("exam").addEventListener("click", function (e) {
     rate = parseFloat(rt.dataset.frate) || 1;
     lsSet("jpt_rate", String(rate));
     markRecordMutated();
+    if (activeWebSource) { try { activeWebSource.playbackRate.value = rate; } catch (err) {} }
     if (player) { try { player.playbackRate = rate; } catch (err) {} }
     renderExam();
     return;
@@ -12281,7 +12433,7 @@ document.getElementById("exam").addEventListener("click", function (e) {
 /* =========================================================
    문제 데이터 업데이트 (원격 GitHub OTA + 로컬 폴백)
    ========================================================= */
-const APP_VERSION = "1.0.9";
+const APP_VERSION = "1.0.10";
 const DATA_UPDATE = {
   url: "https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json",
   localUrl: "./questions.json",
