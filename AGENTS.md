@@ -45,6 +45,7 @@
 ### B. OTA 문제·오디오만 추가/수정할 때
 - `questions.json`의 `version`(정수)과 `updatedAt`, `changelog`를 함께 올리고 **`main` 브랜치에 푸시**합니다.
 - 청해 OTA 문항의 `audioUrl`은 Android APK에서도 스트리밍되도록 `https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/audio/...` HTTPS 절대 경로를 사용합니다.
+- 실전형 전면 개편(Part 4·8 3~4문항 연계 세트 `groupId`/`groupTitle`/`groupOrder`/`groupTotal`, Part 6 문맥·어휘 오문정정 강화, Part 2 3지선다) 기준은 `docs/실전개편-지침서.md`를 따릅니다. (앱 `v1.0.11`부터 `groupId` 묶음 세트 UI 지원)
 
 ### C. UI 또는 앱 기능을 수정할 때
 1. **스타일 유지**: `index.html`의 Vanilla CSS 변수(`--bg`, `--paper`, `--paper2`, `--ink`, `--shu`, `--ai`, `--matcha`, `--gold`) 및 다크 모드·`env(safe-area-inset-*)` 체계를 유지합니다.

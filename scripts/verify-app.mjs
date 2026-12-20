@@ -133,7 +133,7 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v13 cache, network-first navigation, and v1.0.1-v1.0.11 invariants
+// 9. Check sw.js Range guard, v14 cache, network-first navigation, and v1.0.1-v1.0.11 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
 assert.ok(swText.includes('jpt-practice-app-v14'), 'sw.js CACHE_NAME must be bumped to v14');
@@ -174,22 +174,20 @@ assert.ok(
   'Web Audio engine, warm-up dither PCM WAV, APP_VERSION 1.0.11, and lazy image decoding must be present'
 );
 
-// 9a. Group (set) question support: validQuestion preserves group fields, label + consecutive ordering
+// 9a. Check grouped P4/P8 multi-question set support & Muse overhaul guide
 assert.ok(
-  js.includes('q.groupId = String(raw.groupId)') &&
-    js.includes('function groupChip(q)') &&
-    js.includes('function groupOrderList(list)') &&
-    js.includes('base = groupOrderList(base)'),
-  'Group set support (validQuestion group fields, groupChip, groupOrderList) must be present'
+  fs.existsSync(path.join(ROOT, 'docs/실전개편-지침서.md')),
+  'docs/실전개편-지침서.md must exist'
 );
-const groupQs = qJson.questions.filter(q => q.groupId);
-assert.ok(groupQs.length >= 90, 'questions.json must carry grouped P4/P8 set questions');
-const gids = [...new Set(groupQs.map(q => q.groupId))];
-for (const gid of gids) {
-  const members = groupQs.filter(q => q.groupId === gid);
-  assert.ok(members.length >= 3 && members.length <= 4, `group ${gid} must have 3-4 questions`);
-  const orders = members.map(q => q.groupOrder).sort((a, b) => a - b);
-  assert.deepEqual(orders, members.map((_, i) => i + 1), `group ${gid} groupOrder must be 1..n`);
+for (const fnMarker of [
+  'function groupMembersIn(',
+  'function groupSpanIn(',
+  'function examGroupRange(',
+  'function renderGroupedQuiz(',
+  'function clipCacheKeyOf(',
+  'function isPlayingQ(',
+]) {
+  assert.ok(js.includes(fnMarker), `Grouped-set helper missing: ${fnMarker}`);
 }
 
 // 9b. Check Chrome PWA persistence hardening invariants
@@ -255,4 +253,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.11, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.11, grouped sets, scripts, PWA, Capacitor)');

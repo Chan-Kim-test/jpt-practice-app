@@ -1047,6 +1047,76 @@
   .ex-copy-msg { margin: 7px 0 0; font-size: 12px; font-weight: 700; color: var(--matcha); text-align: center; min-height: 0; }
   .ex-copy-msg:empty { display: none; }
 
+  /* 묶음(세트) 문항: P4 1음성+3~4문항, P8 1지문+3~4문항 */
+  .grp-pill {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; line-height: 1.2;
+    background: var(--ai-soft); color: var(--ai); border: 1px solid var(--ai);
+  }
+  .grp-sub {
+    margin: 0 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ai);
+  }
+  .grp-bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
+    margin: 8px 0 6px; padding: 8px 11px; border-radius: 10px;
+    background: var(--ai-soft); border: 1px solid var(--ai);
+  }
+  .grp-title { font-size: 12.5px; font-weight: 800; color: var(--ink); flex: 1 1 auto; min-width: 0; }
+  .grp-prog {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--paper); color: var(--ink2); border: 1px solid var(--rule);
+  }
+  .grp-prog.done { background: var(--matcha-soft); color: var(--matcha); border-color: var(--matcha); }
+  .grp-jumps { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+  .grp-jump {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 3px 8px; min-height: 26px; border-radius: 999px; cursor: pointer;
+    background: var(--paper); color: var(--ink2); border: 1px solid var(--rule);
+  }
+  .grp-jump.ok { background: var(--matcha-soft); color: var(--matcha); border-color: var(--matcha); }
+  .grp-jump.ng { background: var(--shu-soft); color: var(--shu); border-color: var(--shu); }
+  .grp-jump.cur { border-color: var(--ai); color: var(--ai); }
+  .grp-shared {
+    margin: 10px 0 14px; padding: 12px 13px; border-radius: 12px;
+    background: var(--paper2); border: 1px solid var(--rule);
+  }
+  .grp-shared-lbl {
+    font-size: 11.5px; font-weight: 800; color: var(--ink2);
+    margin: 0 0 8px; letter-spacing: 0.01em;
+  }
+  .grp-shared .passage { margin-bottom: 0; }
+  .grp-shared .audio { margin-top: 2px; }
+  .grp-shared .hint { margin-bottom: 0; }
+  .grp-qs { display: flex; flex-direction: column; gap: 14px; margin-bottom: 4px; }
+  .grp-q {
+    padding: 13px 13px 14px; border-radius: 12px;
+    background: var(--paper); border: 1.5px solid var(--rule);
+    scroll-margin-top: 14px;
+  }
+  .grp-q.cur { border-color: var(--ai); }
+  .grp-qhead {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .grp-qnum {
+    font-family: var(--mono); font-size: 12px; font-weight: 800;
+    padding: 2px 8px; border-radius: 6px;
+    background: var(--ai-soft); color: var(--ai);
+  }
+  .grp-qno { font-family: var(--mono); font-size: 11.5px; color: var(--ink2); font-weight: 600; }
+  .grp-qmark {
+    margin-left: auto; font-size: 13px; font-weight: 900; line-height: 1;
+    width: 24px; height: 24px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .grp-qmark.ok { background: var(--matcha-soft); color: var(--matcha); }
+  .grp-qmark.ng { background: var(--shu-soft); color: var(--shu); }
+  .grp-q .inst { margin-bottom: 6px; font-size: 12.5px; }
+  .grp-q .stem { margin-bottom: 10px; }
+  .grp-q .qline { margin-top: 0; }
+  .grp-q .fb { margin-bottom: 0; }
+
   body.exam-mode .routine-box, body.exam-mode #cloudNoticeHost { display: none; }
   .routine-box {
     background: var(--paper); border: 1px solid var(--rule); border-radius: 14px;
@@ -9475,6 +9545,7 @@ let idx = 0;
 let page = 0;                 /* 지금 보고 있는 세트(15문항 단위) */
 let pinId = null;             /* 방금 답한 문항 — 상태 필터에서 빠져도 피드백을 보여 주려고 잠시 붙잡 둡니다 */
 let pinPos = 0;
+let pinGroupIds = null;       /* 묶음(세트) 문항 답변 중 전체 세트를 화면에 유지 */
 let showFuri = lsGet("jpt_furi") !== "0";
 let revealedNote = false;
 let hereId = null;
@@ -9555,7 +9626,16 @@ function getList() {
   }
   if (!reviewMode) base = groupOrderList(base);
   /* 답한 문항이 '안 푼 문제' 목록에서 빠져도 그 자리에 남겨 피드백을 보여 줍니다 */
-  if (pinId) {
+  if (!pinId) {
+    pinGroupIds = null;
+  } else if (pinGroupIds && pinGroupIds.length > 1) {
+    base = base.slice();
+    const anchor = base.findIndex(x => pinGroupIds.indexOf(x.id) >= 0);
+    base = base.filter(x => pinGroupIds.indexOf(x.id) < 0);
+    const pqs = pinGroupIds.map(id => ALL.find(x => x.id === id)).filter(Boolean);
+    const at = anchor >= 0 ? Math.min(anchor, base.length) : Math.min(pinPos, base.length);
+    base.splice(at, 0, ...pqs);
+  } else {
     const pq = ALL.find(x => x.id === pinId);
     if (pq && base.indexOf(pq) < 0) {
       base = base.slice();
@@ -10033,15 +10113,22 @@ function cleanupAudioPending() {
     try { fn(); } catch (e) {}
   }
 }
+function clipCacheKeyOf(q) {
+  return (q && q.groupId && q.audioUrl) ? ("grp:" + q.groupId) : (q ? q.id : "");
+}
+function isPlayingQ(q) {
+  return !!(speaking && player && q && (player._qid === q.id || (q.groupId && player._gid === q.groupId)));
+}
 /* 각 문항 음성을 프레임 단위로 정확히 잘라 독립 16-bit WAV로 변환해 탐색 지터/초반 1番 잘림을 제거합니다 */
 function buildQuestionClip(q) {
   const src = audioSrc(q);
+  const ck = clipCacheKeyOf(q);
   const pk = q.audioUrl ? null : audioPackOf(q);
   const fallbackStart = pk ? (pk[1] > 0 ? Math.max(0, pk[1] - 0.35) : 0) : 0;
   const fallbackEnd = pk ? pk[2] + 0.08 : 0;
   if (!src) return Promise.resolve(null);
-  if (audioClipCache[q.id]) return Promise.resolve(audioClipCache[q.id]);
-  if (audioClipPending[q.id]) return audioClipPending[q.id];
+  if (audioClipCache[ck]) return Promise.resolve(audioClipCache[ck]);
+  if (audioClipPending[ck]) return audioClipPending[ck];
   if (window.location.protocol === "file:" || typeof fetch !== "function" ||
       typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
     return Promise.resolve({ url: src, isStandalone: false, start: fallbackStart, end: fallbackEnd });
@@ -10062,7 +10149,7 @@ function buildQuestionClip(q) {
           const trimStart = pre > 0 ? Math.min(ch.length, Math.floor(0.25 * sr)) : 0;
           const pcm = prepareCleanPcm(ch.subarray(trimStart), sr, 0.25);
           const wav = encodePcmWavBlob(pcm, sr, 0);
-          return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), pcm: pcm, sr: sr, isStandalone: true, start: 0, end: 0 });
+          return cacheQuestionClip(ck, { url: URL.createObjectURL(wav), pcm: pcm, sr: sr, isStandalone: true, start: 0, end: 0 });
         });
       }
       return decodeMp3Buffer(bytes.slice(0).buffer).then(fullBuf => {
@@ -10072,7 +10159,7 @@ function buildQuestionClip(q) {
         const s1 = Math.min(ch.length, Math.ceil((pk[2] + 0.12) * sr));
         const pcm = prepareCleanPcm(ch.subarray(s0, s1), sr, 0.25);
         const wav = encodePcmWavBlob(pcm, sr, 0);
-        return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), pcm: pcm, sr: sr, isStandalone: true, start: 0, end: 0 });
+        return cacheQuestionClip(ck, { url: URL.createObjectURL(wav), pcm: pcm, sr: sr, isStandalone: true, start: 0, end: 0 });
       }).catch(() => {
         const mp3Url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
         return { url: mp3Url, isStandalone: false, start: fallbackStart, end: fallbackEnd };
@@ -10086,21 +10173,21 @@ function buildQuestionClip(q) {
           const sr = audioBuf.sampleRate;
           const pcm = prepareCleanPcm(audioBuf.getChannelData(0), sr, 0.25);
           const wav = encodePcmWavBlob(pcm, sr, 0);
-          return cacheQuestionClip(q.id, { url: URL.createObjectURL(wav), pcm: pcm, sr: sr, isStandalone: true, start: 0, end: 0 });
+          return cacheQuestionClip(ck, { url: URL.createObjectURL(wav), pcm: pcm, sr: sr, isStandalone: true, start: 0, end: 0 });
         })
-        .catch(() => cacheQuestionClip(q.id, {
+        .catch(() => cacheQuestionClip(ck, {
           url: URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" })),
           isStandalone: false, start: 0, end: 0
         }))
       );
   }
   const p = task
-    .then(clip => { delete audioClipPending[q.id]; return clip; })
+    .then(clip => { delete audioClipPending[ck]; return clip; })
     .catch(() => {
-      delete audioClipPending[q.id];
+      delete audioClipPending[ck];
       return { url: src, isStandalone: false, start: fallbackStart, end: fallbackEnd };
     });
-  audioClipPending[q.id] = p;
+  audioClipPending[ck] = p;
   return p;
 }
 function ensurePlayer() {
@@ -10178,6 +10265,7 @@ function stopSpeech() {
   playerSeeking = false;
   playerUnlocking = false;
   if (player) {
+    player._gid = "";
     try { player.pause(); } catch (e) {}
   }
   speaking = false;
@@ -10199,6 +10287,7 @@ function speakQuestion(q, rerender) {
     }
   };
   a._qid = q.id;
+  a._gid = q.groupId || "";
   playerOnError = rerender;
   playerSeeking = true;
   speaking = true;
@@ -10294,13 +10383,14 @@ function speakQuestion(q, rerender) {
     });
   };
 
+  const ck = clipCacheKeyOf(q);
   const playWithHtmlAudio = clip => {
     if (token !== playToken) return;
     stopActiveWebSource();
     playerEnd = clip.isStandalone ? 0 : (clip.end || 0);
-    const sameLoaded = playerClipKey === q.id && playerResolvedSrc === clip.url && a.readyState >= 1;
+    const sameLoaded = playerClipKey === ck && playerResolvedSrc === clip.url && a.readyState >= 1;
     if (!sameLoaded) {
-      playerClipKey = q.id;
+      playerClipKey = ck;
       playerResolvedSrc = clip.url;
       a.src = clip.url;
       try { a.load(); } catch (e) { fail(); return; }
@@ -10341,7 +10431,7 @@ function speakQuestion(q, rerender) {
         activeWebSource = srcNode;
         webAudioPlaying = true;
         playerSeeking = false;
-        playerClipKey = q.id;
+        playerClipKey = ck;
         playerResolvedSrc = clip.url;
         srcNode.onended = () => {
           if (activeWebSource === srcNode) {
@@ -10379,11 +10469,16 @@ function speakQuestion(q, rerender) {
     playWithHtmlAudio(clip);
   });
 }
-function speakCurrent() { speakQuestion(getList()[idx], render); }
+function speakCurrent() {
+  const list = getList();
+  const q = list[idx];
+  const primary = q ? groupMembersIn(q, list)[0] : null;
+  speakQuestion(primary, render);
+}
 
-function audioPanel(q, done) {
-  const shown = done || !!scriptOpen[q.id];
-  const playing = !!(speaking && player && player._qid === q.id);
+function audioPanel(q, done, forceShown) {
+  const shown = forceShown !== undefined ? !!forceShown : (done || !!scriptOpen[q.id]);
+  const playing = isPlayingQ(q);
   let h = '<div class="audio">' +
     '<button class="play' + (playing ? " on" : "") + '" id="btnSpeak">' +
       (playing ? "⏹ 멈추기" : (q.groupId && q.groupOrder > 1 ? "🔊 다시 듣기" : "🔊 음성 듣기")) + '</button>' +
@@ -10426,7 +10521,172 @@ function scriptBox(q, done) {
   }).join("") + "</div>";
 }
 
+function groupMembersIn(q, list) {
+  if (!q || !q.groupId || !Array.isArray(list)) return q ? [q] : [];
+  const members = list.filter(x => x && x.groupId === q.groupId);
+  if (members.length <= 1) return [q];
+  return members.slice().sort((a, b) => (a.groupOrder || a.no || 0) - (b.groupOrder || b.no || 0));
+}
+function groupSpanIn(q, list) {
+  if (!q || !Array.isArray(list)) return { first: 0, last: 0, members: q ? [q] : [] };
+  const selfIdx = list.indexOf(q);
+  if (!q.groupId) return { first: selfIdx >= 0 ? selfIdx : 0, last: selfIdx >= 0 ? selfIdx : 0, members: [q] };
+  let first = -1, last = -1;
+  const members = [];
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] && list[i].groupId === q.groupId) {
+      if (first < 0) first = i;
+      last = i;
+      members.push(list[i]);
+    }
+  }
+  if (members.length <= 1) return { first: selfIdx >= 0 ? selfIdx : 0, last: selfIdx >= 0 ? selfIdx : 0, members: [q] };
+  members.sort((a, b) => (a.groupOrder || a.no || 0) - (b.groupOrder || b.no || 0));
+  return { first: first, last: last, members: members };
+}
+function examGroupRange(items, i) {
+  if (!Array.isArray(items) || !items[i]) return { start: i, end: i, members: items && items[i] ? [items[i]] : [] };
+  const gid = items[i].groupId;
+  if (!gid) return { start: i, end: i, members: [items[i]] };
+  let start = i, end = i;
+  while (start > 0 && items[start - 1] && items[start - 1].groupId === gid) start--;
+  while (end < items.length - 1 && items[end + 1] && items[end + 1].groupId === gid) end++;
+  return { start: start, end: end, members: items.slice(start, end + 1) };
+}
+function renderQuizFeedback(q, picked, listen) {
+  const ok = picked === q.a;
+  const ansChar = "①②③④".charAt(q.a);
+  const st = getStatus(q.id);
+  const stage = rvStage(q.id);
+  const out = rvOutcome[q.id] || "";
+  const fbHead = listen ? "정답 문장과 해석" : q.part === "P8" ? "정답 근거" : "완성 문장";
+  const rvNote = out === "graduated"
+    ? '<p class="rv-note done">🎉 7일 최종 확인 통과 · 완전 졸업했습니다!</p>'
+    : stage === 1 && st !== "wrong"
+    ? '<p class="rv-note">🗓️ 1차 복습 통과 · <b>7일 뒤 최종 확인</b> 큐에서 한 번 더 점검해요.</p>'
+    : "";
+  return (
+    '<div class="verdict">' +
+      '<span class="vmark ' + (ok ? "ok" : "ng") + '">' + (ok ? "◯" : "✕") + "</span>" +
+      '<span class="vtxt">' + (ok
+        ? "정답! <b>" + ansChar + " " + q.choices[q.a] + "</b>"
+        : "아쉬워요. 정답은 <b>" + ansChar + " " + q.choices[q.a] + "</b>") +
+      "</span>" +
+    "</div>" +
+    '<div class="fb">' +
+      '<div class="fb-h">핵심 포인트</div>' +
+      '<p class="fb-p">' + q.point + "</p>" +
+      '<div class="fb-h">' + fbHead + "</div>" +
+      '<p class="full">' + q.full + "</p>" +
+      '<p class="ko">' + q.ko + "</p>" +
+      rvNote +
+      '<div class="fb-act">' +
+        (st === "wrong"
+          ? '<button class="mini got" disabled>오답 노트·24h 복습 담김 ✓</button>'
+          : '<button class="mini warn js-towrong" data-qid="' + q.id + '">🤔 헷갈렸어요 (24h 복습)</button>') +
+        (stage === 1 && st !== "wrong"
+          ? '<button class="mini grad js-graduate" data-qid="' + q.id + '">✅ 바로 졸업</button>'
+          : "") +
+        '<button class="mini js-retry" data-qid="' + q.id + '">한 번 더 풀기</button>' +
+      "</div>" +
+      ((!ok || st === "wrong") ? causeTagsHTML(q) : "") +
+    "</div>"
+  );
+}
+function renderGroupedQuiz(span, list) {
+  const members = span.members;
+  const primary = members[0];
+  const listen = isListen(primary);
+  const allDone = members.every(m => answers[m.id] !== undefined);
+  const doneCnt = members.filter(m => answers[m.id] !== undefined).length;
+  const gScriptKey = "grp:" + primary.groupId;
+  const scriptShown = allDone || !!scriptOpen[gScriptKey];
+  const noFirst = primary.no;
+  const noLast = members[members.length - 1].no;
+  const noLabel = noFirst === noLast ? String(noFirst) : (noFirst + "–" + noLast);
+  const jumps = members.map((m, mi) => {
+    const pk = answers[m.id];
+    const cls = pk === undefined ? "" : (pk === m.a ? " ok" : " ng");
+    const ord = m.groupOrder || (mi + 1);
+    return '<button type="button" class="grp-jump' + cls + '" data-jumpqid="' + m.id + '">Q' + ord + (pk === undefined ? "" : (pk === m.a ? " ◯" : " ✕")) + '</button>';
+  }).join("");
+  let shared = "";
+  if (primary.art || primary.artSvg) shared += '<figure class="figure">' + artHTML(primary) + "</figure>";
+  if (listen) shared += audioPanel(primary, allDone, scriptShown);
+  if (primary.passage) shared += '<div class="passage">' + primary.passage + "</div>";
+  if (primary.listen && scriptShown) shared += scriptBox(primary, allDone);
+
+  const subCards = members.map((sq, mi) => {
+    const picked = answers[sq.id];
+    const done = picked !== undefined;
+    const ok = done && picked === sq.a;
+    const ord = sq.groupOrder || (mi + 1);
+    const tot = sq.groupTotal || members.length;
+    const rvPill = isStage2Due(sq.id)
+      ? '<span class="rv-stage-pill s2">7일 최종</span>'
+      : (reviewMode && getStatus(sq.id) === "wrong" ? '<span class="rv-stage-pill">24h 1차</span>' : "");
+    const sqListen = isListen(sq);
+    const opts = sq.choices.map((c, i) => {
+      let cls = "opt" + (sq.seg ? " seg" : "");
+      if (done) {
+        cls += " locked";
+        if (i === sq.a) cls += " correct";
+        else if (i === picked) cls += " wrong";
+      }
+      const ko = CHO_KO[c];
+      return '<button class="' + cls + '" data-i="' + i + '" data-qid="' + sq.id + '"' + (done ? " disabled" : "") + ">" +
+        '<span class="bub">' + (i + 1) + "</span>" +
+        '<span class="otxt">' + c + (ko ? '<span class="cko">' + ko + "</span>" : "") + "</span></button>";
+    }).join("");
+    const fb = done ? renderQuizFeedback(sq, picked, sqListen) : "";
+    return (
+      '<section class="grp-q" id="gq_' + sq.id + '">' +
+        '<div class="grp-qhead">' +
+          '<span class="grp-qnum">문제 ' + ord + " / " + tot + "</span>" +
+          '<span class="grp-qno">No. ' + sq.no + "</span>" +
+          rvPill +
+          (done ? '<span class="grp-qmark ' + (ok ? "ok" : "ng") + '">' + (ok ? "◯" : "✕") + "</span>" : "") +
+        "</div>" +
+        (sq.inst && sq.inst !== primary.inst ? '<p class="inst">' + sq.inst + "</p>" : "") +
+        (sq.listen && sq.listen.q ? '<p class="qline"><b>質問</b>' + sq.listen.q + "</p>" : "") +
+        (sq.stem ? '<p class="stem">' + sq.stem + "</p>" : "") +
+        '<div class="opts">' + opts + "</div>" +
+        fb +
+        (!done && getStatus(sq.id) === "wrong" ? causeTagsHTML(sq) : "") +
+      "</section>"
+    );
+  }).join("");
+
+  return (
+    '<div class="page grp-page">' +
+      '<div class="page-head">' +
+        '<span class="pnum">No. <b>' + noLabel + "</b></span>" +
+        '<span class="chips">' + partChip(primary) + lvChip(primary) + '<span class="grp-pill">세트 ' + members.length + "문항</span></span>" +
+      "</div>" +
+      '<div class="grp-bar">' +
+        '<span class="grp-title">' + (primary.groupTitle || (PART_NAME[primary.part] || "") + " 연계 세트") + "</span>" +
+        '<span class="grp-prog' + (allDone ? " done" : "") + '">' + doneCnt + "/" + members.length + " 풀음</span>" +
+        '<div class="grp-jumps">' + jumps + "</div>" +
+      "</div>" +
+      (primary.inst ? '<p class="inst">' + primary.inst + "</p>" : "") +
+      '<div class="grp-shared">' +
+        '<div class="grp-shared-lbl">' + (listen ? "🎧 공통 음성 · 아래 " + members.length + "문항을 함께 푸세요" : "📄 공통 지문 · 아래 " + members.length + "문항을 함께 푸세요") + "</div>" +
+        shared +
+      "</div>" +
+      '<div class="grp-qs">' + subCards + "</div>" +
+      '<div class="nav-row">' +
+        '<button class="nav-btn" id="btnPrev">← 이전</button>' +
+        '<span class="pos-txt">' + (span.first + 1) + "–" + (span.last + 1) + " / " + list.length + "</span>" +
+        '<button class="nav-btn primary" id="btnNext">다음 →</button>' +
+      "</div>" +
+    "</div>"
+  );
+}
+
 function renderQuiz(q, list) {
+  const span = groupSpanIn(q, list);
+  if (span.members.length > 1) return renderGroupedQuiz(span, list);
+
   const picked = answers[q.id];
   const done = picked !== undefined;
   const listen = isListen(q);
@@ -10434,7 +10694,6 @@ function renderQuiz(q, list) {
   /* 실제 JPT 청해처럼 Part 1·2는 답을 고르기 전까지 보기 글자를 감춥니다.
      음성이 안 나오는 기기에서는 Part 1도 글자로 풀 수 있게 열어 줍니다. */
   const blind = (q.part === "P1" || q.part === "P2") && !scriptShown && !(q.art && audioErr[q.id]);
-  const fbHead = listen ? "정답 문장과 해석" : q.part === "P8" ? "정답 근거" : "완성 문장";
   let head = "";
   if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + "</figure>";
   if (listen) head += audioPanel(q, done);
@@ -10459,50 +10718,12 @@ function renderQuiz(q, list) {
       inner = '<span class="bub">' + (i + 1) + "</span>" +
         '<span class="otxt">' + c + (ko ? '<span class="cko">' + ko + "</span>" : "") + "</span>";
     }
-    return '<button class="' + cls + '" data-i="' + i + '"' + (done ? " disabled" : "") + ">" +
+    return '<button class="' + cls + '" data-i="' + i + '" data-qid="' + q.id + '"' + (done ? " disabled" : "") + ">" +
       inner + "</button>";
   }).join("");
 
-  let fb = "";
-  if (done) {
-    const ok = picked === q.a;
-    const ansChar = "①②③④".charAt(q.a);
-    const st = getStatus(q.id);
-    const stage = rvStage(q.id);
-    const out = rvOutcome[q.id] || "";
-    const rvNote = out === "graduated"
-      ? '<p class="rv-note done">🎉 7일 최종 확인 통과 · 완전 졸업했습니다!</p>'
-      : stage === 1 && st !== "wrong"
-      ? '<p class="rv-note">🗓️ 1차 복습 통과 · <b>7일 뒤 최종 확인</b> 큐에서 한 번 더 점검해요.</p>'
-      : "";
-    fb =
-      '<div class="verdict">' +
-        '<span class="vmark ' + (ok ? "ok" : "ng") + '">' + (ok ? "◯" : "✕") + "</span>" +
-        '<span class="vtxt">' + (ok
-          ? "정답! <b>" + ansChar + " " + q.choices[q.a] + "</b>"
-          : "아쉬워요. 정답은 <b>" + ansChar + " " + q.choices[q.a] + "</b>") +
-        "</span>" +
-      "</div>" +
-      '<div class="fb">' +
-        '<div class="fb-h">핵심 포인트</div>' +
-        '<p class="fb-p">' + q.point + "</p>" +
-        '<div class="fb-h">' + fbHead + "</div>" +
-        '<p class="full">' + q.full + "</p>" +
-        '<p class="ko">' + q.ko + "</p>" +
-        rvNote +
-        '<div class="fb-act">' +
-          (st === "wrong"
-            ? '<button class="mini got" disabled>오답 노트·24h 복습 담김 ✓</button>'
-            : '<button class="mini warn js-towrong">🤔 헷갈렸어요 (24h 복습)</button>') +
-          (stage === 1 && st !== "wrong"
-            ? '<button class="mini grad js-graduate">✅ 바로 졸업</button>'
-            : "") +
-          '<button class="mini js-retry">한 번 더 풀기</button>' +
-        "</div>" +
-        ((!ok || st === "wrong") ? causeTagsHTML(q) : "") +
-      "</div>";
-  }
-
+  const fb = done ? renderQuizFeedback(q, picked, listen) : "";
+  const grpPill = q.groupId ? '<span class="grp-pill">세트 ' + (q.groupOrder || 1) + "/" + (q.groupTotal || "?") + "</span>" : "";
   const rvPill = isStage2Due(q.id)
     ? '<span class="rv-stage-pill s2">7일 최종</span>'
     : (reviewMode && getStatus(q.id) === "wrong" ? '<span class="rv-stage-pill">24h 1차</span>' : "");
@@ -10511,8 +10732,9 @@ function renderQuiz(q, list) {
     '<div class="page">' +
       '<div class="page-head">' +
         '<span class="pnum">No. <b>' + q.no + "</b></span>" +
-        '<span class="chips">' + partChip(q) + lvChip(q) + groupChip(q) + rvPill + "</span>" +
+        '<span class="chips">' + partChip(q) + lvChip(q) + grpPill + rvPill + "</span>" +
       "</div>" +
+      (q.groupId && q.groupTitle ? '<p class="grp-sub">' + q.groupTitle + "</p>" : "") +
       '<p class="inst">' + q.inst + "</p>" +
       head +
       (q.stem ? '<p class="stem">' + q.stem + "</p>" : "") +
@@ -10680,7 +10902,9 @@ function syncStat() {
    이벤트
    ========================================================= */
 function answer(q, i) {
-  if (answers[q.id] !== undefined) return;
+  if (!q || answers[q.id] !== undefined) return;
+  const beforeList = getList();
+  const gMembers = q.groupId ? groupMembersIn(q, beforeList) : [q];
   answers[q.id] = i;
   const ok = i === q.a;
   const first = !counted[q.id];   /* "한 번 더 풀기" 재시도는 통계·연속 정답에 다시 세지 않습니다 */
@@ -10727,27 +10951,41 @@ function answer(q, i) {
   markRecordMutated();
   pinId = q.id;
   pinPos = idx;
-  stopSpeech();
+  pinGroupIds = gMembers.length > 1 ? gMembers.map(m => m.id) : null;
+  /* P4 묶음 세트는 마지막 문항까지 답하기 전에는 듣던 음성을 끊지 않습니다 */
+  const allGroupDone = gMembers.length <= 1 || gMembers.every(m => answers[m.id] !== undefined);
+  if (allGroupDone) stopSpeech();
   render();
 }
 
 document.getElementById("stage").addEventListener("click", e => {
+  const resolveStageQ = el => {
+    const qid = el && el.dataset && el.dataset.qid;
+    return qid ? ALL.find(x => x.id === qid) : getList()[idx];
+  };
+  const jumpBtn = e.target.closest(".grp-jump");
+  if (jumpBtn) {
+    const targetEl = document.getElementById("gq_" + jumpBtn.dataset.jumpqid);
+    if (targetEl && targetEl.scrollIntoView) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   const opt = e.target.closest(".opt");
   if (opt && !opt.disabled) {
-    const list = getList();
-    answer(list[idx], parseInt(opt.dataset.i, 10));
+    answer(resolveStageQ(opt), parseInt(opt.dataset.i, 10));
     return;
   }
   const cchip = e.target.closest(".cchip");
   if (cchip) {
-    const q = getList()[idx];
+    const q = resolveStageQ(cchip);
     if (!q) return;
     setCause(q.id, cchip.dataset.cause);
     render();
     return;
   }
   if (e.target.closest("#btnSpeak")) {
-    if (speaking) stopSpeech(); else speakCurrent();
+    const list = getList();
+    const primary = list[idx] ? groupMembersIn(list[idx], list)[0] : null;
+    if (isPlayingQ(primary)) stopSpeech(); else speakCurrent();
     return;
   }
   const rateBtn = e.target.closest("#rateBox button");
@@ -10761,10 +10999,17 @@ document.getElementById("stage").addEventListener("click", e => {
     return;
   }
   if (e.target.closest("#btnScript")) {
-    const q = getList()[idx];
+    const list = getList();
+    const q = list[idx];
     if (!q) return;
-    scriptOpen[q.id] = !scriptOpen[q.id];
-    stopSpeech();
+    const isGrp = groupMembersIn(q, list).length > 1;
+    if (isGrp) {
+      const gk = "grp:" + q.groupId;
+      scriptOpen[gk] = !scriptOpen[gk];
+    } else {
+      scriptOpen[q.id] = !scriptOpen[q.id];
+      stopSpeech();
+    }
     render();
     return;
   }
@@ -10773,8 +11018,10 @@ document.getElementById("stage").addEventListener("click", e => {
     /* 답한 문항이 필터에서 빠지며 목록이 줄어도 다음 문항을 건너뛰지 않도록
        "다음에 볼 문항"을 id로 먼저 잡아 둡니다. */
     const before = getList();
-    const target = before[idx + 1] || null;
+    const span = groupSpanIn(before[idx], before);
+    const target = before[span.last + 1] || null;
     pinId = null;
+    pinGroupIds = null;
     const list = getList();
     idx = target ? list.indexOf(target) : 0;
     if (idx < 0) idx = 0;
@@ -10785,8 +11032,11 @@ document.getElementById("stage").addEventListener("click", e => {
   }
   if (e.target.closest("#btnPrev")) {
     stopSpeech();
+    const before = getList();
+    const span = groupSpanIn(before[idx], before);
     pinId = null;
-    idx = idx - 1;
+    pinGroupIds = null;
+    idx = span.first - 1;
     revealedNote = false;
     render();
     return;
@@ -10813,6 +11063,7 @@ document.getElementById("stage").addEventListener("click", e => {
       touchReview(cur.id);
     }
     pinId = null;
+    pinGroupIds = null;
     const after = getList();
     idx = target ? after.indexOf(target) : 0;
     if (idx < 0) idx = 0;
@@ -10820,9 +11071,9 @@ document.getElementById("stage").addEventListener("click", e => {
     render();
     return;
   }
-  if (e.target.closest(".js-towrong")) {
-    const list = getList();
-    const q = list[idx];
+  const twBtn = e.target.closest(".js-towrong");
+  if (twBtn) {
+    const q = resolveStageQ(twBtn);
     if (!q) return;
     setStatus(q.id, "wrong");
     touchReview(q.id);
@@ -10831,9 +11082,9 @@ document.getElementById("stage").addEventListener("click", e => {
     render();
     return;
   }
-  if (e.target.closest(".js-graduate")) {
-    const list = getList();
-    const q = list[idx];
+  const grBtn = e.target.closest(".js-graduate");
+  if (grBtn) {
+    const q = resolveStageQ(grBtn);
     if (!q) return;
     setStatus(q.id, "mastered");
     clearReview(q.id);
@@ -10842,9 +11093,9 @@ document.getElementById("stage").addEventListener("click", e => {
     render();
     return;
   }
-  if (e.target.closest(".js-retry")) {
-    const list = getList();
-    const q = list[idx];
+  const rtBtn = e.target.closest(".js-retry");
+  if (rtBtn) {
+    const q = resolveStageQ(rtBtn);
     if (!q) return;
     delete answers[q.id];
     delete rvOutcome[q.id];
@@ -11119,36 +11370,72 @@ function exBuild(seed, unseenFirst) {
   const rnd = exRng(seed);
   const used = {}, tagUsed = {}, groupUsed = {}, recent = exRecent(), out = [];
   EX_QUOTA.forEach(plan => {
-    const p = plan[0], pool = EX_POOL[p] || [], mine = [];
+    const p = plan[0], pool = EX_POOL[p] || [], blocks = [];
+    const needByLvl = {};
+    let partLeft = 0;
     Object.keys(plan[1]).forEach(lvl => {
-      const need = plan[1][lvl];
-      for (let k = 0; k < need; k++) {
-        let cand = pool.filter(q => !used[q.id] && q.lvl === lvl);
-        if (!cand.length) cand = pool.filter(q => !used[q.id]);   /* 그 난이도가 모자라면 다른 난이도로 */
-        if (!cand.length) break;
-        cand.forEach(q => {
-          let s = rnd() * 10;
-          const st = getStatus(q.id);
-          if (unseenFirst && st === "unseen") s -= 100;
-          else if (unseenFirst && st === "mastered") s += 25;
-          if (recent[q.id]) s += 40;
-          if (tagUsed[p + "|" + q.tag]) s += 30;
-          if (q.groupId && groupUsed[q.groupId]) s += 60;
-          q.__exS = s;
-        });
-        cand.sort((a, b) => a.__exS - b.__exS);
-        const pick = cand[0];
-        used[pick.id] = 1;
-        tagUsed[p + "|" + pick.tag] = 1;
-        if (pick.groupId) groupUsed[pick.groupId] = 1;
-        mine.push(pick);
+      needByLvl[lvl] = plan[1][lvl];
+      partLeft += plan[1][lvl];
+    });
+    const grpMap = {};
+    pool.forEach(q => {
+      if (q.groupId) {
+        if (!grpMap[q.groupId]) grpMap[q.groupId] = [];
+        grpMap[q.groupId].push(q);
       }
     });
-    for (let i = mine.length - 1; i > 0; i--) {          /* 파트 안 순서는 섞기 */
-      const j = Math.floor(rnd() * (i + 1));
-      const t = mine[i]; mine[i] = mine[j]; mine[j] = t;
+    Object.keys(grpMap).forEach(gid => {
+      grpMap[gid].sort((a, b) => (a.groupOrder || a.no || 0) - (b.groupOrder || b.no || 0));
+    });
+    const pickBlock = (arr) => {
+      arr.forEach(q => {
+        used[q.id] = 1;
+        tagUsed[p + "|" + q.tag] = 1;
+        if (needByLvl[q.lvl] > 0) needByLvl[q.lvl]--;
+        partLeft--;
+      });
+      blocks.push(arr);
+    };
+    const scoreQ = (q) => {
+      let s = rnd() * 10;
+      const st = getStatus(q.id);
+      if (unseenFirst && st === "unseen") s -= 100;
+      else if (unseenFirst && st === "mastered") s += 25;
+      if (recent[q.id]) s += 40;
+      if (tagUsed[p + "|" + q.tag]) s += 30;
+      return s;
+    };
+    /* 파트 정원 안에서 온전히 들어가는 묶음 세트를 우선 블록 단위로 채웁니다 */
+    while (partLeft > 0) {
+      let fitGroups = Object.keys(grpMap).map(gid => grpMap[gid]).filter(g =>
+        g.length > 1 && g.length <= partLeft && g.every(q => !used[q.id])
+      );
+      if (fitGroups.length && rnd() < 0.7) {
+        fitGroups.forEach(g => {
+          const avg = g.reduce((sum, q) => sum + scoreQ(q), 0) / g.length;
+          g.__exS = avg;
+        });
+        fitGroups.sort((a, b) => a.__exS - b.__exS);
+        pickBlock(fitGroups[0]);
+        continue;
+      }
+      const nextLvl = Object.keys(needByLvl).find(lvl => needByLvl[lvl] > 0);
+      let cand = nextLvl
+        ? pool.filter(q => !used[q.id] && !q.groupId && q.lvl === nextLvl)
+        : pool.filter(q => !used[q.id] && !q.groupId);
+      if (!cand.length) cand = pool.filter(q => !used[q.id] && !q.groupId);
+      if (!cand.length) cand = nextLvl ? pool.filter(q => !used[q.id] && q.lvl === nextLvl) : pool.filter(q => !used[q.id]);
+      if (!cand.length) cand = pool.filter(q => !used[q.id]);
+      if (!cand.length) break;
+      cand.forEach(q => { q.__exS = scoreQ(q); });
+      cand.sort((a, b) => a.__exS - b.__exS);
+      pickBlock([cand[0]]);
     }
-    groupOrderList(mine).forEach(q => out.push(q));
+    for (let i = blocks.length - 1; i > 0; i--) {          /* 블록 단위로만 섞어 세트 연속성 유지 */
+      const j = Math.floor(rnd() * (i + 1));
+      const t = blocks[i]; blocks[i] = blocks[j]; blocks[j] = t;
+    }
+    blocks.forEach(b => b.forEach(q => out.push(q)));
   });
   if (out.length < EX_NO) {                              /* 안전망 */
     ALL.forEach(q => {
@@ -11394,10 +11681,75 @@ function exSheetHTML(items) {
 }
 
 function exCardHTML(q, i) {
+  const items = exItems();
   const n = examCur.ids.length;
+  const grp = examGroupRange(items, i);
+  if (grp.members.length > 1) {
+    const primary = grp.members[0];
+    const playing = isPlayingQ(primary);
+    const doneCnt = grp.members.filter(m => examCur.picks[m.id] !== undefined).length;
+    const allDone = doneCnt === grp.members.length;
+    let shared = "";
+    if (primary.art || primary.artSvg) shared += '<figure class="figure">' + artHTML(primary) + '</figure>';
+    if (isListen(primary)) {
+      shared += '<div class="audio">' +
+        '<button class="play' + (playing ? ' on' : '') + '" id="exSpeak">' + (playing ? '⏹ 멈추기' : '🔊 음성 듣기') + '</button>' +
+        '<span class="rate" id="exRate">' +
+          '<button data-exrate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
+          '<button data-exrate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
+        '</span></div>';
+      if (audioErr[primary.id]) {
+        shared += '<p class="nospeech">음성 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 보세요. (채점 후 대본으로 확인할 수 있습니다.)</p>';
+      } else {
+        shared += '<p class="hint">음성을 듣고 아래 ' + grp.members.length + '문항에 답하세요. 대본은 채점 후에 열립니다.</p>';
+      }
+    }
+    if (primary.passage) shared += '<div class="passage">' + primary.passage + '</div>';
+    const subCards = grp.members.map((sq, mi) => {
+      const kIdx = grp.start + mi;
+      const pick = examCur.picks[sq.id];
+      const opts = sq.choices.map((c, k) => {
+        const sel = pick === k;
+        return '<button class="opt ex-opt' + (sq.seg ? ' seg' : '') + (sel ? ' sel' : '') +
+          '" data-exopt="' + k + '" data-qid="' + sq.id + '">' +
+          '<span class="bub">' + (k + 1) + '</span><span class="otxt">' + c + '</span></button>';
+      }).join("");
+      return '<section class="grp-q' + (kIdx === i ? ' cur' : '') + '" id="exgq_' + sq.id + '">' +
+        '<div class="grp-qhead">' +
+          '<span class="grp-qnum">No. ' + (kIdx + 1) + '</span>' +
+          (pick !== undefined ? '<span class="grp-qno">선택 완료</span>' : '') +
+        '</div>' +
+        (sq.inst && sq.inst !== primary.inst ? '<p class="inst">' + sq.inst + '</p>' : '') +
+        (sq.listen && sq.listen.q ? '<p class="qline"><b>質問</b>' + sq.listen.q + '</p>' : '') +
+        (sq.stem ? '<p class="stem">' + sq.stem + '</p>' : '') +
+        '<div class="opts">' + opts + '</div>' +
+      '</section>';
+    }).join("");
+    return '<div class="page ex-page grp-page">' +
+      '<div class="page-head">' +
+        '<span class="pnum">No. <b>' + (grp.start + 1) + '–' + (grp.end + 1) + '</b> / ' + n + '</span>' +
+        '<span class="chips">' + partChip(primary) + lvChip(primary) + '<span class="grp-pill">세트 ' + grp.members.length + '문항</span></span>' +
+      '</div>' +
+      '<div class="grp-bar">' +
+        '<span class="grp-title">' + (primary.groupTitle || (PART_NAME[primary.part] || '') + ' 연계 세트') + '</span>' +
+        '<span class="grp-prog' + (allDone ? ' done' : '') + '">' + doneCnt + '/' + grp.members.length + ' 풀음</span>' +
+      '</div>' +
+      (primary.inst ? '<p class="inst">' + primary.inst + '</p>' : '') +
+      '<div class="grp-shared">' +
+        '<div class="grp-shared-lbl">' + (isListen(primary) ? '🎧 공통 음성 · 아래 ' + grp.members.length + '문항' : '📄 공통 지문 · 아래 ' + grp.members.length + '문항') + '</div>' +
+        shared +
+      '</div>' +
+      '<div class="grp-qs">' + subCards + '</div>' +
+      '<div class="nav-row">' +
+        '<button class="nav-btn" id="exPrev">← 이전</button>' +
+        '<span class="pos-txt">' + (grp.start + 1) + '–' + (grp.end + 1) + ' / ' + n + '</span>' +
+        '<button class="nav-btn primary" id="exNext">다음 →</button>' +
+      '</div>' +
+    '</div>';
+  }
   const pick = examCur.picks[q.id];
   const blind = q.part === "P1" || q.part === "P2";
-  const playing = !!(speaking && player && player._qid === q.id);
+  const playing = isPlayingQ(q);
   let head = "";
   if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + '</figure>';
   if (isListen(q)) {
@@ -11426,13 +11778,13 @@ function exCardHTML(q, i) {
       ? '<span class="bub">' + (k + 1) + '</span><span class="otxt bare-t"><b class="bn">' + (k + 1) + '番</b><i class="bskel"></i></span>'
       : '<span class="bub">' + (k + 1) + '</span><span class="otxt">' + c + '</span>';
     return '<button class="opt ex-opt' + (q.seg ? ' seg' : '') + (blind ? ' bare' : '') + (sel ? ' sel' : '') +
-      '" data-exopt="' + k + '">' + inner + '</button>';
+      '" data-exopt="' + k + '" data-qid="' + q.id + '">' + inner + '</button>';
   }).join("");
 
   return '<div class="page ex-page">' +
     '<div class="page-head">' +
       '<span class="pnum">No. <b>' + (i + 1) + '</b> / ' + n + '</span>' +
-      '<span class="chips">' + partChip(q) + lvChip(q) + groupChip(q) + '</span>' +
+      '<span class="chips">' + partChip(q) + lvChip(q) + (q.groupId ? '<span class="grp-pill">세트 ' + (q.groupOrder || 1) + '/' + (q.groupTotal || '?') + '</span>' : '') + '</span>' +
     '</div>' +
     '<p class="inst">' + q.inst + '</p>' +
     head +
@@ -11604,7 +11956,7 @@ function exReviewCard(q, i, picksIn) {
   let head = "";
   if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + '</figure>';
   if (isListen(q)) {
-    const playing = !!(speaking && player && player._qid === q.id);
+    const playing = isPlayingQ(q);
     head += '<div class="audio ex-rev-audio">' +
       '<button type="button" class="play' + (playing ? ' on' : '') + '" data-revplay="' + q.id + '">' +
         (playing ? '⏹ 멈추기' : '🔊 음성 다시 듣기') + '</button>' +
@@ -11638,9 +11990,10 @@ function exReviewCard(q, i, picksIn) {
   return '<div class="page ex-rev">' +
     '<div class="page-head">' +
       '<span class="pnum">No. <b>' + (i + 1) + '</b></span>' +
-      '<span class="chips">' + partChip(q) + lvChip(q) + groupChip(q) + '</span>' +
+      '<span class="chips">' + partChip(q) + lvChip(q) + (q.groupId ? '<span class="grp-pill">세트 ' + (q.groupOrder || 1) + '/' + (q.groupTotal || '?') + '</span>' : '') + '</span>' +
       '<span class="ex-mark ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '◯' : '✕') + '</span>' +
     '</div>' +
+    (q.groupId && q.groupTitle ? '<p class="grp-sub">' + q.groupTitle + '</p>' : '') +
     '<p class="ex-ans">내 답 <b>' + (pick === undefined ? '무응답' : ANS.charAt(pick)) + '</b>' +
       ' · 정답 <b>' + ANS.charAt(q.a) + ' ' + q.choices[q.a] + '</b></p>' +
     (q.stem ? '<p class="stem">' + q.stem + '</p>' : '') +
@@ -11818,7 +12171,8 @@ document.getElementById("exam").addEventListener("click", e => {
   }
   const opt = e.target.closest("[data-exopt]");
   if (opt) {
-    const q = exItems()[examIdx];
+    const items = exItems();
+    const q = opt.dataset.qid ? items.find(x => x.id === opt.dataset.qid) : items[examIdx];
     if (!q || !examCur || examCur.sub) return;
     if (!examCur.start) examCur.start = Date.now();   /* 시작 전에 답을 고르면 그때부터 경과 */
     examCur.picks[q.id] = parseInt(opt.dataset.exopt, 10);
@@ -11828,7 +12182,10 @@ document.getElementById("exam").addEventListener("click", e => {
     return;
   }
   if (e.target.closest("#exSpeak")) {
-    if (speaking) stopSpeech(); else exSpeak(exItems()[examIdx]);
+    const items = exItems();
+    const grp = examGroupRange(items, examIdx);
+    const primary = grp.members[0];
+    if (isPlayingQ(primary)) stopSpeech(); else exSpeak(primary);
     return;
   }
   const rt = e.target.closest("[data-exrate]");
@@ -11843,7 +12200,8 @@ document.getElementById("exam").addEventListener("click", e => {
   }
   if (e.target.closest("#exPrev")) {
     stopSpeech();
-    examIdx = Math.max(0, examIdx - 1);
+    const grp = examGroupRange(exItems(), examIdx);
+    examIdx = Math.max(0, grp.start - 1);
     examCur.idx = examIdx;
     exSave();
     renderExam();
@@ -11851,7 +12209,8 @@ document.getElementById("exam").addEventListener("click", e => {
   }
   if (e.target.closest("#exNext")) {
     stopSpeech();
-    examIdx = Math.min(examCur.ids.length - 1, examIdx + 1);
+    const grp = examGroupRange(exItems(), examIdx);
+    examIdx = Math.min(examCur.ids.length - 1, grp.end + 1);
     examCur.idx = examIdx;
     exSave();
     renderExam();
@@ -12188,10 +12547,75 @@ function fSheetHTML(items) {
   return h + '</div>';
 }
 function fCardHTML(q, i) {
+  var items = fItems();
   var n = fullCur.ids.length;
+  var grp = examGroupRange(items, i);
+  if (grp.members.length > 1) {
+    var primary = grp.members[0];
+    var playing = isPlayingQ(primary);
+    var doneCnt = grp.members.filter(function (m) { return fullCur.picks[m.id] !== undefined; }).length;
+    var allDone = doneCnt === grp.members.length;
+    var shared = "";
+    if (primary.art || primary.artSvg) shared += '<figure class="figure">' + artHTML(primary) + '</figure>';
+    if (isListen(primary)) {
+      shared += '<div class="audio">' +
+        '<button class="play' + (playing ? ' on' : '') + '" id="fSpeak">' + (playing ? '⏹ 멈추기' : '🔊 음성 듣기') + '</button>' +
+        '<span class="rate" id="fRate">' +
+          '<button data-frate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
+          '<button data-frate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
+        '</span></div>';
+      if (audioErr[primary.id]) {
+        shared += '<p class="nospeech">음성 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 보세요. (채점 후 대본으로 확인할 수 있습니다.)</p>';
+      } else {
+        shared += '<p class="hint">음성을 듣고 아래 ' + grp.members.length + '문항에 답하세요. 대본은 채점 후에 열립니다.</p>';
+      }
+    }
+    if (primary.passage) shared += '<div class="passage">' + primary.passage + '</div>';
+    var subCards = grp.members.map(function (sq, mi) {
+      var kIdx = grp.start + mi;
+      var pick = fullCur.picks[sq.id];
+      var opts = sq.choices.map(function (c, k) {
+        var sel = pick === k;
+        return '<button class="opt ex-opt' + (sq.seg ? ' seg' : '') + (sel ? ' sel' : '') +
+          '" data-fopt="' + k + '" data-qid="' + sq.id + '">' +
+          '<span class="bub">' + (k + 1) + '</span><span class="otxt">' + c + '</span></button>';
+      }).join("");
+      return '<section class="grp-q' + (kIdx === i ? ' cur' : '') + '" id="fgq_' + sq.id + '">' +
+        '<div class="grp-qhead">' +
+          '<span class="grp-qnum">No. ' + (kIdx + 1) + '</span>' +
+          (pick !== undefined ? '<span class="grp-qno">선택 완료</span>' : '') +
+        '</div>' +
+        (sq.inst && sq.inst !== primary.inst ? '<p class="inst">' + sq.inst + '</p>' : '') +
+        (sq.listen && sq.listen.q ? '<p class="qline"><b>質問</b>' + sq.listen.q + '</p>' : '') +
+        (sq.stem ? '<p class="stem">' + sq.stem + '</p>' : '') +
+        '<div class="opts">' + opts + '</div>' +
+      '</section>';
+    }).join("");
+    return '<div class="page ex-page grp-page">' +
+      '<div class="page-head">' +
+        '<span class="pnum">No. <b>' + (grp.start + 1) + '–' + (grp.end + 1) + '</b> / ' + n + '</span>' +
+        '<span class="chips">' + partChip(primary) + lvChip(primary) + '<span class="grp-pill">세트 ' + grp.members.length + '문항</span></span>' +
+      '</div>' +
+      '<div class="grp-bar">' +
+        '<span class="grp-title">' + (primary.groupTitle || (PART_NAME[primary.part] || '') + ' 연계 세트') + '</span>' +
+        '<span class="grp-prog' + (allDone ? ' done' : '') + '">' + doneCnt + '/' + grp.members.length + ' 풀음</span>' +
+      '</div>' +
+      (primary.inst ? '<p class="inst">' + primary.inst + '</p>' : '') +
+      '<div class="grp-shared">' +
+        '<div class="grp-shared-lbl">' + (isListen(primary) ? '🎧 공통 음성 · 아래 ' + grp.members.length + '문항' : '📄 공통 지문 · 아래 ' + grp.members.length + '문항') + '</div>' +
+        shared +
+      '</div>' +
+      '<div class="grp-qs">' + subCards + '</div>' +
+      '<div class="nav-row">' +
+        '<button class="nav-btn" id="fPrev">← 이전</button>' +
+        '<span class="pos-txt">' + (grp.start + 1) + '–' + (grp.end + 1) + ' / ' + n + '</span>' +
+        '<button class="nav-btn primary" id="fNext">다음 →</button>' +
+      '</div>' +
+    '</div>';
+  }
   var pick = fullCur.picks[q.id];
   var blind = q.part === "P1" || q.part === "P2";
-  var playing = !!(speaking && player && player._qid === q.id);
+  var playing = isPlayingQ(q);
   var head = "";
   if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + '</figure>';
   if (isListen(q)) {
@@ -12220,13 +12644,13 @@ function fCardHTML(q, i) {
       ? '<span class="bub">' + (k + 1) + '</span><span class="otxt bare-t"><b class="bn">' + (k + 1) + '番</b><i class="bskel"></i></span>'
       : '<span class="bub">' + (k + 1) + '</span><span class="otxt">' + c + '</span>';
     return '<button class="opt ex-opt' + (q.seg ? ' seg' : '') + (blind ? ' bare' : '') + (sel ? ' sel' : '') +
-      '" data-fopt="' + k + '">' + inner + '</button>';
+      '" data-fopt="' + k + '" data-qid="' + q.id + '">' + inner + '</button>';
   }).join("");
 
   return '<div class="page ex-page">' +
     '<div class="page-head">' +
       '<span class="pnum">No. <b>' + (i + 1) + '</b> / ' + n + '</span>' +
-      '<span class="chips">' + partChip(q) + lvChip(q) + groupChip(q) + '</span>' +
+      '<span class="chips">' + partChip(q) + lvChip(q) + (q.groupId ? '<span class="grp-pill">세트 ' + (q.groupOrder || 1) + '/' + (q.groupTotal || '?') + '</span>' : '') + '</span>' +
     '</div>' +
     '<p class="inst">' + q.inst + '</p>' +
     head +
@@ -12407,7 +12831,8 @@ document.getElementById("exam").addEventListener("click", function (e) {
   }
   var opt = e.target.closest("[data-fopt]");
   if (opt) {
-    var q = fItems()[fullIdx];
+    var items = fItems();
+    var q = opt.dataset.qid ? items.find(function (x) { return x.id === opt.dataset.qid; }) : items[fullIdx];
     if (!q || fullCur.sub) return;
     if (!fullCur.start) fullCur.start = Date.now();   /* 시작 전에 답을 고르면 그때부터 경과 */
     fullCur.picks[q.id] = parseInt(opt.dataset.fopt, 10);
@@ -12417,7 +12842,9 @@ document.getElementById("exam").addEventListener("click", function (e) {
     return;
   }
   if (e.target.closest("#fSpeak")) {
-    if (speaking) stopSpeech(); else exSpeak(fItems()[fullIdx]);
+    var grpSp = examGroupRange(fItems(), fullIdx);
+    var primarySp = grpSp.members[0];
+    if (isPlayingQ(primarySp)) stopSpeech(); else exSpeak(primarySp);
     return;
   }
   var rt = e.target.closest("[data-frate]");
@@ -12430,8 +12857,17 @@ document.getElementById("exam").addEventListener("click", function (e) {
     renderExam();
     return;
   }
-  if (e.target.closest("#fPrev")) { fGo(fullIdx - 1); return; }
-  if (e.target.closest("#fNext")) { fGo(fullIdx + 1); return; }
+  if (e.target.closest("#fPrev")) {
+    var grpP = examGroupRange(fItems(), fullIdx);
+    fGo(Math.max(0, grpP.start - 1));
+    return;
+  }
+  if (e.target.closest("#fNext")) {
+    var itemsN = fItems();
+    var grpN = examGroupRange(itemsN, fullIdx);
+    fGo(Math.min(itemsN.length - 1, grpN.end + 1));
+    return;
+  }
   if (e.target.closest(".jsf-grade")) { fGrade(); return; }
   if (e.target.closest(".jsf-all")) { fullAll = !fullAll; renderExam(); return; }
   if (e.target.closest(".jsf-savewrong")) {
@@ -12507,6 +12943,10 @@ function validQuestion(raw) {
   if (raw.art && ART[raw.art]) q.art = raw.art;
   if (raw.artSvg) q.artSvg = sanitizeHtml(raw.artSvg);
   if (raw.audioUrl && /^(https?:\/\/|\/|\.|audio\/)/.test(String(raw.audioUrl))) q.audioUrl = String(raw.audioUrl);
+  if (raw.groupId && /^[A-Za-z0-9_-]{1,40}$/.test(String(raw.groupId))) q.groupId = String(raw.groupId);
+  if (raw.groupTitle) q.groupTitle = sanitizeHtml(raw.groupTitle);
+  if (Number.isInteger(raw.groupOrder) && raw.groupOrder > 0) q.groupOrder = raw.groupOrder;
+  if (Number.isInteger(raw.groupTotal) && raw.groupTotal > 0) q.groupTotal = raw.groupTotal;
   if (raw.listen && Array.isArray(raw.listen.lines)) {
     q.listen = {
       lines: raw.listen.lines.filter(l => l && l.jp).map(l => ({
