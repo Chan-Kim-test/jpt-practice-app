@@ -77,7 +77,10 @@ const idSet = new Set();
 const otaJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'questions.json'), 'utf8'));
 for (const q of otaJson.questions || []) idSet.add(q.id);
 for (const q of ALL) {
-  assert.ok(!idSet.has(q.id), `Duplicate question ID: ${q.id}`);
+  // Intentional OTA overwrite: built-in P4/P8 ids may appear in questions.json
+  // as set-form replacements (applyDataPayload swaps them in by id).
+  const intentionalOverwrite = /^(p4|p8)-\d+$/.test(q.id) && idSet.has(q.id);
+  assert.ok(!idSet.has(q.id) || intentionalOverwrite, `Duplicate question ID: ${q.id}`);
   idSet.add(q.id);
   assert.ok(Array.isArray(q.choices) && q.choices.length >= 3 && q.choices.length <= 4, `Bad choices: ${q.id}`);
   assert.ok(Number.isInteger(q.a) && q.a >= 0 && q.a < q.choices.length, `Bad answer index: ${q.id}`);
