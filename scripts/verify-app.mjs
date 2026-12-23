@@ -126,6 +126,42 @@ for (const [name, count, len] of [['EX_SET_IDS', 10, 32], ['FULL_SET_IDS', 7, 20
   });
 }
 
+// 7b. FULL_SET_IDS Part 4/8 slots must be group-contiguous (set-form layout):
+// P4 20 slots = 5-6 whole sets, P8 30 slots = 7 whole sets + first 2 of another.
+{
+  const qById = new Map((otaJson.questions || []).map((q) => [q.id, q]));
+  const sm = js.match(/const FULL_SET_IDS\s*=\s*(\[[\s\S]*?\]);/);
+  const fullSets = vm.runInNewContext(`(${sm[1]})`);
+  const checkRuns = (ids, part, setIdx) => {
+    const runs = [];
+    for (const id of ids) {
+      const q = qById.get(id);
+      assert.ok(q && q.part === part && q.groupId, `FULL set ${setIdx + 1} ${part} slot ${id} must be a set-form question`);
+      if (runs.length && runs[runs.length - 1].gid === q.groupId) runs[runs.length - 1].qs.push(q);
+      else runs.push({ gid: q.groupId, qs: [q] });
+    }
+    const seenGid = new Set();
+    runs.forEach((run, ri) => {
+      assert.ok(!seenGid.has(run.gid), `FULL set ${setIdx + 1} ${part} group ${run.gid} must be contiguous`);
+      seenGid.add(run.gid);
+      run.qs.forEach((q, qi) => {
+        assert.equal(q.groupOrder, qi + 1, `FULL set ${setIdx + 1} ${part} ${run.gid} must start at groupOrder 1 in order`);
+      });
+      const total = run.qs[0].groupTotal;
+      const isP8Tail = part === 'P8' && ri === runs.length - 1;
+      assert.ok(run.qs.length === total || (isP8Tail && run.qs.length === 2),
+        `FULL set ${setIdx + 1} ${part} ${run.gid} run length ${run.qs.length} must equal groupTotal ${total}` + (isP8Tail ? ' or be the 2-question tail' : ''));
+    });
+    return runs.length;
+  };
+  fullSets.forEach((set, idx) => {
+    const p4Runs = checkRuns(set.slice(80, 100), 'P4', idx);
+    assert.ok(p4Runs === 5 || p4Runs === 6, `FULL set ${idx + 1} P4 must use 5-6 recordings, got ${p4Runs}`);
+    const p8Runs = checkRuns(set.slice(170, 200), 'P8', idx);
+    assert.equal(p8Runs, 8, `FULL set ${idx + 1} P8 must use 8 passages, got ${p8Runs}`);
+  });
+}
+
 // 8. Check PWA manifest, questions.json, icons, and Capacitor config
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
 assert.ok(manifest.name && manifest.short_name && manifest.id && Array.isArray(manifest.icons), 'Invalid manifest.webmanifest');
@@ -136,10 +172,10 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v14 cache, network-first navigation, and v1.0.1-v1.0.11 invariants
+// 9. Check sw.js Range guard, v15 cache, network-first navigation, and v1.0.1-v1.0.11 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v14'), 'sw.js CACHE_NAME must be bumped to v14');
+assert.ok(swText.includes('jpt-practice-app-v15'), 'sw.js CACHE_NAME must be bumped to v15');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
 
 assert.ok(
