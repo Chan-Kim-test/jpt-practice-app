@@ -172,10 +172,10 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v15 cache, network-first navigation, and v1.0.1-v1.0.11 invariants
+// 9. Check sw.js Range guard, v16 cache, network-first navigation, and v1.0.1-v1.0.12 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v15'), 'sw.js CACHE_NAME must be bumped to v15');
+assert.ok(swText.includes('jpt-practice-app-v16'), 'sw.js CACHE_NAME must be bumped to v16');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
 
 assert.ok(
@@ -208,9 +208,9 @@ assert.ok(
     js.includes('function encodePcmWavBlob(') &&
     js.includes('function buildQuestionClip(') &&
     js.includes('function verifyFixedPackLayout(') &&
-    js.includes('const APP_VERSION = "1.0.11"') &&
+    js.includes('const APP_VERSION = "1.0.12"') &&
     js.includes('loading="lazy" decoding="async"'),
-  'Web Audio engine, warm-up dither PCM WAV, APP_VERSION 1.0.11, and lazy image decoding must be present'
+  'Web Audio engine, warm-up dither PCM WAV, APP_VERSION 1.0.12, and lazy image decoding must be present'
 );
 
 // 9a. Check grouped P4/P8 multi-question set support & Muse overhaul guide
@@ -227,6 +227,19 @@ for (const fnMarker of [
   'function isPlayingQ(',
 ]) {
   assert.ok(js.includes(fnMarker), `Grouped-set helper missing: ${fnMarker}`);
+}
+
+// 9a2. Check v1.0.12 620 focus mode & basics guide invariants
+assert.ok(html.includes('data-lvl="n43"'), '620 focus filter button data-lvl="n43" must exist');
+assert.ok(html.includes('data-area="basics"'), 'Basics tab data-area="basics" must exist');
+for (const marker of [
+  'function matchLvl(',
+  'function buildFocus620Ids(',
+  'function startFocus620(',
+  'const BASICS_DATA',
+  'function renderBasics(',
+]) {
+  assert.ok(js.includes(marker), `620 focus / basics marker missing: ${marker}`);
 }
 
 // 9b. Check Chrome PWA persistence hardening invariants
@@ -292,4 +305,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.11, grouped sets, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.12, grouped sets, 620 focus & basics, scripts, PWA, Capacitor)');

@@ -400,11 +400,13 @@
     transition: color .15s ease, background .15s ease, border-color .15s ease;
   }
   .lf i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink2); opacity: .45; }
+  .lf[data-lvl="n43"] i { background: var(--matcha); opacity: 1; }
   .lf[data-lvl="n4"] i { background: var(--ai); opacity: 1; }
   .lf[data-lvl="n3"] i { background: var(--shu); opacity: 1; }
   .lf[data-lvl="n2"] i { background: var(--gold); opacity: 1; }
   .lf .lc { font-family: var(--mono); font-size: 10px; opacity: .65; font-weight: 600; }
   .lf.on { background: var(--paper2); color: var(--ink); border-color: var(--rule); }
+  .lf.on[data-lvl="n43"] { background: var(--matcha-soft); color: var(--matcha); border-color: var(--matcha); }
   .lf.on .lc { opacity: .85; }
 
   /* ===== 풀이 상태 필터 ===== */
@@ -1158,6 +1160,152 @@
   }
   .rt-item.done { border-color: var(--matcha); background: var(--matcha-soft); color: var(--matcha); }
   .rt-item.done .rt-chk { border-color: var(--matcha); background: var(--matcha); }
+  .rt-620 {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+    margin-top: 9px; padding: 9px 10px; border-radius: 10px;
+    background: var(--paper2); border: 1px solid var(--rule);
+  }
+  .rt-620-stat {
+    flex: 1 1 170px; min-width: 0; font-size: 12px; font-weight: 700; color: var(--ink);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .rt-620-stat .meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .rt-620-stat b { color: var(--matcha); font-family: var(--mono); }
+  .rt-620-bar { height: 5px; border-radius: 99px; background: var(--paper); border: 1px solid var(--rule); overflow: hidden; }
+  .rt-620-bar i { display: block; height: 100%; width: 0; background: var(--matcha); border-radius: 99px; transition: width .25s ease; }
+  .rt-620-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rt-620-btn {
+    font-family: inherit; font-size: 12px; font-weight: 800; line-height: 1.25;
+    padding: 9px 12px; min-height: 40px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--matcha); background: var(--matcha); color: #fff;
+  }
+  .rt-620-btn.alt {
+    border-color: var(--ai); background: var(--ai-soft); color: var(--ai);
+  }
+  .rt-620-btn:active { transform: scale(.99); }
+
+  /* ===== 620 집중 코스 배너 ===== */
+  .f620-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px;
+    margin: 0 0 10px; padding: 10px 12px; border-radius: 12px;
+    background: var(--matcha-soft); border: 1px solid var(--matcha);
+    font-size: 13px; color: var(--ink);
+  }
+  .f620-bar .f620-txt { flex: 1 1 180px; min-width: 0; line-height: 1.45; }
+  .f620-bar .f620-txt b { color: var(--matcha); font-family: var(--mono); }
+  .f620-bar .f620-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .f620-bar button {
+    font-family: inherit; font-size: 12px; font-weight: 800; min-height: 36px;
+    padding: 6px 11px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--matcha); background: var(--paper); color: var(--matcha);
+  }
+  .f620-bar button#f620Exit { border-color: var(--rule); color: var(--ink2); }
+
+  /* ===== 📘 N4~N3 기초 정리 탭 ===== */
+  body.basics-mode .cols { display: block; }
+  body.basics-mode .col-side { display: none; }
+  body.basics-mode .routine-box, body.basics-mode #cloudNoticeHost { display: none; }
+  .basics { margin-top: 10px; }
+  .bs-head {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 14px;
+    padding: 14px 16px; box-shadow: var(--shadow); margin-bottom: 10px;
+  }
+  .bs-head-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 10px; }
+  .bs-head h2 { margin: 0; font-family: var(--disp); font-size: 18px; font-weight: 800; }
+  .bs-prog-lbl { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--matcha); }
+  .bs-head-p { margin: 5px 0 9px; font-size: 12.5px; line-height: 1.55; color: var(--ink2); }
+  .bs-prog { height: 7px; border-radius: 99px; background: var(--paper2); overflow: hidden; margin-bottom: 10px; }
+  .bs-prog i { display: block; height: 100%; width: 0; background: var(--matcha); border-radius: 99px; transition: width .25s ease; }
+  .bs-jump {
+    font-family: inherit; font-size: 12.5px; font-weight: 800; min-height: 40px;
+    padding: 8px 13px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--ai); background: var(--ai-soft); color: var(--ai);
+  }
+  .bs-ctrl {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 12px;
+    padding: 10px 11px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .bs-cats { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+  .bs-cats::-webkit-scrollbar { display: none; }
+  .bs-cat {
+    flex-shrink: 0; font-family: inherit; font-size: 12px; font-weight: 700; min-height: 36px;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper2); color: var(--ink2);
+  }
+  .bs-cat.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .bs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .bs-sub {
+    font-family: inherit; font-size: 11.5px; font-weight: 700; min-height: 34px;
+    padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink2);
+  }
+  .bs-sub.on { background: var(--ai-soft); border-color: var(--ai); color: var(--ai); }
+  .bs-toggle {
+    font-family: inherit; font-size: 11.5px; font-weight: 800; min-height: 34px;
+    padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper2); color: var(--ink);
+  }
+  .bs-toggle.on { background: var(--shu-soft); border-color: var(--shu); color: var(--shu); }
+  .bs-furi.on { background: var(--matcha-soft); border-color: var(--matcha); color: var(--matcha); }
+  .bs-search {
+    flex: 1 1 160px; min-width: 0; min-height: 38px; padding: 7px 11px;
+    border-radius: 9px; border: 1px solid var(--rule); background: var(--paper2); color: var(--ink);
+    font-family: inherit; font-size: 13px;
+  }
+  .bs-search:focus { outline: 2px solid var(--ai); outline-offset: 1px; background: var(--paper); }
+  .bs-cnt { font-size: 12px; color: var(--ink2); margin: 0 0 8px 2px; }
+  .bs-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .bs-card {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 13px;
+    padding: 13px 14px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .bs-card.done { border-color: var(--matcha); }
+  .bs-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .bs-chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .bs-cat-chip {
+    font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 5px;
+    background: var(--paper2); color: var(--ink2); border: 1px solid var(--rule);
+  }
+  .bs-done-btn {
+    font-family: inherit; font-size: 11px; font-weight: 800; min-height: 30px;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper2); color: var(--ink2);
+  }
+  .bs-done-btn.on { background: var(--matcha); border-color: var(--matcha); color: #fff; }
+  .bs-title {
+    margin: 0; font-family: var(--jp); font-size: 17px; font-weight: 700; line-height: 1.55; color: var(--ink);
+  }
+  .bs-body {
+    position: relative; display: flex; flex-direction: column; gap: 6px;
+    padding: 8px 10px; border-radius: 9px; background: var(--paper2);
+    border: 1px solid var(--rule); transition: opacity .15s ease;
+  }
+  .bs-body.masked { cursor: pointer; }
+  .bs-body.masked > * { filter: blur(6px); user-select: none; opacity: .3; }
+  .bs-body.masked::after {
+    content: "탭해서 뜻·공식·예문 보기";
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 12px; font-weight: 800; color: var(--ai);
+    background: transparent;
+  }
+  .bs-ko { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--ink); line-height: 1.45; }
+  .bs-rule { margin: 0; font-size: 12px; color: var(--ink2); line-height: 1.55; }
+  .bs-rule b { color: var(--shu); }
+  .bs-ex { margin: 2px 0 0; padding-top: 6px; border-top: 1px dashed var(--rule); font-family: var(--jp); font-size: 14.5px; line-height: 1.95; color: var(--ink); }
+  .bs-exko { margin: 0; font-size: 12px; color: var(--ink2); line-height: 1.5; }
+  .bs-empty {
+    background: var(--paper); border: 1px dashed var(--rule); border-radius: 13px;
+    padding: 28px 16px; text-align: center; color: var(--ink2); font-size: 13px;
+  }
+  @media (max-width: 480px) {
+    .bs-grid { grid-template-columns: 1fr; }
+    .bs-head { padding: 12px 13px; }
+    .tab { padding: 9px 12px; font-size: 13px; }
+  }
 
   /* ===== 클라우드 백업 & 새 데이터 알림 ===== */
   .cloud-notice {
@@ -1292,11 +1440,13 @@
         <button class="tab" data-area="listen">🎧 청해<span class="cnt" id="cntListen">180</span></button>
         <button class="tab" data-area="read">📖 독해<span class="cnt" id="cntRead">314</span></button>
         <button class="tab" data-area="wrong">⭐ 오답 노트<span class="cnt" id="wrongCnt">0</span></button>
+        <button class="tab" data-area="basics">📘 기초 정리<span class="cnt" id="cntBasics">90</span></button>
       </nav>
       <div id="study">
       <div id="rvHost"></div>
       <div class="lvfilter" id="lvfilter">
         <button class="lf on" data-lvl="all"><i></i>전체 난이도<span class="lc" id="lfAll">500</span></button>
+        <button class="lf" data-lvl="n43"><i></i>🎯 620 집중 (N4+N3)<span class="lc" id="lf620">335</span></button>
         <button class="lf" data-lvl="n4"><i></i>N4 기초<span class="lc" id="lfN4">145</span></button>
         <button class="lf" data-lvl="n3"><i></i>N3 핵심<span class="lc" id="lfN3">190</span></button>
         <button class="lf" data-lvl="n2"><i></i>N2~N1 고급<span class="lc" id="lfN2">165</span></button>
@@ -1335,6 +1485,7 @@
       <main id="stage"></main>
       </div>
       <section id="exam" class="exam" hidden></section>
+      <section id="basics" class="basics" hidden></section>
     </div>
 
     <aside class="col-side">
@@ -8320,6 +8471,7 @@ function causeTagsHTML(q) {
 function startReview() {
   if (!dueList().length) { render(); return; }
   reviewMode = true;
+  focus620Mode = false;
   rvDismissed = false;
   area = "wrong"; part = "none"; lvlFilter = "all"; statFilter = "all"; causeFilter = "all"; mode = "quiz";
   ssSet("jpt_area", area); ssSet("jpt_part2", part);
@@ -8342,6 +8494,19 @@ function exitReview() {
 function renderReviewCard() {
   const host = document.getElementById("rvHost");
   if (!host) return;
+  if (focus620Mode) {
+    const qList = focus620Queue();
+    const solved = qList.filter(function (q) { return answers[q.id] !== undefined || getStatus(q.id) === "mastered"; }).length;
+    host.innerHTML =
+      '<div class="f620-bar">' +
+        '<span class="f620-txt">🎯 <b>620 집중 코스</b> (N4+N3) · 풀이 <b>' + solved + '</b> / ' + qList.length + '</span>' +
+        '<div class="f620-acts">' +
+          '<button type="button" id="f620Refresh">새 코스 뽑기</button>' +
+          '<button type="button" id="f620Exit">코스 나가기</button>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
   if (reviewMode) {
     const dueNow = dueList();
     const s2 = dueNow.filter(function (q) { return isStage2Due(q.id); }).length;
@@ -8380,7 +8545,7 @@ function renderReviewCard() {
 function renderCauseSummary() {
   const host = document.getElementById("causeHost");
   if (!host) return;
-  if (area !== "wrong" || reviewMode) { host.innerHTML = ""; return; }
+  if (area !== "wrong" || reviewMode || focus620Mode) { host.innerHTML = ""; return; }
   const wrongList = ALL.filter(function (q) { return getStatus(q.id) === "wrong"; });
   if (!wrongList.length) { host.innerHTML = ""; return; }
   const cnt = causeCounts(wrongList);
@@ -8408,16 +8573,17 @@ function renderCauseSummary() {
 function syncReviewChrome() {
   renderReviewCard();
   renderCauseSummary();
+  const hideFilters = reviewMode || focus620Mode;
   ["lvfilter", "statfilter"].forEach(function (id) {
     const el = document.getElementById(id);
-    if (el) el.hidden = reviewMode;
+    if (el) el.hidden = hideFilters;
   });
   const pw = document.querySelector(".parts-wrap");
-  if (pw) pw.hidden = reviewMode;
+  if (pw) pw.hidden = hideFilters;
   const res = document.getElementById("btnResume");
-  if (res) res.hidden = reviewMode;
+  if (res) res.hidden = hideFilters;
   const modes = document.querySelector(".modes");
-  if (modes) modes.hidden = reviewMode;
+  if (modes) modes.hidden = hideFilters;
 }
 
 /* ---------- 기록 백업 / 복원 · 클라우드(Gist) 자동 동기화 ---------- */
@@ -9214,10 +9380,10 @@ window.addEventListener("storage", function (e) {
 
 /* ---------- 시험일(D-Day) & 오늘의 학습 루틴 ---------- */
 const DAILY_TASKS = [
-  { id: "review", label: "🔁 24시간 복습 큐 비우기 (또는 오답 5문항)" },
-  { id: "listen", label: "🎧 청해 Part 1~4 10문항 집중 듣기" },
-  { id: "read", label: "📖 독해 Part 5~8 15문항 시간 맞춰 풀기" },
-  { id: "tag", label: "📝 틀린 문항 오답 원인 태깅 & 요점 확인" }
+  { id: "review", label: "🔁 24시간 복습 큐 비우기 (또는 N4~N3 오답 5문항)" },
+  { id: "listen", label: "🎧 청해 P1~P3(주력) + P4 쉬운 세트 10~15문항" },
+  { id: "read", label: "📖 독해 P5·P7(주력) + P6·P8(N4~N3) 15문항" },
+  { id: "tag", label: "📘 기초 정리 5개 암기 & 틀린 문항 원인 태깅" }
 ];
 function todayKey() {
   const d = new Date();
@@ -9282,6 +9448,9 @@ function renderRoutine() {
   const solved = dailySolvedCount();
   const folded = ssGet("jpt_rt_fold") === "1";
   const pct = Math.round((done.length / DAILY_TASKS.length) * 100);
+  const n43 = ALL.filter(function (q) { return q.lvl === "n4" || q.lvl === "n3"; });
+  const m43 = n43.filter(function (q) { return getStatus(q.id) === "mastered"; }).length;
+  const p43 = n43.length ? Math.round((m43 / n43.length) * 100) : 0;
   box.innerHTML =
     '<div class="rt-head">' +
       '<span class="rt-title">📌 오늘의 학습 루틴</span>' +
@@ -9289,6 +9458,16 @@ function renderRoutine() {
       '<button type="button" class="rt-toggle" id="rtToggle">' + (folded ? '펼치기 ▼' : '접기 ▲') + '</button>' +
     '</div>' +
     '<div class="rt-bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="rt-620">' +
+      '<div class="rt-620-stat">' +
+        '<div class="meta"><span>🎯 620 진도 (N4+N3)</span><b>' + m43 + '/' + n43.length + ' (' + p43 + '%)</b></div>' +
+        '<div class="rt-620-bar"><i style="width:' + p43 + '%"></i></div>' +
+      '</div>' +
+      '<div class="rt-620-acts">' +
+        '<button type="button" class="rt-620-btn" id="rtStart620">🎯 오늘의 620 코스</button>' +
+        '<button type="button" class="rt-620-btn alt" id="rtOpenBasics">📘 N4~N3 기초 정리</button>' +
+      '</div>' +
+    '</div>' +
     (folded ? '' : '<div class="rt-list">' + DAILY_TASKS.map(function (t) {
       const isOn = done.indexOf(t.id) >= 0;
       return '<button type="button" class="rt-item' + (isOn ? ' done' : '') + '" data-rt="' + t.id + '">' +
@@ -9307,6 +9486,8 @@ document.getElementById("rvHost").addEventListener("click", function (e) {
     return;
   }
   if (e.target.closest("#rvExit")) { exitReview(); return; }
+  if (e.target.closest("#f620Refresh")) { startFocus620(true); return; }
+  if (e.target.closest("#f620Exit")) { exitFocus620(); return; }
 });
 document.getElementById("causeHost").addEventListener("click", function (e) {
   const b = e.target.closest(".cs-chip");
@@ -9357,6 +9538,20 @@ document.getElementById("ddayCancel").addEventListener("click", function () {
   if (ed) ed.hidden = true;
 });
 document.getElementById("routineBox").addEventListener("click", function (e) {
+  if (e.target.closest("#rtStart620")) { startFocus620(false); return; }
+  if (e.target.closest("#rtOpenBasics")) {
+    focus620Mode = false;
+    reviewMode = false;
+    area = "basics";
+    part = "none";
+    ssSet("jpt_area", area);
+    ssSet("jpt_part2", part);
+    stopSpeech();
+    syncTabs();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   if (e.target.closest("#rtToggle")) {
     const folded = ssGet("jpt_rt_fold") === "1";
     ssSet("jpt_rt_fold", folded ? "0" : "1");
@@ -9541,6 +9736,7 @@ let part = ssGet("jpt_part2");
 let lvlFilter = ssGet("jpt_lvl") || "all";
 let statFilter = ssGet("jpt_stat") || "all";
 let mode = ssGet("jpt_mode") || "quiz";
+let focus620Mode = false;
 let idx = 0;
 let page = 0;                 /* 지금 보고 있는 세트(15문항 단위) */
 let pinId = null;             /* 방금 답한 문항 — 상태 필터에서 빠져도 피드백을 보여 주려고 잠시 붙잡 둡니다 */
@@ -9570,17 +9766,167 @@ if (area === null) {
   else if (oldTab === "wrong") { area = "wrong"; part = "none"; }
   else { area = "all"; part = "none"; }
 }
-const AREAS = ["all", "listen", "read", "wrong", "exam"];
+const AREAS = ["all", "listen", "read", "wrong", "exam", "basics"];
 const PARTS = ["none", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "D"];
-const LVLS = ["all", "n4", "n3", "n2"];
+const LVLS = ["all", "n43", "n4", "n3", "n2"];
 const STATS = ["all", "unseen", "wrong"];
 const PAGE_SIZE = 15;
-const LVL_NAME = { n4: "N4 기초", n3: "N3 핵심", n2: "N2~N1 고급" };
+const LVL_NAME = { n43: "🎯 620 집중 (N4+N3)", n4: "N4 기초", n3: "N3 핵심", n2: "N2~N1 고급" };
 if (AREAS.indexOf(area) < 0) area = "all";
 if (PARTS.indexOf(part) < 0) part = "none";
 if (LVLS.indexOf(lvlFilter) < 0) lvlFilter = "all";
 if (STATS.indexOf(statFilter) < 0) statFilter = "all";
 if (["quiz", "note"].indexOf(mode) < 0) mode = "quiz";
+function matchLvl(q, f) {
+  if (!f || f === "all") return true;
+  if (f === "n43") return q.lvl === "n4" || q.lvl === "n3";
+  return q.lvl === f;
+}
+/* ---------- 🎯 오늘의 620 코스 (N4+N3 전용 · ~30문항) ---------- */
+const FOCUS620_QUOTA = { P1: 3, P2: 4, P3: 4, P4: 4, P5: 4, P6: 3, P7: 4, P8: 4 };
+function f620Hash(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+function f620Key() { return "jpt_f620_" + todayKey(); }
+function f620SaltKey() { return "jpt_f620_salt_" + todayKey(); }
+function f620Score(q, salt) {
+  const st = getStatus(q.id);
+  let s = 0;
+  if (st === "unseen" && q.lvl === "n4") s = -200;
+  else if (st === "wrong") s = -150;
+  else if (st === "unseen" && q.lvl === "n3") s = -100;
+  else if (st === "mastered") s = 100;
+  const jitter = (f620Hash(salt + "|" + q.id) % 1000) / 100;
+  return s + jitter;
+}
+function buildFocus620Ids(salt) {
+  const s = String(salt || (todayKey() + "#0"));
+  const poolAll = ALL.filter(q => matchLvl(q, "n43") && q.part !== "D");
+  const grpAll = {};
+  ALL.forEach(q => {
+    if (!q.groupId) return;
+    if (!grpAll[q.groupId]) grpAll[q.groupId] = [];
+    grpAll[q.groupId].push(q);
+  });
+  const used = {};
+  const out = [];
+  ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"].forEach(p => {
+    const need = FOCUS620_QUOTA[p] || 0;
+    if (need <= 0) return;
+    const partPool = poolAll.filter(q => q.part === p);
+    const mine = [];
+    if (p === "P4" || p === "P8") {
+      const pureGroups = [];
+      const seenG = {};
+      partPool.forEach(q => {
+        if (!q.groupId || seenG[q.groupId]) return;
+        seenG[q.groupId] = 1;
+        const members = grpAll[q.groupId] || [];
+        if (members.length >= 2 && members.length <= 4 && members.every(m => m.part === p && matchLvl(m, "n43"))) {
+          const sorted = members.slice().sort((a, b) => (a.groupOrder || a.no || 0) - (b.groupOrder || b.no || 0));
+          const avg = sorted.reduce((acc, m) => acc + f620Score(m, s), 0) / sorted.length;
+          pureGroups.push({ gid: q.groupId, members: sorted, score: avg });
+        }
+      });
+      pureGroups.sort((a, b) => a.score - b.score);
+      if (pureGroups.length) {
+        pureGroups[0].members.forEach(m => {
+          if (!used[m.id]) { used[m.id] = 1; mine.push(m); }
+        });
+      }
+    }
+    if (mine.length < need) {
+      const rem = partPool
+        .filter(q => !used[q.id] && (!q.groupId || (p !== "P4" && p !== "P8")))
+        .sort((a, b) => f620Score(a, s) - f620Score(b, s));
+      for (let i = 0; i < rem.length && mine.length < need; i++) {
+        used[rem[i].id] = 1;
+        mine.push(rem[i]);
+      }
+    }
+    if (mine.length < need) {
+      const remAny = partPool
+        .filter(q => !used[q.id])
+        .sort((a, b) => f620Score(a, s) - f620Score(b, s));
+      for (let i = 0; i < remAny.length && mine.length < need; i++) {
+        used[remAny[i].id] = 1;
+        mine.push(remAny[i]);
+      }
+    }
+    groupOrderList(mine).forEach(q => out.push(q.id));
+  });
+  return out;
+}
+function getFocus620Ids(forceNew) {
+  const k = f620Key();
+  const sk = f620SaltKey();
+  if (!forceNew) {
+    try {
+      const saved = JSON.parse(lsGet(k) || "[]");
+      if (Array.isArray(saved) && saved.length) {
+        const valid = saved.filter(id => {
+          const q = ALL.find(x => x.id === id);
+          return !!(q && matchLvl(q, "n43"));
+        });
+        if (valid.length >= 10) return valid;
+      }
+    } catch (e) {}
+  }
+  const nextSalt = forceNew ? (num(sk, 0) + 1) : num(sk, 0);
+  lsSet(sk, String(nextSalt));
+  const ids = buildFocus620Ids(todayKey() + "#" + nextSalt);
+  lsSet(k, JSON.stringify(ids));
+  markRecordMutated();
+  return ids;
+}
+function focus620Queue() {
+  const byId = {};
+  ALL.forEach(q => { byId[q.id] = q; });
+  return getFocus620Ids(false).map(id => byId[id]).filter(q => q && matchLvl(q, "n43"));
+}
+function startFocus620(forceNew) {
+  focus620Mode = true;
+  reviewMode = false;
+  area = "all";
+  part = "none";
+  lvlFilter = "n43";
+  statFilter = "all";
+  mode = "quiz";
+  ssSet("jpt_area", area);
+  ssSet("jpt_part2", part);
+  ssSet("jpt_lvl", lvlFilter);
+  ssSet("jpt_stat", statFilter);
+  ssSet("jpt_mode", mode);
+  getFocus620Ids(!!forceNew);
+  const qList = focus620Queue();
+  const firstUn = qList.findIndex(q => answers[q.id] === undefined && getStatus(q.id) !== "mastered");
+  pinId = null;
+  pinGroupIds = null;
+  idx = firstUn >= 0 ? firstUn : 0;
+  revealedNote = false;
+  scriptOpen = {};
+  document.querySelectorAll(".mode").forEach(m => m.classList.toggle("on", m.dataset.mode === "quiz"));
+  stopSpeech();
+  syncTabs();
+  syncLv();
+  syncStat();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function exitFocus620() {
+  focus620Mode = false;
+  pinId = null;
+  pinGroupIds = null;
+  idx = 0;
+  revealedNote = false;
+  stopSpeech();
+  render();
+}
 const _pc = p => ALL.filter(q => q.part === p).length;
 const AREA_NOTE = {
   all: () => "실제 JPT 순서(청해 Part 1~4 → 독해 Part 5~8)대로 " + ALL.length + "문항. 위 난이도 줄에서 N4·N3·N2~N1만 골라 풀 수도 있고, 맨 뒤 " + _pc("D") + "문항은 일상·J-POP 보너스입니다.",
@@ -9613,18 +9959,18 @@ function baseList() {
 /* 지금 고른 영역·파트·난이도까지 반영한 목록 (풀이 상태 필터 전) */
 function scopeList() {
   let base = baseList();
-  if (lvlFilter !== "all") base = base.filter(q => q.lvl === lvlFilter);
+  if (lvlFilter !== "all") base = base.filter(q => matchLvl(q, lvlFilter));
   if (part !== "none") base = base.filter(q => q.part === part);
   return base;
 }
 function getList() {
-  let base = reviewMode ? reviewQueue() : scopeList();
-  if (!reviewMode) {
-    if (statFilter !== "all") base = base.filter(q => getStatus(q.id) === statFilter);
-    /* 오답 노트에서 원인별 모아보기 */
-    if (area === "wrong" && causeFilter !== "all") base = base.filter(q => causeOf(q.id) === causeFilter);
-  }
-  if (!reviewMode) base = groupOrderList(base);
+  if (reviewMode) return reviewQueue();
+  if (focus620Mode) return focus620Queue();
+  let base = scopeList();
+  if (statFilter !== "all") base = base.filter(q => getStatus(q.id) === statFilter);
+  /* 오답 노트에서 원인별 모아보기 */
+  if (area === "wrong" && causeFilter !== "all") base = base.filter(q => causeOf(q.id) === causeFilter);
+  base = groupOrderList(base);
   /* 답한 문항이 '안 푼 문제' 목록에서 빠져도 그 자리에 남겨 피드백을 보여 줍니다 */
   if (!pinId) {
     pinGroupIds = null;
@@ -9688,6 +10034,7 @@ function updateReport() {
   document.getElementById("wrongCnt").textContent = wrong;
   document.getElementById("sheetCnt").textContent = mastered + " / " + ALL.length;
   syncStat();
+  renderRoutine();
   document.getElementById("bubs").querySelectorAll(".bc").forEach(el => {
     const st = getStatus(el.dataset.id);
     el.className = "bc" + (st === "mastered" ? " mastered" : st === "wrong" ? " wrong" : "") +
@@ -10793,14 +11140,21 @@ function renderEmpty(title, msg) {
 }
 
 function render() {
-  /* ⚡ 미니 모의고사 탭이면 학습 화면을 그대로 둔 채 모의고사만 그립니다 */
+  /* ⚡ 미니 모의고사 탭 / 📘 기초 정리 탭이면 학습 화면을 그대로 둔 채 해당 탭만 그립니다 */
   const examOn = area === "exam";
-  if (document.body && document.body.classList) document.body.classList.toggle("exam-mode", examOn);
+  const basicsOn = area === "basics";
+  if (document.body && document.body.classList) {
+    document.body.classList.toggle("exam-mode", examOn);
+    document.body.classList.toggle("basics-mode", basicsOn);
+  }
   const stBox = document.getElementById("study");
   const exBox = document.getElementById("exam");
-  if (stBox) stBox.hidden = examOn;
+  const bsBox = document.getElementById("basics");
+  if (stBox) stBox.hidden = examOn || basicsOn;
   if (exBox) exBox.hidden = !examOn;
+  if (bsBox) bsBox.hidden = !basicsOn;
   if (examOn) { renderExam(); return; }
+  if (basicsOn) { renderBasics(); updateReport(); return; }
 
   /* 24시간·7일 간격 복습 카드·오답 원인 요약·복습 중 필터 감추기 */
   syncReviewChrome();
@@ -10877,6 +11231,11 @@ function renderPager(list) {
 
 /* 탭 설명글 + 지금 목록 요약 */
 function singleLineNote(list) {
+  if (focus620Mode) {
+    document.getElementById("tabNote").textContent =
+      "N4~N3만 모아 P1~P3·P5·P7 주력 + P4·P6·P8 쉬운 세트로 구성한 620점 돌파 코스 · " + list.length + "문항";
+    return;
+  }
   const bits = [];
   if (lvlFilter !== "all") bits.push(LVL_NAME[lvlFilter]);
   if (area === "wrong" && causeFilter !== "all" && CAUSE_MAP[causeFilter]) bits.push(CAUSE_MAP[causeFilter].label);
@@ -11116,6 +11475,7 @@ document.getElementById("areas").addEventListener("click", e => {
   part = "none";
   statFilter = area === "wrong" ? "all" : statFilter;
   reviewMode = false;
+  focus620Mode = false;
   causeFilter = "all";
   ssSet("jpt_cause_filter", causeFilter);
   ssSet("jpt_area", area);
@@ -11219,6 +11579,16 @@ document.getElementById("btnResume").addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
+  if (lvlFilter === "n43" && ALL.some(q => matchLvl(q, "n43") && getStatus(q.id) === "unseen")) {
+    area = "all"; part = "none"; lvlFilter = "n43"; statFilter = "unseen";
+    ssSet("jpt_area", area); ssSet("jpt_part2", part);
+    ssSet("jpt_lvl", lvlFilter); ssSet("jpt_stat", statFilter);
+    idx = 0;
+    syncTabs(); syncLv(); syncStat();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   const rest = ALL.filter(q => getStatus(q.id) === "unseen").length;
   if (rest > 0) {
     area = "all"; part = "none"; lvlFilter = "all"; statFilter = "unseen";
@@ -11259,6 +11629,8 @@ document.getElementById("bubs").addEventListener("click", e => {
   if (!b) return;
   const i = ALL.findIndex(q => q.id === b.dataset.id);
   if (i < 0) return;
+  focus620Mode = false;
+  reviewMode = false;
   area = "all";
   part = "none";
   lvlFilter = "all";
@@ -12895,9 +13267,497 @@ document.getElementById("exam").addEventListener("click", function (e) {
 });
 
 /* =========================================================
+   📘 N4~N3 기초 정리 (620점 필수 90선)
+   ========================================================= */
+const BASICS_CATS = [
+  { k: "all", label: "전체" },
+  { k: "particle", label: "조사" },
+  { k: "conj", label: "활용 공식" },
+  { k: "grammar", label: "핵심 문형" },
+  { k: "kanji", label: "빈출 한자·어휘" }
+];
+const BASICS_CAT_LABEL = {
+  particle: "조사",
+  conj: "활용 공식",
+  grammar: "핵심 문형",
+  kanji: "빈출 한자·어휘"
+};
+const BASICS_DATA = [
+  /* ----- 조사 (14) ----- */
+  { id: "bp-01", cat: "particle", lvl: "n4", title: "は vs が", ko: "주제(는) vs 주어·대상(이/가)",
+    rule: "함정: 구정보·대조는 <b>は</b>, 처음 나온 대상·의문사 주어(誰が/何が)·감정·가능(好きだ/わかる) 앞은 <b>が</b>.",
+    ex: "<ruby>誰<rt>だれ</rt></ruby>が<ruby>会議<rt>かいぎ</rt></ruby>に<ruby>出席<rt>しゅっせき</rt></ruby>しますか。", exKo: "누가 회의에 참석합니까?" },
+  { id: "bp-02", cat: "particle", lvl: "n4", title: "に (시간·장소·대상·목적)", ko: "~에 / ~에게 / ~하러",
+    rule: "함정: 숫자 시간(7時に), 존재 장소(いる/ある), 귀착점(駅に着く), 이동 목적(ます어간+に行く)은 모두 <b>に</b>.",
+    ex: "<ruby>明日<rt>あした</rt></ruby>の<ruby>九時<rt>くじ</rt></ruby>に<ruby>空港<rt>くうこう</rt></ruby>に<ruby>着<rt>つ</rt></ruby>きます。", exKo: "내일 9시에 공항에 도착합니다." },
+  { id: "bp-03", cat: "particle", lvl: "n4", title: "で (수단·동작 장소·원인)", ko: "~로(써) / ~에서 / ~ 때문에",
+    rule: "함정: 행위가 일어나는 장소(部屋で勉強), 교통·언어·도구(電車で/日本語で), 원인(病気で休む)은 <b>で</b>.",
+    ex: "<ruby>台風<rt>たいふう</rt></ruby>で<ruby>電車<rt>でんしゃ</rt></ruby>が<ruby>止<rt>と</rt></ruby>まりました。", exKo: "태풍 때문에 전철이 멈췄습니다." },
+  { id: "bp-04", cat: "particle", lvl: "n4", title: "を (목적어·통과·출발)", ko: "~을/를 · ~을 지나 · ~에서(내리다)",
+    rule: "함정: 공원을 걷다(公園を歩く), 다리를 건너다, 역에서 내리다(駅を降りる) 같은 이동·이탈 동사는 <b>を</b>.",
+    ex: "<ruby>次<rt>つぎ</rt></ruby>の<ruby>角<rt>かど</rt></ruby>を<ruby>右<rt>みぎ</rt></ruby>に<ruby>曲<rt>ま</rt></ruby>がってください。", exKo: "다음 모퉁이에서 오른쪽으로 돌아 주세요." },
+  { id: "bp-05", cat: "particle", lvl: "n4", title: "から / まで / までに", ko: "~부터 / ~까지(계속) / ~까지(마감)",
+    rule: "함정: 동작이 계속되면 <b>まで</b>(5時まで働く), 한 번 끝나는 마감 기한이면 <b>までに</b>(5時までに提出).",
+    ex: "<ruby>金曜日<rt>きんようび</rt></ruby>までに<ruby>資料<rt>しりょう</rt></ruby>を<ruby>出<rt>だ</rt></ruby>してください。", exKo: "금요일까지 자료를 제출해 주세요." },
+  { id: "bp-06", cat: "particle", lvl: "n4", title: "と (함께·인용·조건)", ko: "~와/과 · ~라고 · ~하면(필연)",
+    rule: "함정: 회화·독해에서 「と思う·と言う·と聞く」 인용의 <b>と</b>와 자연법칙·길안내(右に曲がると)의 <b>と</b>가 빈출.",
+    ex: "まっすぐ<ruby>行<rt>い</rt></ruby>くと、<ruby>左<rt>ひだり</rt></ruby>に<ruby>銀行<rt>ぎんこう</rt></ruby>があります。", exKo: "쭉 가면 왼쪽에 은행이 있습니다." },
+  { id: "bp-07", cat: "particle", lvl: "n4", title: "も / だけ / しか〜ない", ko: "~도 / ~만(긍정) / ~밖에 ~않다",
+    rule: "함정: <b>だけ</b>는 긍정·부정 다 가능하지만, <b>しか</b>는 반드시 뒤에 부정(ない)과 짝을 이뤄야 합니다.",
+    ex: "<ruby>時間<rt>じかん</rt></ruby>が<ruby>十分<rt>じっぷん</rt></ruby>しかありません。", exKo: "시간이 10분밖에 없습니다." },
+  { id: "bp-08", cat: "particle", lvl: "n4", title: "より / ほど", ko: "~보다 / ~만큼(~할 정도)",
+    rule: "함정: A는 B보다 ~(AはBより〜), A는 B만큼 ~하지 않다(AはBほど〜ない) 부정 짝꿍 문제가 단골.",
+    ex: "<ruby>今年<rt>ことし</rt></ruby>は<ruby>去年<rt>きょねん</rt></ruby>ほど<ruby>暑<rt>あつ</rt></ruby>くありません。", exKo: "올해는 작년만큼 덥지 않습니다." },
+  { id: "bp-09", cat: "particle", lvl: "n4", title: "のに (역접·불만)", ko: "~는데도 / ~임에도 불구하고",
+    rule: "함정: 예상 밖의 결과나 아쉬움·불만 뉘앙스. 명사·な형용사는 <b>なのに</b>로 연결합니다.",
+    ex: "<ruby>予約<rt>よやく</rt></ruby>したのに、<ruby>待<rt>ま</rt></ruby>たされました。", exKo: "예약했는데도 기다리게 됐습니다." },
+  { id: "bp-10", cat: "particle", lvl: "n4", title: "ので vs から (이유)", ko: "~이기 때문에 / ~니까",
+    rule: "함정: <b>ので</b>는 객관적·공손한 이유(명사·な형용사 + なので). 명령·추측·의지 앞에는 주로 <b>から</b>.",
+    ex: "<ruby>雨<rt>あめ</rt></ruby>なので、<ruby>試合<rt>しあい</rt></ruby>は<ruby>中止<rt>ちゅうし</rt></ruby>です。", exKo: "비가 오기 때문에 시합은 중지입니다." },
+  { id: "bp-11", cat: "particle", lvl: "n4", title: "ながら (동시)", ko: "~하면서 (동시 동작)",
+    rule: "함정: 앞 동사 <b>ます어간 + ながら</b>. 주어가 같고, 뒤 동작이 주된 동작입니다.",
+    ex: "<ruby>音楽<rt>おんがく</rt></ruby>を<ruby>聞<rt>き</rt></ruby>きながら<ruby>走<rt>はし</rt></ruby>ります。", exKo: "음악을 들으면서 달립니다." },
+  { id: "bp-12", cat: "particle", lvl: "n3", title: "ばかり (~만·방금)", ko: "명사+ばかり(~만) / た형+ばかり(방금)",
+    rule: "함정: 명사 뒤는 '그것만 편중돼서', 동사 た형 뒤는 '막 ~한 참이다'로 뜻이 달라집니다.",
+    ex: "<ruby>彼<rt>かれ</rt></ruby>はゲームばかりしています。", exKo: "그는 게임만 하고 있습니다." },
+  { id: "bp-13", cat: "particle", lvl: "n3", title: "について / によって", ko: "~에 대해서 / ~에 따라·~에 의해",
+    rule: "함정: 주제·화제는 <b>について</b>, 수단·원인·행위자·경우별 차이는 <b>によって</b>(수동문과 자주 결합).",
+    ex: "<ruby>国<rt>くに</rt></ruby>によって<ruby>習慣<rt>しゅうかん</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>います。", exKo: "나라에 따라 습관이 다릅니다." },
+  { id: "bp-14", cat: "particle", lvl: "n3", title: "にとって / に対して", ko: "~에게(입장·평가) / ~에 대해(대상·대조)",
+    rule: "함정: 평가 형용사(大切だ·難しい) 앞은 <b>にとって</b>, 태도·비교 대상은 <b>に対して</b>.",
+    ex: "<ruby>私<rt>わたし</rt></ruby>にとってこの<ruby>仕事<rt>しごと</rt></ruby>は<ruby>大切<rt>たいせつ</rt></ruby>です。", exKo: "저에게 이 일은 소중합니다." },
+
+  /* ----- 활용 공식 (12) ----- */
+  { id: "bc-01", cat: "conj", lvl: "n4", title: "동사 1·2·3그룹 구분", ko: "활용의 출발점 (반드시 암기)",
+    rule: "<b>3그룹</b>: する·来る(2개뿐) / <b>2그룹</b>: い·え단 + る / <b>1그룹</b>: 나머지(예외 1그룹 주의: 帰る·入る·切る·知る·走る).",
+    ex: "<ruby>毎日<rt>まいにち</rt></ruby><ruby>公園<rt>こうえん</rt></ruby>を<ruby>走<rt>はし</rt></ruby>って<ruby>帰<rt>かえ</rt></ruby>ります。", exKo: "매일 공원을 달려서 돌아갑니다. (둘 다 1그룹)" },
+  { id: "bc-02", cat: "conj", lvl: "n4", title: "ます형 (정중체·어간)", ko: "1그룹 い단 / 2그룹 る탈락 / 3그룹 します·きます",
+    rule: "<b>ます 앞 어간</b>만 떼어 〜ながら·〜やすい·〜すぎる·〜たい·〜に行く에 그대로 붙입니다.",
+    ex: "この<ruby>辞書<rt>じしょ</rt></ruby>はとても<ruby>使<rt>つか</rt></ruby>いやすいです。", exKo: "이 사전은 매우 사용하기 편합니다." },
+  { id: "bc-03", cat: "conj", lvl: "n4", title: "ない형 (부정·의무·부탁)", ko: "1그룹 あ단+ない / 2그룹 る→ない / 3그룹 しない·こない",
+    rule: "함정: う로 끝나는 1그룹은 あ가 아니라 <b>わ</b>(買う→買わない). ある→ない(아라나이 X).",
+    ex: "<ruby>忘<rt>わす</rt></ruby>れないで<ruby>必<rt>かなら</rt></ruby>ず<ruby>連絡<rt>れんらく</rt></ruby>してください。", exKo: "잊지 말고 반드시 연락해 주세요." },
+  { id: "bc-04", cat: "conj", lvl: "n4", title: "て형 음편 공식", ko: "연결·진행·부탁·허가 모든 문법의 기본",
+    rule: "<b>う·つ·る→って</b> / <b>む·ぶ·ぬ→んで</b> / <b>く→いて(行く만 行って)</b> / <b>ぐ→いで</b> / <b>す→して</b>.",
+    ex: "<ruby>靴<rt>くつ</rt></ruby>を<ruby>脱<rt>ぬ</rt></ruby>いで、<ruby>部屋<rt>へや</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ってください。", exKo: "신발을 벗고 방에 들어가 주세요." },
+  { id: "bc-05", cat: "conj", lvl: "n4", title: "た형 (과거·경험·열거)", ko: "て형 규칙에서 て→た / で→だ",
+    rule: "〜たことがある(경험), 〜たり〜たり(열거), 〜たほうがいい(조언), 〜たばかり(방금) 전부 た형 기반.",
+    ex: "<ruby>日本<rt>にほん</rt></ruby>へ<ruby>行<rt>い</rt></ruby>ったことがあります。", exKo: "일본에 간 적이 있습니다." },
+  { id: "bc-06", cat: "conj", lvl: "n4", title: "가능형 (~할 수 있다)", ko: "1그룹 え단+る / 2그룹 られる / 3그룹 できる·こられる",
+    rule: "함정: 가능형 앞 조사는 を보다 <b>が</b>가 원칙(日本語が話せる). 食べる→食べられる(회화 食べれる는 오문주의).",
+    ex: "<ruby>日本語<rt>にほんご</rt></ruby>の<ruby>新聞<rt>しんぶん</rt></ruby>が<ruby>読<rt>よ</rt></ruby>めます。", exKo: "일본어 신문을 읽을 수 있습니다." },
+  { id: "bc-07", cat: "conj", lvl: "n4", title: "수동형 (~당하다·~되다)", ko: "1그룹 あ단+れる / 2그룹 られる / 3그룹 される·こられる",
+    rule: "함정: 행위자 앞 조사는 반드시 <b>に</b>(先生にほめられた). 소유물이 당할 때는 '주어 は 행위자 に 물건 を 수동'.",
+    ex: "<ruby>部長<rt>ぶちょう</rt></ruby>に<ruby>資料<rt>しりょう</rt></ruby>を<ruby>褒<rt>ほ</rt></ruby>められました。", exKo: "부장님께 자료를 칭찬받았습니다." },
+  { id: "bc-08", cat: "conj", lvl: "n3", title: "사역형 (~하게 하다/시키다)", ko: "1그룹 あ단+せる / 2그룹 させる / 3그룹 させる·こさせる",
+    rule: "함정: 자동사(行かせる)는 대상에 <b>を</b>, 타동사(飲ませる)는 대상에 <b>に</b>(목적어에 を를 이미 썼기 때문).",
+    ex: "<ruby>私<rt>わたし</rt></ruby>にその<ruby>仕事<rt>しごと</rt></ruby>をやらせてください。", exKo: "저에게 그 일을 시켜 주세요(하게 해 주세요)." },
+  { id: "bc-09", cat: "conj", lvl: "n3", title: "사역수동형 (~을 당하게 되다·어쩔 수 없이 ~하다)", ko: "1그룹 あ단+される(す→させられる) / 2그룹 させられる",
+    rule: "함정: P6 오문정정 단골! 기다리게 됐다(待たされた), 먹게 됐다(食べさせられた)처럼 강제·곤란 뉘앙스.",
+    ex: "<ruby>病院<rt>びょういん</rt></ruby>で<ruby>二時間<rt>にじかん</rt></ruby>も<ruby>待<rt>ま</rt></ruby>たされました。", exKo: "병원에서 두 시간이나 기다리게 됐습니다." },
+  { id: "bc-10", cat: "conj", lvl: "n3", title: "조건형 4종 (と / ば / たら / なら)", ko: "~하면 (차이 구별 필수)",
+    rule: "<b>と</b>: 필연·뒤에 의지/명령 X / <b>ば</b>: 일반 가정(1그룹 え단+ば) / <b>たら</b>: 완료 후·가장 만능 / <b>なら</b>: 상대 말 화제 받기.",
+    ex: "<ruby>駅<rt>えき</rt></ruby>に<ruby>着<rt>つ</rt></ruby>いたら、<ruby>電話<rt>でんわ</rt></ruby>してください。", exKo: "역에 도착하면 전화해 주세요." },
+  { id: "bc-11", cat: "conj", lvl: "n4", title: "い / な형용사 연결·부사화", ko: "부사화·명사 수식·부정·과거 한눈에 정리",
+    rule: "<b>い</b>: 〜くて / 〜くない / 〜かった / 〜くなる · <b>な</b>: 〜で / 〜じゃない / 〜だった / 〜になる (예외: いい→よく·よかった).",
+    ex: "<ruby>部屋<rt>へや</rt></ruby>が<ruby>静<rt>しず</rt></ruby>かになって、<ruby>勉強<rt>べんきょう</rt></ruby>しやすくなりました。", exKo: "방이 조용해져서 공부하기 쉬워졌습니다." },
+  { id: "bc-12", cat: "conj", lvl: "n3", title: "자동사·타동사 & 수수·기초 경어", ko: "P6·P7 최다 출제 공식 묶음",
+    rule: "<b>자(が) vs 타(を)</b>: 開く/開ける · 閉まる/閉める · 決まる/決める · 集まる/集める. <b>수수</b>: くださる(윗사람→나) / いただく(나←윗사람) / くれる(남→나).",
+    ex: "ドアが<ruby>閉<rt>し</rt></ruby>まりました。<ruby>先生<rt>せんせい</rt></ruby>が<ruby>教<rt>おし</rt></ruby>えてくださいました。", exKo: "문이 닫혔습니다. 선생님께서 가르쳐 주셨습니다." },
+
+  /* ----- 핵심 문형 (34: N4 16 + N3 18) ----- */
+  { id: "bg-01", cat: "grammar", lvl: "n4", title: "〜なければならない", ko: "~해야 한다 (의무)",
+    rule: "접속: 동사 <b>ない형(ない 탈락) + なければならない</b>. 회화·청해에선 〜なきゃ·〜なければ도 빈출.",
+    ex: "<ruby>五時<rt>ごじ</rt></ruby>までに<ruby>空港<rt>くうこう</rt></ruby>へ<ruby>行<rt>い</rt></ruby>かなければなりません。", exKo: "5시까지 공항에 가야 합니다." },
+  { id: "bg-02", cat: "grammar", lvl: "n4", title: "〜てもいい / 〜てはいけない", ko: "~해도 좋다(허가) / ~하면 안 된다(금지)",
+    rule: "접속: 동사 <b>て형</b> + もいい / はいけない. 청해 허가·규칙 안내 문항의 1순위 패턴.",
+    ex: "ここで<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>撮<rt>と</rt></ruby>ってはいけません。", exKo: "여기에서 사진을 찍으면 안 됩니다." },
+  { id: "bg-03", cat: "grammar", lvl: "n4", title: "〜てしまう", ko: "~해 버리다 (완료·후회·아쉬움)",
+    rule: "함정: 청해에서 <b>〜ちゃう / 〜じゃう</b>(잊어버렸다=忘れちゃった)로 축약돼 들리니 귀로 익혀야 함.",
+    ex: "<ruby>大切<rt>たいせつ</rt></ruby>な<ruby>資料<rt>しりょう</rt></ruby>を<ruby>消<rt>け</rt></ruby>してしまいました。", exKo: "중요한 자료를 지워 버렸습니다." },
+  { id: "bg-04", cat: "grammar", lvl: "n4", title: "〜ておく", ko: "미리 ~해 두다 (준비·유지)",
+    rule: "함정: 청해 축약 <b>〜とく / 〜どく</b>(確認しとく=확인해 두다). P3·P4 '다음에 할 일' 힌트!",
+    ex: "<ruby>会議<rt>かいぎ</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に<ruby>資料<rt>しりょう</rt></ruby>をコピーしておきます。", exKo: "회의 전에 자료를 복사해 둡니다." },
+  { id: "bg-05", cat: "grammar", lvl: "n4", title: "〜てみる", ko: "~해 보다 (시도·경험)",
+    rule: "접속: 동사 て형 + みる. '일단 시도해 본다'는 뜻으로 회화·서비스 안내에 매우 자주 등장.",
+    ex: "<ruby>新<rt>あたら</rt></ruby>しい<ruby>店<rt>みせ</rt></ruby>に<ruby>行<rt>い</rt></ruby>ってみます。", exKo: "새 가게에 가 보겠습니다." },
+  { id: "bg-06", cat: "grammar", lvl: "n4", title: "〜てある", ko: "~되어 있다 (의도적 결과 상태)",
+    rule: "함정: <b>〜ている</b>(자연 상태: ドアが開いている)와 달리 <b>타동사 + てある</b>(누가 준비해 둠: 窓が開けてある).",
+    ex: "<ruby>机<rt>つくえ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>に<ruby>資料<rt>しりょう</rt></ruby>が<ruby>置<rt>お</rt></ruby>いてあります。", exKo: "책상 위에 자료가 놓여 있습니다." },
+  { id: "bg-07", cat: "grammar", lvl: "n4", title: "〜ようになる", ko: "~하게 되다 (능력·습관의 변화)",
+    rule: "접속: 동사 기본형/가능형/ない형 + ようになる. 과거에 못하던 걸 이제 하게 됨을 나타냄.",
+    ex: "<ruby>毎日<rt>まいにち</rt></ruby><ruby>聞<rt>き</rt></ruby>いて、わかるようになりました。", exKo: "매일 들어서 알아듣게 되었습니다." },
+  { id: "bg-08", cat: "grammar", lvl: "n4", title: "〜ようにする", ko: "~하도록 노력하다 / 신경 쓰다",
+    rule: "함정: <b>ようになる</b>(자동 변화) vs <b>ようにする</b>(본인의 의지·습관 노력). P7 선택 단골!",
+    ex: "<ruby>遅刻<rt>ちこく</rt></ruby>しないように<ruby>気<rt>き</rt></ruby>をつけます。", exKo: "지각하지 않도록 조심하겠습니다." },
+  { id: "bg-09", cat: "grammar", lvl: "n4", title: "〜ために", ko: "~하기 위해 (목적) / ~ 때문에 (원인)",
+    rule: "함정: 의지동사 앞은 '목적', 무의지·명사(事故のために)는 '원인'. 앞뒤 주어가 다르면 <b>ように</b>를 씀.",
+    ex: "<ruby>試験<rt>しけん</rt></ruby>に<ruby>合格<rt>ごうかく</rt></ruby>するために<ruby>勉強<rt>べんきょう</rt></ruby>します。", exKo: "시험에 합격하기 위해 공부합니다." },
+  { id: "bg-10", cat: "grammar", lvl: "n4", title: "〜そうだ (양태 vs 전문)", ko: "~할 것 같다(눈에 보임) / ~라고 한다(전해 들음)",
+    rule: "접속 주의! <b>양태</b>: ます어간·형용사 어간+そう(おいしそう) / <b>전문</b>: 보통형+そうだ(おいしいそうだ).",
+    ex: "<ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>りそうです。<ruby>明日<rt>あした</rt></ruby>は<ruby>晴<rt>は</rt></ruby>れるそうです。", exKo: "비가 올 것 같습니다. 내일은 맑다고 합니다." },
+  { id: "bg-11", cat: "grammar", lvl: "n4", title: "〜ようだ / みたいだ", ko: "~인 것 같다 / ~처럼 (비유·추측)",
+    rule: "접속: ようだ는 명사+<b>の</b> / な형용사+<b>な</b>. みたいだ는 명사·な형용사에 바로 붙는 회화체.",
+    ex: "<ruby>風邪<rt>かぜ</rt></ruby>をひいたようです。", exKo: "감기에 걸린 것 같습니다." },
+  { id: "bg-12", cat: "grammar", lvl: "n4", title: "〜はずだ", ko: "~일 리가 있다 / 당연히 ~일 것이다",
+    rule: "함정: 객관적 근거가 있는 확신(예정표·경험상 당연). 부정: <b>はずがない</b>(~일 리가 없다).",
+    ex: "<ruby>田中<rt>たなか</rt></ruby>さんはもう<ruby>着<rt>つ</rt></ruby>いたはずです。", exKo: "다나카 씨는 벌써 도착했을 겁니다." },
+  { id: "bg-13", cat: "grammar", lvl: "n4", title: "〜かもしれない", ko: "~일지도 모른다 (낮은 추측)",
+    rule: "접속: 동사·い형용사 보통형, 명사·な형용사는 <b>だ 생략</b> + かもしれない.",
+    ex: "<ruby>電車<rt>でんしゃ</rt></ruby>が<ruby>遅<rt>おく</rt></ruby>れるかもしれません。", exKo: "전철이 늦을지도 모릅니다." },
+  { id: "bg-14", cat: "grammar", lvl: "n4", title: "〜たばかり / 〜ところだ", ko: "방금 ~했다 / 막 ~하는 참이다",
+    rule: "<b>〜たばかり</b>: 주관적으로 '얼마 안 됨'(한 달 전도 OK) / <b>〜るところだ</b>: 직전·진행·직후의 순간.",
+    ex: "ちょうど<ruby>昼<rt>ひる</rt></ruby>ごはんを<ruby>食<rt>た</rt></ruby>べたところです。", exKo: "마침 점심을 막 먹은 참입니다." },
+  { id: "bg-15", cat: "grammar", lvl: "n4", title: "〜やすい / 〜にくい", ko: "~하기 쉽다 / ~하기 어렵다",
+    rule: "접속: 동사 <b>ます어간</b> + やすい/にくい. 전체가 い형용사로 활용됨(〜やすく, 〜やすかった).",
+    ex: "この<ruby>説明<rt>せつめい</rt></ruby>はとてもわかりやすいです。", exKo: "이 설명은 매우 이해하기 쉽습니다." },
+  { id: "bg-16", cat: "grammar", lvl: "n4", title: "〜すぎる", ko: "너무 ~하다 (과도함)",
+    rule: "접속: 동사 ます어간·형용사 어간(いい→よすぎる) + すぎる. 2그룹 동사처럼 활용.",
+    ex: "<ruby>昨日<rt>きのう</rt></ruby>は<ruby>働<rt>はたら</rt></ruby>きすぎました。", exKo: "어제는 너무 많이 일했습니다." },
+  { id: "bg-17", cat: "grammar", lvl: "n3", title: "〜おかげで / 〜せいで", ko: "~ 덕분에(긍정) / ~ 탓에(부정)",
+    rule: "함정: 결과가 좋으면 <b>おかげで</b>, 나쁘면 <b>せいで</b>. 명사+の / 동사·형용사 보통형 연결.",
+    ex: "<ruby>皆<rt>みな</rt></ruby>さんのおかげで<ruby>成功<rt>せいこう</rt></ruby>しました。", exKo: "여러분 덕분에 성공했습니다." },
+  { id: "bg-18", cat: "grammar", lvl: "n3", title: "〜かわりに", ko: "~ 대신에 / ~하는 한편",
+    rule: "의미 2가지: ①교체·대행(커피 대신 차) ②보상·대조(비싼 대신 튼튼함). 문맥 구별 필수.",
+    ex: "<ruby>今日<rt>きょう</rt></ruby>は<ruby>私<rt>わたし</rt></ruby>が<ruby>行<rt>い</rt></ruby>くかわりに、<ruby>明日<rt>あした</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします。", exKo: "오늘은 제가 가는 대신 내일 부탁합니다." },
+  { id: "bg-19", cat: "grammar", lvl: "n3", title: "〜うちに", ko: "~하는 동안에 / ~하기 전에(상태 변하기 전)",
+    rule: "함정: '식기 전에(冷めないうちに)'처럼 부정형과 함께 쓰여 타이밍을 놓치지 말자는 뜻이 빈출.",
+    ex: "<ruby>暖<rt>あたた</rt></ruby>かいうちに<ruby>召<rt>め</rt></ruby>し<ruby>上<rt>あ</rt></ruby>がってください。", exKo: "따뜻할 때 드세요." },
+  { id: "bg-20", cat: "grammar", lvl: "n3", title: "〜最中に (さいちゅうに)", ko: "한창 ~하고 있는 도중에",
+    rule: "접속: 〜ている最中に / 명사+の最中に. 뒤에 방해·갑작스러운 사건이 오는 경우가 많음.",
+    ex: "<ruby>会議<rt>かいぎ</rt></ruby>の<ruby>最中<rt>さいちゅう</rt></ruby>に<ruby>電話<rt>でんわ</rt></ruby>が<ruby>鳴<rt>な</rt></ruby>りました。", exKo: "회의 도중에 전화가 울렸습니다." },
+  { id: "bg-21", cat: "grammar", lvl: "n3", title: "〜たびに", ko: "~할 때마다 (반복)",
+    rule: "접속: 동사 사전형 / 명사+の + たびに. 매번 같은 일이 일어나는 규칙·습관.",
+    ex: "この<ruby>曲<rt>きょく</rt></ruby>を<ruby>聞<rt>き</rt></ruby>くたびに<ruby>昔<rt>むかし</rt></ruby>を<ruby>思<rt>おも</rt></ruby>い<ruby>出<rt>だ</rt></ruby>します。", exKo: "이 곡을 들을 때마다 옛날을 떠올립니다." },
+  { id: "bg-22", cat: "grammar", lvl: "n3", title: "〜ついでに", ko: "~하는 김에",
+    rule: "접속: 동사 사전형·た형 / 명사+の + ついでに. 원래 목적에 덤으로 다른 일을 붙일 때 사용.",
+    ex: "<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>のついでに<ruby>手紙<rt>てがみ</rt></ruby>を<ruby>出<rt>だ</rt></ruby>しました。", exKo: "장 보는 김에 편지를 부쳤습니다." },
+  { id: "bg-23", cat: "grammar", lvl: "n3", title: "〜によって / による", ko: "~에 의해 / ~에 따라 / ~로 인한",
+    rule: "명사 수식할 때는 <b>による + 명사</b>(台風による被害). P7·P8 뉴스·공지문 최빈출.",
+    ex: "<ruby>工事<rt>こうじ</rt></ruby>による<ruby>騒音<rt>そうおん</rt></ruby>でご<ruby>迷惑<rt>めいわく</rt></ruby>をおかけします。", exKo: "공사로 인한 소음으로 불편을 드립니다." },
+  { id: "bg-24", cat: "grammar", lvl: "n3", title: "〜に関して (かんして)", ko: "~에 관하여 (격식체 について)",
+    rule: "명사 수식할 때는 <b>に関する + 명사</b>. 비즈니스 메일·사내 공지에서 매우 자주 출제.",
+    ex: "<ruby>新製品<rt>しんせいひん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>質問<rt>しつもん</rt></ruby>があります。", exKo: "신제품에 관한 질문이 있습니다." },
+  { id: "bg-25", cat: "grammar", lvl: "n3", title: "〜に対して (たいして)", ko: "~에 대하여 / ~인 반면에",
+    rule: "명사 수식: <b>に対する</b>. 태도(손님에게 친절)와 대조(오전은 한가, 오후는 바쁨) 양쪽 모두 중요.",
+    ex: "<ruby>兄<rt>あに</rt></ruby>は<ruby>静<rt>しず</rt></ruby>かなのに<ruby>対<rt>たい</rt></ruby>して、<ruby>弟<rt>おとうと</rt></ruby>は<ruby>明<rt>あか</rt></ruby>るいです。", exKo: "형은 조용한 반면에 동생은 밝습니다." },
+  { id: "bg-26", cat: "grammar", lvl: "n3", title: "〜に比べて (くらべて)", ko: "~에 비해 / ~와 비교하면",
+    rule: "접속: 명사 + に比べて. 비교·통계·그래프 P8 지문 독해 핵심 표현.",
+    ex: "<ruby>去年<rt>きょねん</rt></ruby>に<ruby>比<rt>くら</rt></ruby>べて、<ruby>売<rt>う</rt></ruby>り<ruby>上<rt>あ</rt></ruby>げが<ruby>伸<rt>の</rt></ruby>びました。", exKo: "작년에 비해 매출이 늘었습니다." },
+  { id: "bg-27", cat: "grammar", lvl: "n3", title: "〜わけだ / 〜わけではない", ko: "당연히 ~인 셈이다 / 반드시 ~인 것은 아니다",
+    rule: "함정: <b>わけではない</b>는 부분 부정(전부 다 그런 건 아니다). P8 필자의 의도 파악 문제 단골!",
+    ex: "<ruby>全<rt>すべ</rt></ruby>てが<ruby>無料<rt>むりょう</rt></ruby>というわけではありません。", exKo: "전부 다 무료인 것은 아닙니다." },
+  { id: "bg-28", cat: "grammar", lvl: "n3", title: "〜とは限らない (かぎらない)", ko: "반드시 ~라고 할 수는 없다",
+    rule: "함정: 앞에 必ずしも·全部·高い 같은 말이 자주 붙어 '항상 그렇진 않다'는 예외를 말함.",
+    ex: "<ruby>高<rt>たか</rt></ruby>いものがいいとは<ruby>限<rt>かぎ</rt></ruby>りません。", exKo: "비싼 것이 반드시 좋은 것은 아닙니다." },
+  { id: "bg-29", cat: "grammar", lvl: "n3", title: "〜にちがいない", ko: "~임에 틀림없다 (강한 확신)",
+    rule: "접속: 보통형(명사·な형용사 だ 생략) + にちがいない. はずだ와 비슷한 확신 표현.",
+    ex: "<ruby>犯人<rt>はんにん</rt></ruby>は<ruby>彼<rt>かれ</rt></ruby>にちがいありません。", exKo: "범인은 그임에 틀림없습니다." },
+  { id: "bg-30", cat: "grammar", lvl: "n3", title: "〜恐れがある / 〜可能性がある", ko: "~할 우려가 있다 / ~할 가능성이 있다",
+    rule: "<b>恐れ</b>는 나쁜 일(지연·중지·피해) 전용! <b>可能性</b>는 좋은 일·나쁜 일 모두 가능.",
+    ex: "<ruby>明日<rt>あした</rt></ruby>は<ruby>雪<rt>ゆき</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>る<ruby>恐<rt>おそ</rt></ruby>れがあります。", exKo: "내일은 눈이 올 우려가 있습니다." },
+  { id: "bg-31", cat: "grammar", lvl: "n3", title: "〜ことにする / 〜ことになる", ko: "~하기로 하다(내 결정) / ~하게 되다(규칙·외부 결정)",
+    rule: "함정: <b>ことにしている</b>(개인 습관) vs <b>ことになっている</b>(회사·사회 규칙). JPT 단골 구분!",
+    ex: "<ruby>来月<rt>らいげつ</rt></ruby>から<ruby>大阪<rt>おおさか</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>くことになりました。", exKo: "다음 달부터 오사카에서 일하게 되었습니다." },
+  { id: "bg-32", cat: "grammar", lvl: "n3", title: "〜てほしい", ko: "(상대방이) ~해 주길 바란다",
+    rule: "접속: (사람)に + 동사 て형 / ないで + ほしい. 내가 하는 게 아니라 남에게 바라는 표현.",
+    ex: "<ruby>詳<rt>くわ</rt></ruby>しく<ruby>説明<rt>せつめい</rt></ruby>してほしいです。", exKo: "자세히 설명해 주셨으면 합니다." },
+  { id: "bg-33", cat: "grammar", lvl: "n3", title: "〜っぱなし", ko: "~한 채로 내버려 둠",
+    rule: "접속: 동사 ます어간 + っぱなし(開けっぱなし·つけっぱなし). 주로 불만·주의 상황.",
+    ex: "エアコンをつけっぱなしにして<ruby>出<rt>で</rt></ruby>かけました。", exKo: "에어컨을 켜 둔 채로 외출했습니다." },
+  { id: "bg-34", cat: "grammar", lvl: "n3", title: "〜ばかりでなく", ko: "~뿐만 아니라 (~도)",
+    rule: "짝꿍 표현: 뒤에 <b>〜も / 〜さえ</b>가 따라와 'A뿐 아니라 B까지'로 강조.",
+    ex: "<ruby>味<rt>あじ</rt></ruby>ばかりでなく、<ruby>見<rt>み</rt></ruby>た<ruby>目<rt>め</rt></ruby>も<ruby>素晴<rt>すば</rt></ruby>らしいです。", exKo: "맛뿐만 아니라 겉보기에도 훌륭합니다." },
+
+  /* ----- 빈출 한자·어휘 (30) ----- */
+  { id: "bk-01", cat: "kanji", lvl: "n4", title: "<ruby>約束<rt>やくそく</rt></ruby>", ko: "약속",
+    rule: "동사: 約束を守る(지키다) / 約束を破る(어기다). 읽기 やくそく 주의.",
+    ex: "<ruby>友達<rt>ともだち</rt></ruby>との<ruby>約束<rt>やくそく</rt></ruby>を<ruby>忘<rt>わす</rt></ruby>れました。", exKo: "친구와의 약속을 잊었습니다." },
+  { id: "bk-02", cat: "kanji", lvl: "n4", title: "<ruby>準備<rt>じゅんび</rt></ruby>", ko: "준비",
+    rule: "동의어: 用意(ようい). 準備が整う(준비가 갖춰지다).",
+    ex: "<ruby>会議<rt>かいぎ</rt></ruby>の<ruby>準備<rt>じゅんび</rt></ruby>はもう<ruby>終<rt>お</rt></ruby>わりました。", exKo: "회의 준비는 이미 끝났습니다." },
+  { id: "bk-03", cat: "kanji", lvl: "n4", title: "<ruby>出発<rt>しゅっぱつ</rt></ruby>", ko: "출발",
+    rule: "촉음(っ)과 반탁음(ぱ) 주의! 반대말은 到着(とうちゃく).",
+    ex: "<ruby>列車<rt>れっしゃ</rt></ruby>は<ruby>定刻<rt>ていこく</rt></ruby>どおり<ruby>出発<rt>しゅっぱつ</rt></ruby>します。", exKo: "열차는 정각대로 출발합니다." },
+  { id: "bk-04", cat: "kanji", lvl: "n3", title: "<ruby>到着<rt>とうちゃく</rt></ruby>", ko: "도착",
+    rule: "장음(とう) 주의. 도착 장소 앞 조사는 <b>に</b>(空港に到着する).",
+    ex: "<ruby>便<rt>びん</rt></ruby>の<ruby>到着<rt>とうちゃく</rt></ruby>が<ruby>三十分<rt>さんじゅっぷん</rt></ruby><ruby>遅<rt>おく</rt></ruby>れます。", exKo: "항공편 도착이 30분 늦어집니다." },
+  { id: "bk-05", cat: "kanji", lvl: "n4", title: "<ruby>連絡<rt>れんらく</rt></ruby>", ko: "연락",
+    rule: "연락하다=連絡する. 연락처=連絡先(れんらくさき).",
+    ex: "<ruby>遅<rt>おく</rt></ruby>れる<ruby>場合<rt>ばあい</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>連絡<rt>れんらく</rt></ruby>してください。", exKo: "늦을 경우에는 반드시 연락해 주세요." },
+  { id: "bk-06", cat: "kanji", lvl: "n3", title: "<ruby>確認<rt>かくにん</rt></ruby>", ko: "확인",
+    rule: "메일·안내 최빈출 단어. ご確認ください(확인해 주세요).",
+    ex: "<ruby>予約<rt>よやく</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>をご<ruby>確認<rt>かくにん</rt></ruby>ください。", exKo: "예약 내용을 확인해 주세요." },
+  { id: "bk-07", cat: "kanji", lvl: "n3", title: "<ruby>変更<rt>へんこう</rt></ruby>", ko: "변경",
+    rule: "일정·장소·시간 변경(日程変更)으로 P3·P4·P8에 매일 나오는 수준.",
+    ex: "<ruby>会場<rt>かいじょう</rt></ruby>が<ruby>三階<rt>さんがい</rt></ruby>に<ruby>変更<rt>へんこう</rt></ruby>になりました。", exKo: "행사장이 3층으로 변경되었습니다." },
+  { id: "bk-08", cat: "kanji", lvl: "n3", title: "<ruby>延期<rt>えんき</rt></ruby>", ko: "연기 (날짜를 미룸)",
+    rule: "혼동 주의: 中止(취소) vs 延期(미룸). P4·P8 내용 일치 문제 1급 함정!",
+    ex: "<ruby>悪天候<rt>あくてんこう</rt></ruby>のため<ruby>来週<rt>らいしゅう</rt></ruby>に<ruby>延期<rt>えんき</rt></ruby>します。", exKo: "악천후로 인해 다음 주로 연기합니다." },
+  { id: "bk-09", cat: "kanji", lvl: "n3", title: "<ruby>中止<rt>ちゅうし</rt></ruby>", ko: "중지 / 취소",
+    rule: "연기와 달리 아예 취소·중단되는 것. 청해에서 '무산됐는가, 미뤄졌는가' 구분 필수.",
+    ex: "<ruby>強風<rt>きょうふう</rt></ruby>のためイベントは<ruby>中止<rt>ちゅうし</rt></ruby>です。", exKo: "강풍으로 인해 행사는 취소입니다." },
+  { id: "bk-10", cat: "kanji", lvl: "n4", title: "<ruby>参加<rt>さんか</rt></ruby>", ko: "참가",
+    rule: "조사 짝꿍: イベント<b>に</b>参加する. 참가자=参加者, 참가비=参加費.",
+    ex: "<ruby>来月<rt>らいげつ</rt></ruby>のセミナーに<ruby>参加<rt>さんか</rt></ruby>する<ruby>予定<rt>よてい</rt></ruby>です。", exKo: "다음 달 세미나에 참가할 예정입니다." },
+  { id: "bk-11", cat: "kanji", lvl: "n3", title: "<ruby>出席<rt>しゅっせき</rt></ruby> / <ruby>欠席<rt>けっせき</rt></ruby>", ko: "출석 / 결석",
+    rule: "촉음(しゅっ/けっ) 주의! 会議に出席する / 授業を欠席する(조사 に vs を 구분).",
+    ex: "<ruby>体調不良<rt>たいちょうふりょう</rt></ruby>で<ruby>会議<rt>かいぎ</rt></ruby>を<ruby>欠席<rt>けっせき</rt></ruby>します。", exKo: "컨디션 난조로 회의에 결석합니다." },
+  { id: "bk-12", cat: "kanji", lvl: "n3", title: "<ruby>営業<rt>えいぎょう</rt></ruby> / <ruby>経営<rt>けいえい</rt></ruby>", ko: "영업(운영) / 경영",
+    rule: "함정: 한자 営 모양이 겹쳐 P5·P6 혼동 단골. 営業時間(영업시간), 会社を経営(경영).",
+    ex: "<ruby>本日<rt>ほんじつ</rt></ruby>は<ruby>夜<rt>よる</rt></ruby><ruby>九時<rt>くじ</rt></ruby>まで<ruby>営業<rt>えいぎょう</rt></ruby>しています。", exKo: "오늘은 밤 9시까지 영업하고 있습니다." },
+  { id: "bk-13", cat: "kanji", lvl: "n4", title: "<ruby>予約<rt>よやく</rt></ruby>", ko: "예약",
+    rule: "予約を取る(예약을 잡다) / 予約をキャンセルする(취소하다).",
+    ex: "<ruby>二人<rt>ふたり</rt></ruby>で<ruby>七時<rt>しちじ</rt></ruby>に<ruby>予約<rt>よやく</rt></ruby>しています。", exKo: "두 명으로 7시에 예약해 뒀습니다." },
+  { id: "bk-14", cat: "kanji", lvl: "n4", title: "<ruby>案内<rt>あんない</rt></ruby>", ko: "안내",
+    rule: "ご案内のとおり(안내드린 바와 같이). 청해 안내방송 단골 어휘.",
+    ex: "<ruby>会場<rt>かいじょう</rt></ruby>までご<ruby>案内<rt>あんない</rt></ruby>いたします。", exKo: "행사장까지 안내해 드리겠습니다." },
+  { id: "bk-15", cat: "kanji", lvl: "n3", title: "<ruby>受付<rt>うけつけ</rt></ruby>", ko: "접수 / 안내 데스크",
+    rule: "음독/훈독 주의: うけつけ. 受付を済ませる(접수를 마치다).",
+    ex: "<ruby>一階<rt>いっかい</rt></ruby>の<ruby>受付<rt>うけつけ</rt></ruby>で<ruby>名前<rt>なまえ</rt></ruby>を<ruby>書<rt>か</rt></ruby>いてください。", exKo: "1층 접수처에서 이름을 써 주세요." },
+  { id: "bk-16", cat: "kanji", lvl: "n3", title: "<ruby>会場<rt>かいじょう</rt></ruby>", ko: "회장 / 행사장",
+    rule: "읽기 かいじょう. 会議室(회의실)와 구별, 이벤트·설명회 장소.",
+    ex: "<ruby>新<rt>あたら</rt></ruby>しい<ruby>会場<rt>かいじょう</rt></ruby>は<ruby>駅<rt>えき</rt></ruby>の<ruby>近<rt>ちか</rt></ruby>くです。", exKo: "새 행사장은 역 근처입니다." },
+  { id: "bk-17", cat: "kanji", lvl: "n3", title: "<ruby>資料<rt>しりょう</rt></ruby>", ko: "자료",
+    rule: "참고로 飼料(사료)도 같은 소리 しりょう. 한자 모양 확인!",
+    ex: "<ruby>会議<rt>かいぎ</rt></ruby>の<ruby>資料<rt>しりょう</rt></ruby>をメールで<ruby>送<rt>おく</rt></ruby>ります。", exKo: "회의 자료를 이메일로 보내겠습니다." },
+  { id: "bk-18", cat: "kanji", lvl: "n3", title: "<ruby>提出<rt>ていしゅつ</rt></ruby>", ko: "제출",
+    rule: "동의어: 出す(だす). レポートを提出する / 提出期限(제출 기한).",
+    ex: "<ruby>申込書<rt>もうしこみしょ</rt></ruby>の<ruby>提出<rt>ていしゅつ</rt></ruby>は<ruby>明日<rt>あした</rt></ruby>までです。", exKo: "신청서 제출은 내일까지입니다." },
+  { id: "bk-19", cat: "kanji", lvl: "n3", title: "<ruby>期限<rt>きげん</rt></ruby>", ko: "기한 / 마감",
+    rule: "유사어: 締め切り(しめきり·마감), 有効期限(유효기간).",
+    ex: "<ruby>支払<rt>しはら</rt></ruby>い<ruby>期限<rt>きげん</rt></ruby>が<ruby>過<rt>す</rt></ruby>ぎてしまいました。", exKo: "납부 기한이 지나 버렸습니다." },
+  { id: "bk-20", cat: "kanji", lvl: "n3", title: "<ruby>費用<rt>ひよう</rt></ruby> / <ruby>無料<rt>むりょう</rt></ruby>", ko: "비용 / 무료",
+    rule: "반대말: 有料(ゆうりょう·유료). 청해·P8에서 '돈이 드는지 안 드는지' 함정 빈출.",
+    ex: "<ruby>入場<rt>にゅうじょう</rt></ruby>は<ruby>無料<rt>むりょう</rt></ruby>ですが、<ruby>事前<rt>じぜん</rt></ruby><ruby>予約<rt>よやく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。", exKo: "입장은 무료이지만 사전 예약이 필요합니다." },
+  { id: "bk-21", cat: "kanji", lvl: "n3", title: "<ruby>割引<rt>わりびき</rt></ruby>", ko: "할인",
+    rule: "연탁(わり<b>び</b>き) 주의! 20%割引(20% 할인), 割引券(할인권).",
+    ex: "<ruby>学生<rt>がくせい</rt></ruby>は<ruby>二割引<rt>にわりびき</rt></ruby>になります。", exKo: "학생은 20% 할인이 됩니다." },
+  { id: "bk-22", cat: "kanji", lvl: "n3", title: "<ruby>交換<rt>こうかん</rt></ruby> / <ruby>返品<rt>へんぴん</rt></ruby>", ko: "교환 / 반품",
+    rule: "쇼핑·고객 문의(P3·P8) 필수. レシート(영수증)가 필요하다는 조건 자주 등장.",
+    ex: "<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>交換<rt>こうかん</rt></ruby>は<ruby>一週間<rt>いっしゅうかん</rt></ruby><ruby>以内<rt>いない</rt></ruby>です。", exKo: "상품 교환은 일주일 이내입니다." },
+  { id: "bk-23", cat: "kanji", lvl: "n3", title: "<ruby>故障<rt>こしょう</rt></ruby> / <ruby>修理<rt>しゅうり</rt></ruby>", ko: "고장 / 수리",
+    rule: "기계·전자제품·엘리베이터가 고장 났다(故障した)→수리에 맡기다(修理に出す).",
+    ex: "コピー<ruby>機<rt>き</rt></ruby>が<ruby>故障<rt>こしょう</rt></ruby>して<ruby>修理<rt>しゅうり</rt></ruby><ruby>中<rt>ちゅう</rt></ruby>です。", exKo: "복사기가 고장 나서 수리 중입니다." },
+  { id: "bk-24", cat: "kanji", lvl: "n4", title: "<ruby>遅刻<rt>ちこく</rt></ruby> / <ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>う", ko: "지각 / 시간에 맞추다",
+    rule: "반대 관계: 遅れる(늦다)·遅刻する vs 間に合う(제시간에 대다).",
+    ex: "<ruby>急<rt>いそ</rt></ruby>げば、<ruby>最終<rt>さいしゅう</rt></ruby><ruby>電車<rt>でんしゃ</rt></ruby>に<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>います。", exKo: "서두르면 막차 시간에 맞출 수 있습니다." },
+  { id: "bk-25", cat: "kanji", lvl: "n4", title: "<ruby>経験<rt>けいけん</rt></ruby>", ko: "경험",
+    rule: "경험이 있다(経験がある), 채용 공고(未経験歓迎=미경험자 환영)에서 자주 등장.",
+    ex: "<ruby>海外<rt>かいがい</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>いた<ruby>経験<rt>けいけん</rt></ruby>があります。", exKo: "해외에서 일한 경험이 있습니다." },
+  { id: "bk-26", cat: "kanji", lvl: "n4", title: "<ruby>説明<rt>せつめい</rt></ruby>", ko: "설명",
+    rule: "파생어: 説明書(설명서), 説明会(설명회). P5·P8 단골 어휘.",
+    ex: "もう一度<ruby>簡単<rt>かんたん</rt></ruby>に<ruby>説明<rt>せつめい</rt></ruby>してください。", exKo: "다시 한 번 간단하게 설명해 주세요." },
+  { id: "bk-27", cat: "kanji", lvl: "n4", title: "<ruby>意見<rt>いけん</rt></ruby> / <ruby>賛成<rt>さんせい</rt></ruby> / <ruby>反対<rt>はんたい</rt></ruby>", ko: "의견 / 찬성 / 반대",
+    rule: "조사: 意見<b>に</b>賛成する / 反対する. P3·P8 '남자의 입장은?' 문제 핵심어.",
+    ex: "その<ruby>提案<rt>ていあん</rt></ruby>には<ruby>賛成<rt>さんせい</rt></ruby>です。", exKo: "그 제안에는 찬성입니다." },
+  { id: "bk-28", cat: "kanji", lvl: "n3", title: "<ruby>気温<rt>きおん</rt></ruby> / <ruby>天気予報<rt>てんきよほう</rt></ruby>", ko: "기온 / 일기예보",
+    rule: "청해 P4 뉴스·방송에서 最高気温(최고기온), 降水確率(강수확률)와 세트로 나옴.",
+    ex: "<ruby>天気予報<rt>てんきよほう</rt></ruby>によると、<ruby>気温<rt>きおん</rt></ruby>が<ruby>下<rt>さ</rt></ruby>がるそうです。", exKo: "일기예보에 따르면 기온이 내려간다고 합니다." },
+  { id: "bk-29", cat: "kanji", lvl: "n3", title: "<ruby>交通<rt>こうつう</rt></ruby> / <ruby>渋滞<rt>じゅうたい</rt></ruby>", ko: "교통 / 정체",
+    rule: "도로 정체(道路の渋滞). 지연·지각의 원인으로 청해·독해 모두 자주 등장.",
+    ex: "<ruby>交通<rt>こうつう</rt></ruby><ruby>渋滞<rt>じゅうたい</rt></ruby>でバスが<ruby>動<rt>うご</rt></ruby>きません。", exKo: "교통 정체로 버스가 움직이지 않습니다." },
+  { id: "bk-30", cat: "kanji", lvl: "n4", title: "<ruby>習慣<rt>しゅうかん</rt></ruby> / <ruby>健康<rt>けんこう</rt></ruby>", ko: "습관 / 건강",
+    rule: "장음(しゅう/こう) 주의! 생활 습관·건강 관리 주제는 P8 짧은 지문 단골 소재.",
+    ex: "<ruby>健康<rt>けんこう</rt></ruby>のために<ruby>朝<rt>あさ</rt></ruby>の<ruby>散歩<rt>さんぽ</rt></ruby>を<ruby>習慣<rt>しゅうかん</rt></ruby>にしています。", exKo: "건강을 위해 아침 산책을 습관으로 삼고 있습니다." }
+];
+
+let basicsCat = "all";
+let basicsSub = "all";       /* all | n4 | n3 | undone */
+let basicsHide = false;      /* 뜻 가리기(암기 테스트) */
+let basicsQuery = "";
+let basicsRevealed = {};
+function loadBasicsDone() {
+  try {
+    const obj = JSON.parse(lsGet("jpt_basics_done") || "{}");
+    return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+  } catch (e) { return {}; }
+}
+function saveBasicsDone(map) {
+  lsSet("jpt_basics_done", JSON.stringify(map));
+  markRecordMutated();
+}
+function stripTags(s) {
+  return String(s || "").replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "");
+}
+function filteredBasics(doneMap) {
+  const q = basicsQuery.trim().toLowerCase();
+  return BASICS_DATA.filter(function (item) {
+    if (basicsCat !== "all" && item.cat !== basicsCat) return false;
+    if (basicsSub === "n4" && item.lvl !== "n4") return false;
+    if (basicsSub === "n3" && item.lvl !== "n3") return false;
+    if (basicsSub === "undone" && doneMap[item.id]) return false;
+    if (q) {
+      const hay = (stripTags(item.title) + " " + item.ko + " " + stripTags(item.rule) + " " + stripTags(item.ex) + " " + item.exKo).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+}
+function basicsCardsHTML(items, doneMap) {
+  if (!items.length) {
+    return '<div class="bs-empty">조건에 맞는 항목이 없어요. 검색어나 필터를 바꿔 보세요.</div>';
+  }
+  return '<div class="bs-grid">' + items.map(function (it) {
+    const isDone = !!doneMap[it.id];
+    const masked = basicsHide && !basicsRevealed[it.id];
+    const lvlLabel = it.lvl === "n4" ? "N4 기초" : "N3 핵심";
+    return '<article class="bs-card' + (isDone ? " done" : "") + '" data-bid="' + it.id + '">' +
+      '<div class="bs-top">' +
+        '<span class="bs-chips">' +
+          '<span class="lchip ' + it.lvl + '">' + lvlLabel + '</span>' +
+          '<span class="bs-cat-chip">' + (BASICS_CAT_LABEL[it.cat] || it.cat) + '</span>' +
+        '</span>' +
+        '<button type="button" class="bs-done-btn' + (isDone ? " on" : "") + '" data-bsdone="' + it.id + '">' +
+          (isDone ? "✓ 외웠어요" : "외우기") +
+        '</button>' +
+      '</div>' +
+      '<h3 class="bs-title">' + it.title + '</h3>' +
+      '<div class="bs-body' + (masked ? " masked" : "") + '" data-bsrev="' + it.id + '">' +
+        '<p class="bs-ko">' + it.ko + '</p>' +
+        '<p class="bs-rule">' + it.rule + '</p>' +
+        '<p class="bs-ex">' + it.ex + '</p>' +
+        '<p class="bs-exko">' + it.exKo + '</p>' +
+      '</div>' +
+    '</article>';
+  }).join("") + '</div>';
+}
+function updateBasicsResultsOnly() {
+  const host = document.getElementById("basics");
+  if (!host) return;
+  const doneMap = loadBasicsDone();
+  const items = filteredBasics(doneMap);
+  const cntEl = host.querySelector(".bs-cnt");
+  const listEl = host.querySelector("#bsListHost");
+  if (cntEl) cntEl.textContent = "표시 " + items.length + " / " + BASICS_DATA.length + "개" + (basicsHide ? " · 카드를 탭하면 뜻이 보입니다" : "");
+  if (listEl) listEl.innerHTML = basicsCardsHTML(items, doneMap);
+}
+function renderBasics() {
+  const host = document.getElementById("basics");
+  if (!host) return;
+  const doneMap = loadBasicsDone();
+  const total = BASICS_DATA.length;
+  const doneCnt = BASICS_DATA.filter(function (it) { return !!doneMap[it.id]; }).length;
+  const pct = total ? Math.round((doneCnt / total) * 100) : 0;
+  const items = filteredBasics(doneMap);
+  const catCnt = function (k) {
+    return k === "all" ? total : BASICS_DATA.filter(function (it) { return it.cat === k; }).length;
+  };
+  const catsHtml = BASICS_CATS.map(function (c) {
+    return '<button type="button" class="bs-cat' + (basicsCat === c.k ? " on" : "") + '" data-bscat="' + c.k + '">' +
+      c.label + ' (' + catCnt(c.k) + ')</button>';
+  }).join("");
+  const subBtns = [
+    { k: "all", label: "전체" },
+    { k: "n4", label: "N4" },
+    { k: "n3", label: "N3" },
+    { k: "undone", label: "안 외운 것만" }
+  ].map(function (s) {
+    return '<button type="button" class="bs-sub' + (basicsSub === s.k ? " on" : "") + '" data-bssub="' + s.k + '">' + s.label + '</button>';
+  }).join("");
+  host.innerHTML =
+    '<div class="bs-head">' +
+      '<div class="bs-head-top">' +
+        '<h2>📘 N4~N3 기초 정리 <small style="font-size:12.5px;color:var(--ink2);font-weight:700;">620점 필수 ' + total + '선</small></h2>' +
+        '<span class="bs-prog-lbl">외웠어요 ' + doneCnt + ' / ' + total + ' (' + pct + '%)</span>' +
+      '</div>' +
+      '<p class="bs-head-p">기출만 주워먹기 전에 5~10분씩 훑어 두면 P5·P6·P7과 청해가 같이 뚫립니다. 한자는 쓸 필요 없이 읽기와 뜻만 익히면 돼요.</p>' +
+      '<div class="bs-prog"><i style="width:' + pct + '%"></i></div>' +
+      '<button type="button" class="bs-jump" id="bsOpenNotes">🃏 앱 내 N4+N3 요점 노트(단어·문법 카드) 보기</button>' +
+    '</div>' +
+    '<div class="bs-ctrl">' +
+      '<div class="bs-cats">' + catsHtml + '</div>' +
+      '<div class="bs-row">' +
+        subBtns +
+        '<button type="button" class="bs-toggle' + (basicsHide ? " on" : "") + '" id="bsHideBtn">' +
+          (basicsHide ? "🙈 뜻 가리기 ON" : "👁 뜻 가리기") +
+        '</button>' +
+        '<button type="button" class="bs-toggle bs-furi' + (showFuri ? " on" : "") + '" id="bsFuriBtn">' +
+          (showFuri ? "후리가나 ON" : "후리가나 OFF") +
+        '</button>' +
+        '<input type="search" class="bs-search" id="bsSearch" placeholder="단어·문법·뜻 검색…" value="' +
+          basicsQuery.replace(/"/g, "&quot;") + '" autocomplete="off">' +
+      '</div>' +
+    '</div>' +
+    '<p class="bs-cnt">표시 ' + items.length + ' / ' + total + '개' + (basicsHide ? ' · 카드를 탭하면 뜻이 보입니다' : '') + '</p>' +
+    '<div id="bsListHost">' + basicsCardsHTML(items, doneMap) + '</div>';
+}
+document.getElementById("basics").addEventListener("click", function (e) {
+  if (e.target.closest("#bsOpenNotes")) {
+    focus620Mode = false;
+    reviewMode = false;
+    area = "read";
+    part = "none";
+    lvlFilter = "n43";
+    statFilter = "all";
+    mode = "note";
+    ssSet("jpt_area", area);
+    ssSet("jpt_part2", part);
+    ssSet("jpt_lvl", lvlFilter);
+    ssSet("jpt_stat", statFilter);
+    ssSet("jpt_mode", mode);
+    pinId = null; idx = 0; revealedNote = false;
+    document.querySelectorAll(".mode").forEach(function (m) { m.classList.toggle("on", m.dataset.mode === "note"); });
+    stopSpeech();
+    syncTabs(); syncLv(); syncStat();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  const catBtn = e.target.closest("[data-bscat]");
+  if (catBtn) {
+    basicsCat = catBtn.dataset.bscat;
+    renderBasics();
+    return;
+  }
+  const subBtn = e.target.closest("[data-bssub]");
+  if (subBtn) {
+    basicsSub = subBtn.dataset.bssub;
+    renderBasics();
+    return;
+  }
+  if (e.target.closest("#bsHideBtn")) {
+    basicsHide = !basicsHide;
+    basicsRevealed = {};
+    renderBasics();
+    return;
+  }
+  if (e.target.closest("#bsFuriBtn")) {
+    showFuri = !showFuri;
+    lsSet("jpt_furi", showFuri ? "1" : "0");
+    markRecordMutated();
+    syncFuriUI();
+    renderBasics();
+    return;
+  }
+  const doneBtn = e.target.closest("[data-bsdone]");
+  if (doneBtn) {
+    const id = doneBtn.dataset.bsdone;
+    const map = loadBasicsDone();
+    if (map[id]) delete map[id];
+    else map[id] = 1;
+    saveBasicsDone(map);
+    renderBasics();
+    return;
+  }
+  const revBox = e.target.closest("[data-bsrev]");
+  if (revBox && basicsHide) {
+    const id = revBox.dataset.bsrev;
+    basicsRevealed[id] = !basicsRevealed[id];
+    revBox.classList.toggle("masked", !basicsRevealed[id]);
+  }
+});
+document.getElementById("basics").addEventListener("input", function (e) {
+  if (e.target && e.target.id === "bsSearch") {
+    basicsQuery = e.target.value || "";
+    updateBasicsResultsOnly();
+  }
+});
+
+/* =========================================================
    문제 데이터 업데이트 (원격 GitHub OTA + 로컬 폴백)
    ========================================================= */
-const APP_VERSION = "1.0.11";
+const APP_VERSION = "1.0.12";
 const DATA_UPDATE = {
   url: "https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json",
   localUrl: "./questions.json",
@@ -12983,9 +13843,14 @@ function refreshDataStats() {
   document.getElementById("cntListen").textContent = LISTEN_ALL.length;
   document.getElementById("cntRead").textContent = READ_ALL.length;
   document.getElementById("lfAll").textContent = ALL.length;
+  const n43Cnt = ALL.filter(q => matchLvl(q, "n43")).length;
+  const lf620 = document.getElementById("lf620");
+  if (lf620) lf620.textContent = n43Cnt;
   document.getElementById("lfN4").textContent = ALL.filter(q => q.lvl === "n4").length;
   document.getElementById("lfN3").textContent = ALL.filter(q => q.lvl === "n3").length;
   document.getElementById("lfN2").textContent = ALL.filter(q => q.lvl === "n2").length;
+  const cntBasics = document.getElementById("cntBasics");
+  if (cntBasics) cntBasics.textContent = BASICS_DATA.length;
 }
 /* payload = { version, questions: [...], cho_ko: {보기문장: 한국어뜻} } */
 function applyDataPayload(payload) {
