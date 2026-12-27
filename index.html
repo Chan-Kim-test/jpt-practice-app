@@ -924,6 +924,90 @@
     font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
     box-shadow: var(--shadow);
   }
+  /* ===== v1.0.15 벤치마킹 업그레이드 (실전 방송 · 소리 테스트 · OMR 필터 · 결과 분석) ===== */
+  @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.86); } }
+  .live-toggle-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
+  .ex-live-btn {
+    flex: 0 0 auto; min-height: 42px; padding: 8px 13px; border-radius: 999px;
+    border: 1px solid var(--shu); background: var(--shu-soft); color: var(--shu);
+    font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    white-space: nowrap; transition: transform .1s ease;
+  }
+  .ex-live-btn:active { transform: scale(.97); }
+  .live-bar {
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 10px 12px; border-radius: 11px; margin: 0 0 10px;
+    background: var(--shu-soft); border: 1px solid var(--shu);
+  }
+  .live-bar-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--shu); flex: 0 0 auto;
+    animation: livePulse 1.2s ease-in-out infinite;
+  }
+  .live-lbl { font-size: 12px; font-weight: 800; color: var(--shu); flex: 1 1 auto; min-width: 0; }
+  .live-tm { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .live-stop {
+    flex: 0 0 auto; min-height: 30px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--shu); background: var(--paper); color: var(--shu);
+    font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .live-stop:active { transform: scale(.96); }
+  .live-pbar { width: 100%; height: 6px; border-radius: 999px; background: var(--rule); overflow: hidden; }
+  .live-pbar i { display: block; height: 100%; background: var(--shu); width: 0%; transition: width .12s linear; }
+  .live-jump-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: 11px; margin: 0 0 10px;
+    background: var(--shu-soft); border: 1px solid var(--shu);
+    font-size: 12px; font-weight: 700; color: var(--ink);
+  }
+  .live-jump-btn {
+    flex: 0 0 auto; min-height: 34px; padding: 6px 11px; border-radius: 999px;
+    border: none; background: var(--shu); color: #fff;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .live-done-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 10px 12px; border-radius: 11px; margin: 0 0 10px;
+    background: var(--matcha-soft); border: 1px solid var(--matcha);
+    font-size: 12.5px; font-weight: 800; color: var(--matcha);
+  }
+  .ex-start-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .ex-start-acts .ex-btn { margin-top: 0; }
+  .ex-snd-msg { font-size: 11.5px; color: var(--matcha); font-weight: 700; margin: 6px 0 0; min-height: 16px; }
+  .fl-filters { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .fl-flt {
+    flex: 0 0 auto; min-height: 30px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink2);
+    font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .fl-flt.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .fl-empty { font-size: 12px; color: var(--ink2); text-align: center; padding: 12px 6px 4px; margin: 0; }
+  .fq, .exq {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1.05; gap: 1px;
+  }
+  .fq-n { font-size: 10.5px; font-weight: 700; line-height: 1; }
+  .fq-p { font-size: 8.5px; line-height: 1; opacity: .9; }
+  .exq.flagged { border-color: var(--gold); }
+  .exq.flagged::after {
+    content: "★"; position: absolute; top: 1px; right: 2px;
+    font-size: 7.5px; color: var(--gold); line-height: 1; pointer-events: none;
+  }
+  .ex-split-sub { display: block; font-size: 11px; color: var(--ink2); font-family: var(--mono); font-weight: 600; margin-top: 2px; }
+  .ex-weak-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .ex-weak-go {
+    flex: 0 0 auto; min-height: 34px; padding: 6px 11px; border-radius: 999px;
+    border: 1px solid var(--shu); background: var(--shu-soft); color: var(--shu);
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .ex-weak-go:active { transform: scale(.97); }
+  .ex-rev-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ex-rtab {
+    flex: 0 0 auto; min-height: 32px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--rule); background: var(--paper); color: var(--ink2);
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .ex-rtab.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   /* ===== 가독성 다듬기 (기존 디자인 유지, 크기·간격·터치 영역만) ===== */
   :root { --ink2: #4E5566; --rule: #CFC4A6; }
   @media (prefers-color-scheme: dark) { :root { --ink2: #B4BCCB; --rule: #3A4150; } }
@@ -10379,7 +10463,37 @@ let playerEnd = 0;            /* 폴백 MP3 탐색용 끝 지점(초). 독립 WA
 let playerSeeking = false;
 let playerUnlocking = false;
 let playerOnError = null;
+let playerOnEnded = null;
 let pendingCleanup = null;
+function playSoundCheck(msgEl) {
+  warmLiveAudioCtx();
+  try {
+    const ctx = getLiveAudioCtx();
+    if (ctx && typeof ctx.createOscillator === "function" && typeof ctx.createGain === "function") {
+      if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+        try { ctx.resume(); } catch (e) {}
+      }
+      const playTone = (freq, offset, dur) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const t0 = ctx.currentTime + offset;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      };
+      playTone(523.25, 0, 0.16);
+      playTone(659.25, 0.18, 0.22);
+    }
+  } catch (e) {}
+  const el = msgEl || document.getElementById("exSoundMsg");
+  if (el) el.textContent = "✓ 소리 출력 확인 완료 — 볼륨·이어폰 준비됨";
+}
 let audioUnlocked = false;
 let speaking = false;
 let playToken = 0;            /* 재생 요청 세대 — 멈춤/이동 뒤 늦게 도착한 재생을 무시 */
@@ -10713,6 +10827,9 @@ function ensurePlayer() {
     speaking = false;
     paintSpeak(false);
     paintSeekUI();
+    const cb = playerOnEnded;
+    playerOnEnded = null;
+    if (typeof cb === "function") cb();
   };
   a.onerror = () => {
     if (playerUnlocking || player !== a) return;
@@ -10723,6 +10840,7 @@ function ensurePlayer() {
     activeDuration = 0;
     speaking = false;
     playerSeeking = false;
+    playerOnEnded = null;
     paintSpeak(false);
     paintSeekUI();
     if (typeof playerOnError === "function") playerOnError();
@@ -10738,6 +10856,9 @@ function ensurePlayer() {
       speaking = false;
       paintSpeak(false);
       paintSeekUI();
+      const cb = playerOnEnded;
+      playerOnEnded = null;
+      if (typeof cb === "function") cb();
       return;
     }
     paintSeekUI();
@@ -10801,7 +10922,6 @@ function startAudioProgressTimer() {
 }
 function paintSeekUI() {
   const wraps = document.querySelectorAll("[data-aseek-wrap]");
-  if (!wraps.length) return;
   wraps.forEach(wrap => {
     const ck = wrap.dataset.aseekCk || "";
     const isActive = !!(speaking && activeClipKey && ck === activeClipKey);
@@ -10822,6 +10942,14 @@ function paintSeekUI() {
       if (tm) tm.textContent = "0:00 / " + (knownDur > 0 ? fmtAudioTime(knownDur) : "--:--");
     }
   });
+  const lBar = document.querySelector(".live-pbar i");
+  const lTm = document.querySelector(".live-tm");
+  if ((lBar || lTm) && typeof fullLive !== "undefined" && fullLive) {
+    const pos = speaking ? getAudioPos() : 0;
+    const dur = activeDuration > 0 ? activeDuration : 0;
+    if (lBar) lBar.style.width = (dur > 0 ? Math.max(0, Math.min(100, (pos / dur) * 100)) : 0).toFixed(2) + "%";
+    if (lTm) lTm.textContent = fmtAudioTime(pos) + " / " + (dur > 0 ? fmtAudioTime(dur) : "--:--");
+  }
 }
 function audioSeekBarHTML(q) {
   if (!q) return "";
@@ -10883,6 +11011,7 @@ function stopSpeech() {
   activeDuration = 0;
   playerSeeking = false;
   playerUnlocking = false;
+  playerOnEnded = null;
   if (player) {
     player._gid = "";
     try { player.pause(); } catch (e) {}
@@ -10896,9 +11025,10 @@ function stopSpeech() {
 }
 /* 학습·미니·풀 모의고사 공용 재생.
    startSpec: 생략(0초부터), 숫자(초 오프셋), 또는 { ratio: 0..1 }.
+   onEnded: 자연 재생 종료 시 1회 호출 (실전 원샷 방송 모드용).
    1.0x는 상주 Web AudioContext로 즉시 재생해 Android AudioTrack 재기동 뭉개짐을 없애고,
    0.8x는 피치 유지(preservesPitch) HTMLAudioElement + 0.25초 비가청 디더 WAV로 재생합니다. */
-function speakQuestion(q, rerender, startSpec) {
+function speakQuestion(q, rerender, startSpec, onEnded) {
   if (!q || !isListen(q)) return;
   const a = ensurePlayer();
   const token = ++playToken;
@@ -10918,6 +11048,7 @@ function speakQuestion(q, rerender, startSpec) {
   activeClip = audioClipCache[ck] || null;
   activeDuration = clipDurationOf(q);
   playerOnError = rerender;
+  playerOnEnded = typeof onEnded === "function" ? onEnded : null;
   playerSeeking = true;
   speaking = true;
   paintSpeak(true);
@@ -10950,6 +11081,7 @@ function speakQuestion(q, rerender, startSpec) {
     audioErr[q.id] = true;
     speaking = false;
     playerSeeking = false;
+    playerOnEnded = null;
     paintSpeak(false);
     paintSeekUI();
     if (typeof rerender === "function") rerender();
@@ -11115,6 +11247,9 @@ function speakQuestion(q, rerender, startSpec) {
             speaking = false;
             paintSpeak(false);
             paintSeekUI();
+            const cb = playerOnEnded;
+            playerOnEnded = null;
+            if (typeof cb === "function") cb();
           }
         };
         srcNode.start(0, offset);
@@ -11861,7 +11996,7 @@ document.getElementById("areas").addEventListener("click", e => {
   idx = 0;
   revealedNote = false;
   scriptOpen = {};
-  stopSpeech();
+  if (typeof fStopLive === "function") fStopLive(); else stopSpeech();
   syncTabs();
   syncStat();
   render();
@@ -12202,13 +12337,14 @@ function exSetGet(k) {
 function exSetPut(k, o) { lsSet("jpt_exam_set_" + k, JSON.stringify(o)); }
 function exSetDel(k) { lsDel("jpt_exam_set_" + k); }
 /* 회차 하나의 세션 — 아직 시작하지 않았으면 start 0 */
+let examRevFilter = "wrong";
 function exSetSession(k) {
   const ids = (EX_SET_IDS[k - 1] || []).filter(id => ALL.some(q => q.id === id));
   let s = exSetGet(k);
-  if (!s) return { set: k, ids: ids, picks: {}, start: 0, sub: false, at: 0, saved: false, idx: 0, total: 0 };
+  if (!s) return { set: k, ids: ids, picks: {}, flags: {}, start: 0, sub: false, at: 0, saved: false, idx: 0, total: 0 };
   s = plainObj(s);
   return {
-    set: k, ids: ids, picks: plainObj(s.picks), start: numOr(s.start, 0), sub: !!s.sub,
+    set: k, ids: ids, picks: plainObj(s.picks), flags: plainObj(s.flags), start: numOr(s.start, 0), sub: !!s.sub,
     at: numOr(s.at, 0), saved: !!s.saved, idx: numOr(s.idx, 0), total: numOr(s.total, 0)
   };
 }
@@ -12285,10 +12421,10 @@ function exSave() {
   if (!examCur) return;
   if (examCur.set) {
     /* 한 번도 시작하지 않은 회차는 저장하지 않아 '미응시'로 남깁니다 */
-    if (!examCur.start && !examCur.sub && !Object.keys(examCur.picks).length) return;
+    if (!examCur.start && !examCur.sub && !Object.keys(examCur.picks).length && !Object.keys(examCur.flags || {}).length) return;
     examCur.idx = examIdx;
     exSetPut(examCur.set, {
-      ids: examCur.ids, picks: examCur.picks, start: examCur.start, sub: !!examCur.sub,
+      ids: examCur.ids, picks: examCur.picks, flags: examCur.flags || {}, start: examCur.start, sub: !!examCur.sub,
       at: examCur.at || 0, saved: !!examCur.saved, idx: examIdx, total: examCur.total || 0
     });
     markRecordMutated();
@@ -12304,7 +12440,7 @@ function exLoad() {
     const ids = c.ids.filter(id => ALL.some(q => q.id === id));
     if (ids.length) {
       examCur = {
-        seed: numOr(c.seed, 0), ids: ids, picks: plainObj(c.picks),
+        seed: numOr(c.seed, 0), ids: ids, picks: plainObj(c.picks), flags: plainObj(c.flags),
         start: numOr(c.start, 0) || Date.now(), sub: !!c.sub,
         at: numOr(c.at, 0), saved: !!c.saved
       };
@@ -12315,22 +12451,23 @@ function exLoad() {
 function exNew(seed) {
   const s = seed || (((Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 1e9)) >>> 0);
   examCur = {
-    seed: s, ids: exBuild(s, examUnseen), picks: {},
+    seed: s, ids: exBuild(s, examUnseen), picks: {}, flags: {},
     start: Date.now(), sub: false, at: 0, saved: false, idx: 0
   };
-  examIdx = 0; examAll = false; examGradeArm = false; examArm = 0;
+  examIdx = 0; examAll = false; examRevFilter = "wrong"; examGradeArm = false; examArm = 0;
   exSave();
 }
 /* 청해 495 + 독해 495, 난이도 가중치로 환산한 예상 점수 */
 function exScore(items, picks) {
-  let lw = 0, lt = 0, rw = 0, rt = 0, ok = 0;
+  let lw = 0, lt = 0, rw = 0, rt = 0, ok = 0, lisOk = 0, lisN = 0, readOk = 0, readN = 0;
   const part = {}, lvl = {};
   items.forEach(q => {
     const w = EX_W[q.lvl] || 1.2;
     const isL = EX_LISTEN.indexOf(q.part) >= 0;
     const got = picks[q.id] === q.a;
     if (got) ok++;
-    if (isL) { lt += w; if (got) lw += w; } else { rt += w; if (got) rw += w; }
+    if (isL) { lt += w; lisN++; if (got) { lw += w; lisOk++; } }
+    else { rt += w; readN++; if (got) { rw += w; readOk++; } }
     const ps = part[q.part] || (part[q.part] = { ok: 0, n: 0 });
     ps.n++; if (got) ps.ok++;
     const ls = lvl[q.lvl] || (lvl[q.lvl] = { ok: 0, n: 0 });
@@ -12341,7 +12478,7 @@ function exScore(items, picks) {
   const total = lis + read;
   const lo = Math.max(0, Math.round((total - 30) / 10) * 10);
   const hi = Math.min(990, Math.round((total + 30) / 10) * 10);
-  return { lis: lis, read: read, total: total, lo: lo, hi: hi, ok: ok, part: part, lvl: lvl };
+  return { lis: lis, read: read, total: total, lo: lo, hi: hi, ok: ok, lisOk: lisOk, lisN: lisN, readOk: readOk, readN: readN, part: part, lvl: lvl };
 }
 /* ---------- 그리기 ---------- */
 function exSetsHTML() {
@@ -12376,7 +12513,10 @@ function exHeroHTML(items) {
     : '답을 다 고른 뒤 <b>채점</b>을 누르면 32문항이 한 번에 채점되고 예상 JPT 점수가 나옵니다. 정답·해설·대본은 채점 전까지 숨겨집니다.';
   const clock = !started
     ? '<div class="ex-start"><p>제' + k + '회 32문항 · 시작을 누르면 20분 권장 시간이 흐르고, 답은 고르는 대로 저장됩니다.</p>' +
-      '<button class="ex-btn primary js-start">▶ 제' + k + '회 시작하기</button></div>'
+      '<div class="ex-start-acts">' +
+        '<button class="ex-btn primary js-start">▶ 제' + k + '회 시작하기</button>' +
+        '<button type="button" class="ex-btn js-soundcheck">🔊 소리 테스트</button>' +
+      '</div><p class="ex-snd-msg" id="exSoundMsg" role="status"></p></div>'
     : '<div class="ex-clock-row">' +
       '<div class="ex-clock' + (over ? ' over' : '') + '">' +
         '<span class="k">경과</span><b id="exClock">' + exMMSS(el) + '</b><span class="lim">/ 20:00</span>' +
@@ -12410,19 +12550,28 @@ function exHeroHTML(items) {
 
 function exSheetHTML(items) {
   const picks = examCur.picks;
+  const flags = examCur.flags || {};
+  const ANS = "①②③④";
+  const flagCnt = Object.keys(flags).filter(id => !!flags[id]).length;
   const grp = (label, from, to) => {
     let g = '<div class="ex-grp"><div class="ex-grp-h">' + label + '</div><div class="ex-grid">';
     for (let i = from; i < to; i++) {
       const q = items[i];
       if (!q) break;
-      g += '<button class="exq' + (picks[q.id] !== undefined ? ' on' : '') +
-        (i === examIdx ? ' cur' : '') + '" data-ex="' + i + '">' + (i + 1) + '</button>';
+      const pk = picks[q.id];
+      g += '<button class="exq' + (pk !== undefined ? ' on' : '') + (flags[q.id] ? ' flagged' : '') +
+        (i === examIdx ? ' cur' : '') + '" data-ex="' + i + '">' +
+        '<span class="fq-n">' + (i + 1) + '</span>' +
+        (pk !== undefined ? '<span class="fq-p">' + (ANS[pk] || (pk + 1)) + '</span>' : '') +
+      '</button>';
     }
     return g + '</div></div>';
   };
   const done = items.filter(q => picks[q.id] !== undefined).length;
   return '<div class="ex-sheet">' +
-    '<div class="ex-sheet-head"><span>답안지 · 32문항</span><span>' + done + ' / ' + items.length + '</span></div>' +
+    '<div class="ex-sheet-head"><span>답안지 · 32문항</span>' +
+    (flagCnt > 0 ? '<span class="fl-fcnt">★ ' + flagCnt + '</span>' : '') +
+    '<span>' + done + ' / ' + items.length + '</span></div>' +
     grp('🎧 청해 1–16', 0, 16) +
     grp('📖 독해 17–32', 16, items.length) +
   '</div>';
@@ -12431,6 +12580,7 @@ function exSheetHTML(items) {
 function exCardHTML(q, i) {
   const items = exItems();
   const n = examCur.ids.length;
+  const flags = examCur.flags || {};
   const grp = examGroupRange(items, i);
   if (grp.members.length > 1) {
     const primary = grp.members[0];
@@ -12456,6 +12606,7 @@ function exCardHTML(q, i) {
     const subCards = grp.members.map((sq, mi) => {
       const kIdx = grp.start + mi;
       const pick = examCur.picks[sq.id];
+      const flagged = !!flags[sq.id];
       const opts = sq.choices.map((c, k) => {
         const sel = pick === k;
         return '<button class="opt ex-opt' + (sq.seg ? ' seg' : '') + (sel ? ' sel' : '') +
@@ -12465,7 +12616,10 @@ function exCardHTML(q, i) {
       return '<section class="grp-q' + (kIdx === i ? ' cur' : '') + '" id="exgq_' + sq.id + '">' +
         '<div class="grp-qhead">' +
           '<span class="grp-qnum">No. ' + (kIdx + 1) + '</span>' +
-          (pick !== undefined ? '<span class="grp-qno">선택 완료</span>' : '') +
+          '<span class="f-tools">' +
+            (pick !== undefined ? '<button type="button" class="f-clear" data-exclear="' + sq.id + '">선택 지우기</button>' : '') +
+            '<button type="button" class="f-flag' + (flagged ? ' on' : '') + '" data-exflag="' + sq.id + '" aria-pressed="' + (flagged ? 'true' : 'false') + '">' + (flagged ? '★ 표시됨' : '☆ 표시') + '</button>' +
+          '</span>' +
         '</div>' +
         (sq.inst && sq.inst !== primary.inst ? '<p class="inst">' + sq.inst + '</p>' : '') +
         (sq.listen && sq.listen.q ? '<p class="qline"><b>質問</b>' + sq.listen.q + '</p>' : '') +
@@ -12496,6 +12650,7 @@ function exCardHTML(q, i) {
     '</div>';
   }
   const pick = examCur.picks[q.id];
+  const flagged = !!flags[q.id];
   const blind = q.part === "P1" || q.part === "P2";
   const playing = isPlayingQ(q);
   let head = "";
@@ -12533,6 +12688,12 @@ function exCardHTML(q, i) {
     '<div class="page-head">' +
       '<span class="pnum">No. <b>' + (i + 1) + '</b> / ' + n + '</span>' +
       '<span class="chips">' + partChip(q) + lvChip(q) + (q.groupId ? '<span class="grp-pill">세트 ' + (q.groupOrder || 1) + '/' + (q.groupTotal || '?') + '</span>' : '') + '</span>' +
+    '</div>' +
+    '<div class="f-head-tools">' +
+      '<span class="f-tools">' +
+        (pick !== undefined ? '<button type="button" class="f-clear" data-exclear="' + q.id + '">선택 지우기</button>' : '') +
+        '<button type="button" class="f-flag' + (flagged ? ' on' : '') + '" data-exflag="' + q.id + '" aria-pressed="' + (flagged ? 'true' : 'false') + '">' + (flagged ? '★ 표시됨' : '☆ 표시') + '</button>' +
+      '</span>' +
     '</div>' +
     '<p class="inst">' + q.inst + '</p>' +
     head +
@@ -12623,6 +12784,12 @@ function exResultHTML(items) {
     if (!worst || pct < worst.pct) worst = { p: p, pct: pct };
   });
   const wrong = items.filter(q => examCur.picks[q.id] !== q.a);
+  const flaggedList = items.filter(q => examCur.flags && examCur.flags[q.id]);
+  const lisPct = r.lisN ? Math.round(r.lisOk / r.lisN * 100) : 0;
+  const readPct = r.readN ? Math.round(r.readOk / r.readN * 100) : 0;
+  if (examRevFilter === "flag" && !flaggedList.length) examRevFilter = "wrong";
+  const revLabel = examRevFilter === "all" ? "전 문항 해설" : (examRevFilter === "flag" ? "★ 표시 해설" : "오답 해설");
+  const revCnt = examRevFilter === "all" ? items.length : (examRevFilter === "flag" ? flaggedList.length : wrong.length);
 
   let h = '<div class="ex-hero result">' +
     '<div class="ex-top">' +
@@ -12635,8 +12802,10 @@ function exResultHTML(items) {
       '<div class="ex-range">오차 범위<br><b>' + r.lo + ' ~ ' + r.hi + '</b>점</div>' +
     '</div>' +
     '<div class="ex-split">' +
-      '<div><span class="k">🎧 청해</span><b>' + r.lis + '</b><span class="of">/ 495</span></div>' +
-      '<div><span class="k">📖 독해</span><b>' + r.read + '</b><span class="of">/ 495</span></div>' +
+      '<div><span class="k">🎧 청해</span><b>' + r.lis + '</b><span class="of">/ 495</span>' +
+        '<span class="ex-split-sub">정답 ' + r.lisOk + '/' + r.lisN + ' (' + lisPct + '%)</span></div>' +
+      '<div><span class="k">📖 독해</span><b>' + r.read + '</b><span class="of">/ 495</span>' +
+        '<span class="ex-split-sub">정답 ' + r.readOk + '/' + r.readN + ' (' + readPct + '%)</span></div>' +
     '</div>' +
     '<p class="ex-goal">' + exGoalNote(r.total) + '</p>' +
     '<p class="ex-note">정답 <b>' + r.ok + ' / ' + items.length + '</b> (' + Math.round(r.ok / items.length * 100) + '%)' +
@@ -12660,13 +12829,17 @@ function exResultHTML(items) {
         '<span class="num">' + s.ok + '/' + s.n + '</span></div>';
     }).join("") +
     (worst && worst.pct < 0.8
-      ? '<p class="ex-weak"><b>' + PART_LABEL[worst.p] + ' ' + PART_NAME[worst.p] + '</b>가 가장 약합니다. 이 파트부터 복습하면 점수가 가장 빨리 올라요.</p>'
+      ? '<div class="ex-weak ex-weak-row"><span><b>' + PART_LABEL[worst.p] + ' ' + PART_NAME[worst.p] + '</b>가 가장 약합니다. 이 파트부터 복습하면 점수가 가장 빨리 올라요.</span>' +
+          '<button type="button" class="ex-weak-go" data-practicepart="' + worst.p + '">🎯 ' + worst.p + ' 바로 집중 연습 →</button></div>'
       : '<p class="ex-weak">모든 파트가 고른 정답률입니다. 이 페이스면 상위 파트는 실전에서도 안정적이에요.</p>') +
   '</div>';
 
-  h += '<div class="ex-revhead"><span>' + (examAll ? '전 문항 해설' : '오답 해설') +
-    ' <b>' + (examAll ? items.length : wrong.length) + '</b></span>' +
-    '<button class="ex-toggle js-all">' + (examAll ? '오답만 보기' : '전 문항 보기') + '</button></div>';
+  h += '<div class="ex-revhead"><span>' + revLabel + ' <b>' + revCnt + '</b></span>' +
+    '<div class="ex-rev-tabs">' +
+      '<button type="button" class="ex-rtab' + (examRevFilter === "wrong" ? ' on' : '') + '" data-exrevf="wrong">오답만 (' + wrong.length + ')</button>' +
+      (flaggedList.length ? '<button type="button" class="ex-rtab' + (examRevFilter === "flag" ? ' on' : '') + '" data-exrevf="flag">★ 표시 (' + flaggedList.length + ')</button>' : '') +
+      '<button type="button" class="ex-rtab' + (examRevFilter === "all" ? ' on' : '') + '" data-exrevf="all">전체 (' + items.length + ')</button>' +
+    '</div></div>';
   h += exReviewHTML(items);
 
   h += '<div class="ex-acts">' +
@@ -12688,8 +12861,12 @@ function exResultHTML(items) {
 
 function exReviewHTML(items) {
   const wrong = items.filter(q => examCur.picks[q.id] !== q.a);
-  const list = examAll ? items : wrong;
+  const flaggedList = items.filter(q => examCur.flags && examCur.flags[q.id]);
+  const list = examRevFilter === "all" ? items : (examRevFilter === "flag" ? flaggedList : wrong);
   if (!list.length) {
+    if (examRevFilter === "flag") {
+      return '<div class="ex-allok"><b>★ 표시한 문항이 없습니다.</b>시험 중 다시 볼 문제를 표시해 두면 여기에서 바로 모아 볼 수 있어요.</div>';
+    }
     return '<div class="ex-allok"><b>' + items.length + '문항 전부 정답!</b>' +
       '이 난이도는 이미 손에 익었어요. 새 모의고사로 다른 문제에 도전해 보세요.</div>';
   }
@@ -12867,6 +13044,32 @@ document.getElementById("exam").addEventListener("click", e => {
     lgb.setAttribute("aria-pressed", examLarge ? "true" : "false");
     return;
   }
+  if (e.target.closest(".js-soundcheck")) {
+    playSoundCheck(document.getElementById("exSoundMsg"));
+    return;
+  }
+  const pp = e.target.closest("[data-practicepart]");
+  if (pp) {
+    const targetPart = pp.dataset.practicepart;
+    if (typeof fStopLive === "function") fStopLive(); else stopSpeech();
+    area = EX_LISTEN.indexOf(targetPart) >= 0 ? "listen" : "read";
+    part = targetPart;
+    statFilter = "all";
+    lvlFilter = "all";
+    reviewMode = false;
+    focus620Mode = false;
+    idx = 0;
+    pinId = null;
+    pinGroupIds = null;
+    ssSet("jpt_area", area);
+    ssSet("jpt_part2", part);
+    ssSet("jpt_stat", statFilter);
+    syncTabs();
+    syncStat();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   /* 미니·풀 모의고사 해설 카드 공용 인터랙션 (스크롤 유지) */
   const rplay = e.target.closest("[data-revplay]");
   if (rplay) {
@@ -12920,6 +13123,25 @@ document.getElementById("exam").addEventListener("click", e => {
   const chip = e.target.closest("[data-exset]");
   if (chip) { exSelectSet(chip.dataset.exset); return; }
   if (e.target.closest(".js-start")) { exStart(); return; }
+  const exflg = e.target.closest("[data-exflag]");
+  if (exflg) {
+    const qid = exflg.dataset.exflag;
+    if (!examCur.flags) examCur.flags = {};
+    if (examCur.flags[qid]) delete examCur.flags[qid];
+    else examCur.flags[qid] = true;
+    exSave();
+    renderExam();
+    return;
+  }
+  const exclr = e.target.closest("[data-exclear]");
+  if (exclr) {
+    if (examCur.sub) return;
+    delete examCur.picks[exclr.dataset.exclear];
+    examGradeArm = false;
+    exSave();
+    renderExam();
+    return;
+  }
   if (e.target.closest(".js-reset")) { exResetSet(); return; }
   if (e.target.closest(".js-nextset")) {
     if (examCur.set && examCur.set < EX_SET_IDS.length) exSelectSet(String(examCur.set + 1));
@@ -12991,7 +13213,19 @@ document.getElementById("exam").addEventListener("click", e => {
     renderExam();
     return;
   }
-  if (e.target.closest(".js-all")) { examAll = !examAll; renderExam(); return; }
+  const exrf = e.target.closest("[data-exrevf]");
+  if (exrf) {
+    examRevFilter = exrf.dataset.exrevf || "wrong";
+    examAll = examRevFilter === "all";
+    renderExam();
+    return;
+  }
+  if (e.target.closest(".js-all")) {
+    examAll = !examAll;
+    examRevFilter = examAll ? "all" : "wrong";
+    renderExam();
+    return;
+  }
   if (e.target.closest(".js-savewrong")) {
     exItems().forEach(q => { if (examCur.picks[q.id] !== q.a) { setStatus(q.id, "wrong"); touchReview(q.id); } });
     examCur.saved = true;
@@ -13049,6 +13283,13 @@ let examMode = lsGet("jpt_exam_mode") === "mini" ? "mini" : "full";
 let fullCur = null;          /* 지금 보고 있는 200문항 회차 */
 let fullIdx = 0;
 let fullAll = false;         /* 결과에서 전 문항 해설 보기 */
+let fullSheetFilter = "all"; /* 답안지 필터: all | miss | flag */
+let fullRevFilter = "wrong"; /* 해설 필터: wrong | flag | all */
+let fullLive = false;        /* 실전 원샷 청해 방송 모드 */
+let fullLiveIdx = -1;        /* 현재 방송 중인 청해 문항(그룹 시작) 인덱스 */
+let fullLiveGapTimer = 0;    /* 문항 간 3초 마킹 대기 타이머 */
+let fullLiveGapSec = 0;      /* 남은 마킹 대기 초 */
+let fullLiveDone = false;    /* Q100 방송 종료 안내 배너 */
 let fullGradeArm = false;    /* 안 푼 채 채점 두 번 확인 */
 let fullResetArm = 0;        /* 회차 초기화 두 번 확인 */
 let fullSheet = ssGet("jpt_full_sheet") === "1";          /* 답안지 펼침 (기기별) */
@@ -13105,8 +13346,81 @@ function fSectionTimes(nowMs) {
   var lcCur = Math.max(0, Math.floor((now - (fullCur.lcStart || fullCur.start)) / 1000));
   return { phase: "LC", lcSec: lcCur, rcSec: 0, totalSec: lcCur, remSec: FULL_LC_LIMIT - lcCur, limitSec: FULL_LC_LIMIT, over: lcCur > FULL_LC_LIMIT };
 }
+function fStopLive(keepAudio) {
+  if (fullLiveGapTimer) {
+    clearInterval(fullLiveGapTimer);
+    fullLiveGapTimer = 0;
+  }
+  fullLive = false;
+  fullLiveIdx = -1;
+  fullLiveGapSec = 0;
+  if (!keepAudio) stopSpeech();
+}
+function fPlayLiveAt(startIdx) {
+  var items = fItems();
+  if (!fullCur || fullCur.sub || startIdx >= 100 || startIdx >= items.length) {
+    fStopLive(true);
+    fullLiveDone = true;
+    renderExam();
+    return;
+  }
+  if (fullLiveGapTimer) { clearInterval(fullLiveGapTimer); fullLiveGapTimer = 0; }
+  var grp = examGroupRange(items, startIdx);
+  var primary = grp.members[0];
+  fullLive = true;
+  fullLiveDone = false;
+  fullLiveIdx = grp.start;
+  fullLiveGapSec = 0;
+  renderExam();
+  speakQuestion(primary, renderExam, 0, function () {
+    if (!fullLive) return;
+    var nextIdx = grp.end + 1;
+    if (nextIdx >= 100 || nextIdx >= fItems().length) {
+      fStopLive(true);
+      fullLiveDone = true;
+      renderExam();
+      return;
+    }
+    fullLiveGapSec = 3;
+    renderExam();
+    fullLiveGapTimer = setInterval(function () {
+      if (!fullLive) { clearInterval(fullLiveGapTimer); fullLiveGapTimer = 0; return; }
+      fullLiveGapSec--;
+      if (fullLiveGapSec > 0) {
+        var lbl = document.querySelector(".live-lbl");
+        if (lbl) lbl.textContent = "⏱ 다음 문제로 " + fullLiveGapSec + "초 뒤 자동 이동…";
+        return;
+      }
+      clearInterval(fullLiveGapTimer);
+      fullLiveGapTimer = 0;
+      var curGrp = examGroupRange(fItems(), fullIdx);
+      if (curGrp.start === grp.start) {
+        fullIdx = nextIdx;
+        fullSec = "L";
+        fSave();
+      }
+      fPlayLiveAt(nextIdx);
+    }, 1000);
+  });
+}
+function fStartLive() {
+  if (!fullCur || fullCur.sub) return;
+  if (!fullCur.start) {
+    var now = Date.now();
+    fullCur.start = now;
+    fullCur.lcStart = now;
+    fullCur.phase = "LC";
+    fSave();
+  }
+  var items = fItems();
+  var startIdx = fullIdx < 100 ? examGroupRange(items, fullIdx).start : 0;
+  if (fullIdx >= 100) { fullIdx = 0; fullSec = "L"; fSave(); }
+  fPlayLiveAt(startIdx);
+}
 function fStartRC(jumpToReading) {
   if (!fullCur || fullCur.sub) return;
+  fStopLive();
+  fullLiveDone = false;
   var now = Date.now();
   if (!fullCur.start) { fullCur.start = now; fullCur.lcStart = now; }
   if (fullCur.phase !== "RC") {
@@ -13142,12 +13456,13 @@ function fPartOf(i) {
 }
 function fActivate() {
   fullGradeArm = false; fullResetArm = 0; fullAll = false;
+  fullRevFilter = "wrong"; fullSheetFilter = "all"; fullLiveDone = false;
   fullCur = fSetSession(parseInt(fullSel, 10) || 1);
   fullIdx = Math.min(Math.max(0, fullCur.idx | 0), Math.max(0, fullCur.ids.length - 1));
 }
 function fSelectSet(v) {
   if (String(v) === String(fullSel) && fullCur) return;
-  stopSpeech();
+  fStopLive();
   fullSel = String(v);
   lsSet("jpt_full_sel", fullSel);
   fullCur = null;
@@ -13197,12 +13512,13 @@ function fResetSet() {
     return;
   }
   fullResetArm = 0;
-  stopSpeech();
+  fStopLive();
   fSetDel(k);
   lsSet("jpt_full_hist", JSON.stringify(fHist().filter(function (r) { return r.set !== k; })));
   markRecordMutated();
   fullCur = fSetSession(k);
   fullIdx = 0; fullAll = false; fullGradeArm = false;
+  fullRevFilter = "wrong"; fullSheetFilter = "all"; fullLiveDone = false;
   renderExam();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -13216,8 +13532,13 @@ function fJumpPart(p) {
     if (q && fullCur.picks[q.id] === undefined) { pick = i; break; }
   }
   if (pick < 0) pick = r[0];
-  stopSpeech();
-  fullIdx = Math.min(pick, Math.max(0, items.length - 1));
+  var nextIdx = Math.min(pick, Math.max(0, items.length - 1));
+  if (fullLive && nextIdx < 100) {
+    /* 방송 중 다른 청해 문항 확인 시 음성 유지 */
+  } else {
+    fStopLive();
+  }
+  fullIdx = nextIdx;
   fullSec = fullIdx < 100 ? "L" : "R";
   if (fullCur && fullCur.start && !fullCur.sub && fullIdx >= 100 && fullCur.phase !== "RC") {
     var now = Date.now();
@@ -13232,8 +13553,13 @@ function fJumpPart(p) {
 }
 function fGo(i) {
   var items = fItems();
-  stopSpeech();
-  fullIdx = Math.min(Math.max(0, i), Math.max(0, items.length - 1));
+  var nextIdx = Math.min(Math.max(0, i), Math.max(0, items.length - 1));
+  if (fullLive && nextIdx < 100) {
+    /* 방송 중 다른 청해 문항 확인 시 음성 유지 */
+  } else {
+    fStopLive();
+  }
+  fullIdx = nextIdx;
   fullSec = fullIdx < 100 ? "L" : "R";
   if (fullCur && fullCur.start && !fullCur.sub && fullIdx >= 100 && fullCur.phase !== "RC") {
     var now = Date.now();
@@ -13262,7 +13588,7 @@ function fGrade() {
   var miss = items.filter(function (q) { return fullCur.picks[q.id] === undefined; }).length;
   if (miss > 0 && !fullGradeArm) { fullGradeArm = true; renderExam(); return; }
   fullGradeArm = false; fullResetArm = 0;
-  stopSpeech();
+  fStopLive();
   var now = Date.now();
   if (!fullCur.start) { fullCur.start = now; fullCur.lcStart = now; fullCur.phase = fullIdx >= 100 ? "RC" : "LC"; }
   var st = fSectionTimes(now);
@@ -13329,7 +13655,10 @@ function fHeroHTML(items) {
     : '실전과 같은 <b>청해 45분 · 독해 50분</b> 타이머입니다. 답은 고르는 대로 저장되고, <b>채점</b>을 누르면 990점 만점 예상 점수가 나옵니다. 정답·해설·대본은 채점 전까지 숨겨집니다.';
   var clock = !started
     ? '<div class="ex-start"><p>제' + k + '회 200문항 · 95분 (청해 45분 · 독해 50분). 시작을 누르면 청해 타이머가 흐르고, 답은 고르는 대로 저장됩니다.</p>' +
-      '<button class="ex-btn primary jsf-start">▶ 제' + k + '회 시작하기</button></div>'
+      '<div class="ex-start-acts">' +
+        '<button class="ex-btn primary jsf-start">▶ 제' + k + '회 시작하기</button>' +
+        '<button type="button" class="ex-btn js-soundcheck">🔊 소리 테스트</button>' +
+      '</div><p class="ex-snd-msg" id="exSoundMsg" role="status"></p></div>'
     : '<div class="ex-clock-row">' +
       '<div class="ex-clock' + (st.over ? ' over' : '') + '">' +
         '<span class="k" id="flPhase">' + (st.phase === "RC" ? '📖 독해 남은' : '🎧 청해 남은') + '</span>' +
@@ -13341,7 +13670,14 @@ function fHeroHTML(items) {
         '<span class="pg-bar"><i id="flBar" style="width:' + (done / items.length * 100) + '%"></i></span>' +
       '</div>' +
     '</div>' +
-    (st.phase === "LC" ? '<div class="ex-phase-row"><button type="button" class="ex-phase-btn jsf-startrc">📖 독해 시작 (50분) →</button></div>' : '');
+    (st.phase === "LC"
+      ? '<div class="live-toggle-row">' +
+          (fullLive
+            ? '<button type="button" class="ex-btn danger jsf-stoplive">⏹ 실전 방송 종료</button>'
+            : '<button type="button" class="ex-live-btn jsf-startlive">📻 실전 원샷 방송</button>') +
+          '<button type="button" class="ex-phase-btn jsf-startrc">📖 독해 시작 (50분) →</button>' +
+        '</div>'
+      : '');
   var acts = (!started && !fullCur.sub) ? '' : '<div class="ex-acts">' +
     '<button class="ex-btn danger' + (fullResetArm ? ' arm' : '') + ' jsf-reset">' +
       (fullResetArm ? '한 번 더 — 초기화' : '↺ 회차 초기화') + '</button>' +
@@ -13361,6 +13697,7 @@ function fHeroHTML(items) {
 function fSheetHTML(items) {
   var picks = fullCur.picks;
   var flags = fullCur.flags || {};
+  var ANS = "①②③④";
   var done = items.filter(function (q) { return picks[q.id] !== undefined; }).length;
   var flagCnt = Object.keys(flags).filter(function (id) { return !!flags[id]; }).length;
   var curPart = fPartOf(fullIdx);
@@ -13380,31 +13717,88 @@ function fSheetHTML(items) {
     return h + '</div>';
   }
   var sec = fullSec === "R" ? "R" : "L";
+  var secFrom = sec === "L" ? 0 : 100;
+  var secTo = sec === "L" ? 100 : items.length;
+  var secMiss = 0, secFlag = 0, si, sq;
+  for (si = secFrom; si < secTo; si++) {
+    sq = items[si];
+    if (!sq) continue;
+    if (picks[sq.id] === undefined) secMiss++;
+    if (flags[sq.id]) secFlag++;
+  }
   h += '<div class="fl-secs">' +
     '<button class="fl-sec' + (sec === "L" ? ' on' : '') + '" data-fsec="L">🎧 청해 1–100</button>' +
     '<button class="fl-sec' + (sec === "R" ? ' on' : '') + '" data-fsec="R">📖 독해 101–200</button>' +
   '</div>';
+  h += '<div class="fl-filters">' +
+    '<button type="button" class="fl-flt' + (fullSheetFilter === "all" ? ' on' : '') + '" data-fsflt="all">전체</button>' +
+    '<button type="button" class="fl-flt' + (fullSheetFilter === "miss" ? ' on' : '') + '" data-fsflt="miss">미응답 (' + secMiss + ')</button>' +
+    '<button type="button" class="fl-flt' + (fullSheetFilter === "flag" ? ' on' : '') + '" data-fsflt="flag">★ 표시 (' + secFlag + ')</button>' +
+  '</div>';
+  var renderedAny = 0;
   FULL_PARTS.forEach(function (p) {
     var r = FULL_RANGE[p];
     var inSec = sec === "L" ? r[1] < 100 : r[0] >= 100;
     if (!inSec) return;
-    var fin = 0, n = 0, i, q;
-    for (i = r[0]; i <= r[1]; i++) { q = items[i]; if (q) { n++; if (picks[q.id] !== undefined) fin++; } }
-    h += '<div class="fl-grp"><div class="fl-grp-h"><span>' + p + ' ' + PART_NAME[p] + ' ' + (r[0] + 1) + '–' + (r[1] + 1) + '</span><span>' + fin + '/' + n + '</span></div><div class="fl-grid">';
+    var fin = 0, n = 0, i, q, cells = "";
     for (i = r[0]; i <= r[1]; i++) {
       q = items[i];
       if (!q) continue;
-      h += '<button class="fq' + (picks[q.id] !== undefined ? ' on' : '') + (flags[q.id] ? ' flagged' : '') + (i === fullIdx ? ' cur' : '') + '" data-fq="' + i + '">' + (i + 1) + '</button>';
+      n++;
+      var pk = picks[q.id];
+      if (pk !== undefined) fin++;
+      if (fullSheetFilter === "miss" && pk !== undefined) continue;
+      if (fullSheetFilter === "flag" && !flags[q.id]) continue;
+      renderedAny++;
+      cells += '<button class="fq' + (pk !== undefined ? ' on' : '') + (flags[q.id] ? ' flagged' : '') + (i === fullIdx ? ' cur' : '') + '" data-fq="' + i + '">' +
+        '<span class="fq-n">' + (i + 1) + '</span>' +
+        (pk !== undefined ? '<span class="fq-p">' + (ANS[pk] || (pk + 1)) + '</span>' : '') +
+      '</button>';
     }
-    h += '</div></div>';
+    if (!cells) return;
+    h += '<div class="fl-grp"><div class="fl-grp-h"><span>' + p + ' ' + PART_NAME[p] + ' ' + (r[0] + 1) + '–' + (r[1] + 1) + '</span><span>' + fin + '/' + n + '</span></div><div class="fl-grid">' + cells + '</div></div>';
   });
+  if (!renderedAny) {
+    h += '<p class="fl-empty">' + (fullSheetFilter === "miss" ? '이 섹션의 모든 문항에 답을 골랐어요!' : '★ 표시한 문항이 아직 없어요.') + '</p>';
+  }
   return h + '</div>';
+}
+function fLiveBarHTML() {
+  var pos = speaking ? getAudioPos() : 0;
+  var dur = activeDuration > 0 ? activeDuration : 0;
+  var pct = dur > 0 ? Math.max(0, Math.min(100, (pos / dur) * 100)) : 0;
+  var lbl = fullLiveGapSec > 0
+    ? ('⏱ 다음 문제로 ' + fullLiveGapSec + '초 뒤 자동 이동…')
+    : '📻 청해 실전 방송 중 · 되감기 잠금';
+  return '<div class="live-bar">' +
+    '<div class="live-bar-top">' +
+      '<span class="live-dot" aria-hidden="true"></span>' +
+      '<span class="live-lbl">' + lbl + '</span>' +
+      '<span class="live-tm">' + fmtAudioTime(pos) + ' / ' + (dur > 0 ? fmtAudioTime(dur) : '--:--') + '</span>' +
+      '<button type="button" class="live-stop jsf-stoplive">방송 종료</button>' +
+    '</div>' +
+    '<div class="live-pbar" role="progressbar" aria-label="방송 진행률"><i style="width:' + pct.toFixed(2) + '%"></i></div>' +
+  '</div>';
 }
 function fCardHTML(q, i) {
   var items = fItems();
   var n = fullCur.ids.length;
   var flags = fullCur.flags || {};
   var grp = examGroupRange(items, i);
+  var curStart = grp.members.length > 1 ? grp.start : i;
+  var liveBanner = "";
+  if (fullLive && curStart !== fullLiveIdx && fullLiveIdx >= 0) {
+    liveBanner = '<div class="live-jump-banner">' +
+      '<span>📻 방송 중: <b>No.' + (fullLiveIdx + 1) + '</b> 진행 중</span>' +
+      '<button type="button" class="live-jump-btn jsf-livejump">방송 중인 문제로 이동</button>' +
+    '</div>';
+  } else if (fullLiveDone && fullCur.phase === "LC") {
+    liveBanner = '<div class="live-done-banner">' +
+      '<span>🎧 청해 실전 방송 완료! 독해로 넘어가세요.</span>' +
+      '<button type="button" class="ex-phase-btn jsf-startrc">📖 독해 시작 (50분) →</button>' +
+    '</div>';
+  }
+  var isOnLive = !!(fullLive && curStart === fullLiveIdx);
   if (grp.members.length > 1) {
     var primary = grp.members[0];
     var playing = isPlayingQ(primary);
@@ -13414,15 +13808,19 @@ function fCardHTML(q, i) {
     var shared = "";
     if (primary.art || primary.artSvg) shared += figureHTML(primary);
     if (isListen(primary)) {
-      shared += '<div class="audio">' +
-        '<button class="play' + (playing ? ' on' : '') + '" id="fSpeak">' + (playing ? '⏹ 멈추기' : '🔊 음성 듣기') + '</button>' +
-        '<span class="rate" id="fRate">' +
-          '<button data-frate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
-          '<button data-frate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
-        '</span></div>' + audioSeekBarHTML(primary);
+      if (isOnLive) {
+        shared += fLiveBarHTML();
+      } else {
+        shared += '<div class="audio">' +
+          '<button class="play' + (playing ? ' on' : '') + '" id="fSpeak">' + (playing ? '⏹ 멈추기' : '🔊 음성 듣기') + '</button>' +
+          '<span class="rate" id="fRate">' +
+            '<button data-frate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
+            '<button data-frate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
+          '</span></div>' + audioSeekBarHTML(primary);
+      }
       if (audioErr[primary.id]) {
         shared += '<p class="nospeech">음성 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 보세요. (채점 후 대본으로 확인할 수 있습니다.)</p>';
-      } else {
+      } else if (!isOnLive) {
         shared += '<p class="hint">음성을 듣고 아래 ' + grp.members.length + '문항에 답하세요. 대본은 채점 후에 열립니다.</p>';
       }
     }
@@ -13451,7 +13849,7 @@ function fCardHTML(q, i) {
         '<div class="opts">' + opts + '</div>' +
       '</section>';
     }).join("");
-    return '<div class="page ex-page grp-page">' +
+    return liveBanner + '<div class="page ex-page grp-page">' +
       '<div class="page-head">' +
         '<span class="pnum">No. <b>' + (grp.start + 1) + '–' + (grp.end + 1) + '</b> / ' + n + '</span>' +
         '<span class="chips">' + partChip(primary) + lvChip(primary) + '<span class="grp-pill">세트 ' + grp.members.length + '문항</span></span>' +
@@ -13481,15 +13879,19 @@ function fCardHTML(q, i) {
   var head = "";
   if (q.art || q.artSvg) head += figureHTML(q);
   if (isListen(q)) {
-    head += '<div class="audio">' +
-      '<button class="play' + (playing ? ' on' : '') + '" id="fSpeak">' + (playing ? '⏹ 멈추기' : (q.groupId && q.groupOrder > 1 ? '🔊 다시 듣기' : '🔊 음성 듣기')) + '</button>' +
-      '<span class="rate" id="fRate">' +
-        '<button data-frate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
-        '<button data-frate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
-      '</span></div>' + audioSeekBarHTML(q);
+    if (isOnLive) {
+      head += fLiveBarHTML();
+    } else {
+      head += '<div class="audio">' +
+        '<button class="play' + (playing ? ' on' : '') + '" id="fSpeak">' + (playing ? '⏹ 멈추기' : (q.groupId && q.groupOrder > 1 ? '🔊 다시 듣기' : '🔊 음성 듣기')) + '</button>' +
+        '<span class="rate" id="fRate">' +
+          '<button data-frate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
+          '<button data-frate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
+        '</span></div>' + audioSeekBarHTML(q);
+    }
     if (audioErr[q.id]) {
       head += '<p class="nospeech">음성 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 보세요. (채점 후 대본으로 확인할 수 있습니다.)</p>';
-    } else {
+    } else if (!isOnLive) {
       head += '<p class="hint">' + (q.part === "P1"
         ? '보기 1~4번이 차례로 낭독됩니다. 그림과 맞는 설명을 고르세요. 보기 글자는 채점 후에 열립니다.'
         : q.part === "P2"
@@ -13509,7 +13911,7 @@ function fCardHTML(q, i) {
       '" data-fopt="' + k + '" data-qid="' + q.id + '">' + inner + '</button>';
   }).join("");
 
-  return '<div class="page ex-page">' +
+  return liveBanner + '<div class="page ex-page">' +
     '<div class="page-head">' +
       '<span class="pnum">No. <b>' + (i + 1) + '</b> / ' + n + '</span>' +
       '<span class="chips">' + partChip(q) + lvChip(q) + (q.groupId ? '<span class="grp-pill">세트 ' + (q.groupOrder || 1) + '/' + (q.groupTotal || '?') + '</span>' : '') + '</span>' +
@@ -13566,7 +13968,8 @@ function fPartsHTML(r) {
         '<span class="num">' + s.ok + '/' + s.n + '</span></div>';
     }).join("") +
     (worst && worst.pct < 0.8
-      ? '<p class="ex-weak"><b>' + PART_LABEL[worst.p] + ' ' + PART_NAME[worst.p] + '</b>가 가장 약합니다. 이 파트부터 복습하면 점수가 가장 빨리 올라요.</p>'
+      ? '<div class="ex-weak ex-weak-row"><span><b>' + PART_LABEL[worst.p] + ' ' + PART_NAME[worst.p] + '</b>가 가장 약합니다. 이 파트부터 복습하면 점수가 가장 빨리 올라요.</span>' +
+          '<button type="button" class="ex-weak-go" data-practicepart="' + worst.p + '">🎯 ' + worst.p + ' 바로 집중 연습 →</button></div>'
       : '<p class="ex-weak">모든 파트가 고른 정답률입니다. 이 페이스면 실전에서도 안정적이에요.</p>') +
   '</div>';
 }
@@ -13578,6 +13981,12 @@ function fResultHTML(items) {
     ? ' (청해 ' + exMMSS(st.lcSec) + ' · 독해 ' + exMMSS(st.rcSec) + ')'
     : '';
   var wrong = items.filter(function (q) { return fullCur.picks[q.id] !== q.a; });
+  var flaggedList = items.filter(function (q) { return fullCur.flags && fullCur.flags[q.id]; });
+  var lisPct = r.lisN ? Math.round(r.lisOk / r.lisN * 100) : 0;
+  var readPct = r.readN ? Math.round(r.readOk / r.readN * 100) : 0;
+  if (fullRevFilter === "flag" && !flaggedList.length) fullRevFilter = "wrong";
+  var revLabel = fullRevFilter === "all" ? "전 문항 해설" : (fullRevFilter === "flag" ? "★ 표시 해설" : "오답 해설");
+  var revCnt = fullRevFilter === "all" ? items.length : (fullRevFilter === "flag" ? flaggedList.length : wrong.length);
   var h = '<div class="ex-hero result">' +
     '<div class="ex-top">' +
       '<span class="ex-stamp ok">採点</span>' +
@@ -13589,8 +13998,10 @@ function fResultHTML(items) {
       '<div class="ex-range">오차 범위<br><b>' + r.lo + ' ~ ' + r.hi + '</b>점</div>' +
     '</div>' +
     '<div class="ex-split">' +
-      '<div><span class="k">🎧 청해</span><b>' + r.lis + '</b><span class="of">/ 495</span></div>' +
-      '<div><span class="k">📖 독해</span><b>' + r.read + '</b><span class="of">/ 495</span></div>' +
+      '<div><span class="k">🎧 청해</span><b>' + r.lis + '</b><span class="of">/ 495</span>' +
+        '<span class="ex-split-sub">정답 ' + r.lisOk + '/' + r.lisN + ' (' + lisPct + '%)</span></div>' +
+      '<div><span class="k">📖 독해</span><b>' + r.read + '</b><span class="of">/ 495</span>' +
+        '<span class="ex-split-sub">정답 ' + r.readOk + '/' + r.readN + ' (' + readPct + '%)</span></div>' +
     '</div>' +
     '<p class="ex-goal">' + exGoalNote(r.total) + '</p>' +
     '<p class="ex-note">정답 <b>' + r.ok + ' / ' + items.length + '</b> (' + Math.round(r.ok / items.length * 100) + '%)' +
@@ -13603,9 +14014,12 @@ function fResultHTML(items) {
       : '') +
   '</div>';
   h += fPartsHTML(r);
-  h += '<div class="ex-revhead"><span>' + (fullAll ? '전 문항 해설' : '오답 해설') +
-    ' <b>' + (fullAll ? items.length : wrong.length) + '</b></span>' +
-    '<button class="ex-toggle jsf-all">' + (fullAll ? '오답만 보기' : '전 문항 보기') + '</button></div>';
+  h += '<div class="ex-revhead"><span>' + revLabel + ' <b>' + revCnt + '</b></span>' +
+    '<div class="ex-rev-tabs">' +
+      '<button type="button" class="ex-rtab' + (fullRevFilter === "wrong" ? ' on' : '') + '" data-frevf="wrong">오답만 (' + wrong.length + ')</button>' +
+      (flaggedList.length ? '<button type="button" class="ex-rtab' + (fullRevFilter === "flag" ? ' on' : '') + '" data-frevf="flag">★ 표시 (' + flaggedList.length + ')</button>' : '') +
+      '<button type="button" class="ex-rtab' + (fullRevFilter === "all" ? ' on' : '') + '" data-frevf="all">전체 (' + items.length + ')</button>' +
+    '</div></div>';
   h += fReviewHTML(items);
   h += '<div class="ex-acts">' +
     '<button class="ex-btn danger' + (fullResetArm ? ' arm' : '') + ' jsf-reset">' +
@@ -13623,8 +14037,12 @@ function fResultHTML(items) {
 }
 function fReviewHTML(items) {
   var wrong = items.filter(function (q) { return fullCur.picks[q.id] !== q.a; });
-  var list = fullAll ? items : wrong;
+  var flaggedList = items.filter(function (q) { return fullCur.flags && fullCur.flags[q.id]; });
+  var list = fullRevFilter === "all" ? items : (fullRevFilter === "flag" ? flaggedList : wrong);
   if (!list.length) {
+    if (fullRevFilter === "flag") {
+      return '<div class="ex-allok"><b>★ 표시한 문항이 없습니다.</b>시험 중 다시 볼 문제를 표시해 두면 여기에서 바로 모아 볼 수 있어요.</div>';
+    }
     return '<div class="ex-allok"><b>' + items.length + '문항 전부 정답!</b>' +
       '이 난이도는 이미 손에 익었어요. 다음 회차로 다른 문제에 도전해 보세요.</div>';
   }
@@ -13659,7 +14077,7 @@ function renderFull() {
 function setExamMode(m) {
   m = m === "mini" ? "mini" : "full";
   if (examMode === m) return;
-  stopSpeech();
+  fStopLive();
   examMode = m;
   lsSet("jpt_exam_mode", examMode);
   if (examMode === "full") { if (!fullCur) fActivate(); }
@@ -13676,7 +14094,26 @@ document.getElementById("exam").addEventListener("click", function (e) {
   var chip = e.target.closest("[data-fset]");
   if (chip) { fSelectSet(chip.dataset.fset); return; }
   if (e.target.closest(".jsf-start")) { fStart(); return; }
+  if (e.target.closest(".jsf-startlive")) { fStartLive(); return; }
+  if (e.target.closest(".jsf-stoplive")) { fStopLive(); renderExam(); return; }
+  if (e.target.closest(".jsf-livejump")) {
+    if (fullLive && fullLiveIdx >= 0) {
+      fullIdx = fullLiveIdx;
+      fullSec = "L";
+      fSave();
+      renderExam();
+      var lbCard = document.getElementById("fCard");
+      if (lbCard && lbCard.scrollIntoView) lbCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return;
+  }
   if (e.target.closest(".jsf-startrc")) { fStartRC(true); return; }
+  var sflt = e.target.closest("[data-fsflt]");
+  if (sflt) {
+    fullSheetFilter = sflt.dataset.fsflt || "all";
+    renderExam();
+    return;
+  }
   var flgBtn = e.target.closest("[data-fflag]");
   if (flgBtn) {
     var fqid = flgBtn.dataset.fflag;
@@ -13716,6 +14153,7 @@ document.getElementById("exam").addEventListener("click", function (e) {
   if (num) {
     fullIdx = parseInt(num.dataset.fq, 10) || 0;
     fullSec = fullIdx < 100 ? "L" : "R";
+    if (fullIdx >= 100) fStopLive();
     if (fullCur.start && !fullCur.sub && fullIdx >= 100 && fullCur.phase !== "RC") {
       var nowN = Date.now();
       fullCur.lcSec = Math.max(numOr(fullCur.lcSec, 0), Math.max(0, Math.floor((nowN - (fullCur.lcStart || fullCur.start)) / 1000)));
@@ -13778,7 +14216,19 @@ document.getElementById("exam").addEventListener("click", function (e) {
     return;
   }
   if (e.target.closest(".jsf-grade")) { fGrade(); return; }
-  if (e.target.closest(".jsf-all")) { fullAll = !fullAll; renderExam(); return; }
+  var frf = e.target.closest("[data-frevf]");
+  if (frf) {
+    fullRevFilter = frf.dataset.frevf || "wrong";
+    fullAll = fullRevFilter === "all";
+    renderExam();
+    return;
+  }
+  if (e.target.closest(".jsf-all")) {
+    fullAll = !fullAll;
+    fullRevFilter = fullAll ? "all" : "wrong";
+    renderExam();
+    return;
+  }
   if (e.target.closest(".jsf-savewrong")) {
     fItems().forEach(function (q2) { if (fullCur.picks[q2.id] !== q2.a) { setStatus(q2.id, "wrong"); touchReview(q2.id); } });
     fullCur.saved = true;
@@ -14468,7 +14918,7 @@ document.getElementById("basics").addEventListener("input", function (e) {
 /* =========================================================
    문제 데이터 업데이트 (원격 GitHub OTA + 로컬 폴백)
    ========================================================= */
-const APP_VERSION = "1.0.14";
+const APP_VERSION = "1.0.15";
 const DATA_UPDATE = {
   url: "https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json",
   localUrl: "./questions.json",
