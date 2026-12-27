@@ -474,6 +474,34 @@
     font-size: 11px; font-weight: 700; padding: 7px 9px; border-radius: 6px; cursor: pointer;
   }
   .rate button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .aseek {
+    display: flex; align-items: center; gap: 6px; margin: 0 0 10px;
+    padding: 7px 9px; border-radius: 10px;
+    background: var(--paper2); border: 1px solid var(--rule);
+  }
+  .aseek-skip {
+    flex-shrink: 0; font-family: var(--mono); font-size: 11px; font-weight: 800;
+    min-height: 32px; padding: 4px 8px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper); color: var(--ink2);
+  }
+  .aseek-skip:active { transform: scale(.96); }
+  .aseek-rng {
+    flex: 1 1 auto; min-width: 0; height: 28px; margin: 0;
+    accent-color: var(--ai); cursor: pointer; touch-action: manipulation;
+  }
+  .aseek.playing .aseek-rng { accent-color: var(--shu); }
+  .aseek-time {
+    flex-shrink: 0; font-family: var(--mono); font-size: 11px; font-weight: 700;
+    color: var(--ink2); font-variant-numeric: tabular-nums;
+    min-width: 68px; text-align: right; white-space: nowrap;
+  }
+  .grp-shared .aseek { margin-bottom: 8px; }
+  .ex-rev-audio + .aseek { margin-top: -2px; margin-bottom: 10px; }
+  @media (max-width: 480px) {
+    .aseek { gap: 5px; padding: 6px 8px; }
+    .aseek-skip { padding: 4px 7px; font-size: 10.5px; }
+    .aseek-time { min-width: 64px; font-size: 10.5px; }
+  }
   .script-btn {
     border: 1px dashed var(--rule); background: transparent; color: var(--ink2);
     font-family: inherit; font-size: 11.5px; font-weight: 700;
@@ -763,8 +791,8 @@
     .ex-clock b { font-size: 24px; }
   }
 
-  /* ===== 🏆 풀 실전 모의고사 (200문항 · 100분) ===== */
-  .ex-modes { display: flex; gap: 6px; }
+  /* ===== 🏆 풀 실전 모의고사 (200문항 · 95분 · 청해 45분 + 독해 50분) ===== */
+  .ex-modes { display: flex; gap: 6px; align-items: stretch; }
   .ex-mtab {
     flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
     padding: 8px 10px 9px; border-radius: 11px; border: 1px solid var(--rule);
@@ -777,11 +805,53 @@
   .ex-mtab.on { background: var(--ink); border-color: var(--ink); box-shadow: var(--shadow); }
   .ex-mtab.on b { color: var(--paper); }
   .ex-mtab.on span { color: var(--paper); opacity: .82; }
+  .ex-lg-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 0 12px; border-radius: 11px;
+    border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+    font-family: var(--disp); font-size: 13px; font-weight: 800; cursor: pointer;
+    white-space: nowrap; transition: transform .1s ease, background .12s ease, border-color .12s ease;
+  }
+  .ex-lg-btn:active { transform: scale(.97); }
+  .ex-lg-btn.on { background: var(--ai-soft); border-color: var(--ai); color: var(--ai); }
+  #exam.ex-lg .stem { font-size: 22.5px; line-height: 2.05; }
+  #exam.ex-lg .passage { font-size: 17.5px; line-height: 2.25; }
+  #exam.ex-lg .opt { font-size: 18.5px; line-height: 1.75; }
+  #exam.ex-lg .qline { font-size: 18px; line-height: 1.75; }
+  .ex-phase-btn {
+    flex: 0 0 auto; min-height: 42px; padding: 8px 13px; border-radius: 999px;
+    border: none; background: var(--ai); color: #fff; font-family: inherit;
+    font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    box-shadow: var(--shadow); transition: transform .1s ease;
+  }
+  .ex-phase-btn:active { transform: scale(.97); }
+  .ex-phase-row { margin-top: 8px; display: flex; justify-content: flex-end; }
+  .f-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .f-flag {
+    display: inline-flex; align-items: center; gap: 3px; min-height: 30px;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule);
+    background: var(--paper); color: var(--ink2); font-family: inherit;
+    font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .f-flag:active { transform: scale(.96); }
+  .f-flag.on { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+  .f-clear {
+    display: inline-flex; align-items: center; min-height: 30px;
+    padding: 3px 8px; border-radius: 999px; border: 1px dashed var(--rule);
+    background: transparent; color: var(--ink2); font-family: inherit;
+    font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .f-clear:active { transform: scale(.96); }
+  .f-head-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -2px 0 8px; flex-wrap: wrap; }
 
   .fl-sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: 10px 11px 11px; }
   .fl-head { display: flex; align-items: center; gap: 7px; }
   .fl-head .t { font-size: 11.5px; font-weight: 800; }
   .fl-head .c { font-family: var(--mono); font-size: 10px; color: var(--ink2); font-weight: 600; }
+  .fl-fcnt {
+    font-family: var(--mono); font-size: 10px; font-weight: 800;
+    color: var(--gold); background: var(--gold-soft); border: 1px solid var(--gold);
+    border-radius: 999px; padding: 2px 7px; line-height: 1.3;
+  }
   .fl-fold {
     margin-left: auto; font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
     padding: 5px 9px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper2); color: var(--ink);
@@ -809,14 +879,51 @@
   .fl-grp-h span:last-child { font-family: var(--mono); }
   .fl-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
   .fq {
-    height: 24px; border-radius: 5px; border: 1px solid var(--rule); background: transparent;
+    position: relative; height: 24px; border-radius: 5px; border: 1px solid var(--rule); background: transparent;
     color: var(--ink2); font-family: var(--mono); font-size: 9.5px; font-weight: 700;
     display: grid; place-items: center; padding: 0; cursor: pointer;
     font-variant-numeric: tabular-nums;
   }
   .fq:active { transform: scale(.94); }
   .fq.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .fq.flagged { border-color: var(--gold); }
+  .fq.flagged::after {
+    content: "★"; position: absolute; top: 1px; right: 2px;
+    font-size: 7.5px; color: var(--gold); line-height: 1; pointer-events: none;
+  }
   .fq.cur { box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 3px var(--shu); }
+  .figure.zoomable { position: relative; cursor: zoom-in; }
+  .fig-zoom {
+    position: absolute; right: 8px; bottom: 8px;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 4px 8px; border-radius: 999px;
+    background: rgba(15, 18, 24, .72); color: #fff;
+    font-family: inherit; font-size: 10.5px; font-weight: 800; line-height: 1.2;
+    pointer-events: none; backdrop-filter: blur(2px);
+  }
+  #artLightbox {
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(15, 18, 24, .88);
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  }
+  .art-lb-box {
+    position: relative; width: 100%; max-width: 96vw; max-height: 88vh;
+    background: var(--paper); border-radius: 14px; padding: 12px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+  }
+  .art-lb-box img, .art-lb-box svg {
+    display: block; width: 100%; max-height: 80vh; height: auto; object-fit: contain; border-radius: 10px;
+  }
+  .art-lb-close {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    min-width: 36px; min-height: 36px; padding: 0 11px;
+    border-radius: 999px; border: 1px solid var(--rule);
+    background: var(--paper); color: var(--ink);
+    font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
   /* ===== 가독성 다듬기 (기존 디자인 유지, 크기·간격·터치 영역만) ===== */
   :root { --ink2: #4E5566; --rule: #CFC4A6; }
   @media (prefers-color-scheme: dark) { :root { --ink2: #B4BCCB; --rule: #3A4150; } }
@@ -10067,6 +10174,48 @@ function artHTML(q) {
   }
   return q.artSvg || "";
 }
+function figureHTML(q) {
+  return '<figure class="figure zoomable" data-zoomfig="1">' + artHTML(q) + '<span class="fig-zoom" aria-hidden="true">🔍 확대</span></figure>';
+}
+function closeArtLightbox() {
+  var lb = document.getElementById("artLightbox");
+  if (lb && lb.parentNode) lb.parentNode.removeChild(lb);
+}
+function openArtLightbox(fig) {
+  if (!fig) return;
+  var media = fig.querySelector("img, svg");
+  if (!media) return;
+  closeArtLightbox();
+  var lb = document.createElement("div");
+  lb.id = "artLightbox";
+  lb.setAttribute("role", "dialog");
+  lb.setAttribute("aria-modal", "true");
+  lb.setAttribute("aria-label", "사진 크게 보기");
+  var box = document.createElement("div");
+  box.className = "art-lb-box";
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "art-lb-close";
+  btn.setAttribute("aria-label", "닫기");
+  btn.textContent = "✕ 닫기";
+  box.appendChild(btn);
+  box.appendChild(media.cloneNode(true));
+  lb.appendChild(box);
+  document.body.appendChild(lb);
+}
+document.addEventListener("click", function (e) {
+  if (e.target.closest("#artLightbox .art-lb-close") || e.target.id === "artLightbox") {
+    closeArtLightbox();
+    return;
+  }
+  var fig = e.target.closest(".figure.zoomable");
+  if (fig) {
+    openArtLightbox(fig);
+  }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeArtLightbox();
+});
 function partChip(q) {
   return '<span class="pchip">' + PART_LABEL[q.part] + " · " + q.tag + "</span>";
 }
@@ -10235,6 +10384,14 @@ let audioUnlocked = false;
 let speaking = false;
 let playToken = 0;            /* 재생 요청 세대 — 멈춤/이동 뒤 늦게 도착한 재생을 무시 */
 const audioErr = {};          /* 문항별 재생 실패 표시 — 실패하면 대본으로 안내 */
+let activeClip = null;
+let activeClipKey = "";
+let activeDuration = 0;
+let webStartCtxTime = 0;
+let webStartOffset = 0;
+let webPlaybackRate = 1;
+let audioProgressTimer = 0;
+let seekDragging = false;
 
 function audioPackOf(q) { return AUDIO_PACK[q.id] || null; }
 function audioSrc(q) {
@@ -10549,27 +10706,137 @@ function ensurePlayer() {
   } catch (e) {}
   a.onended = () => {
     if (playerUnlocking || playerSeeking || player !== a) return;
+    stopAudioProgressTimer();
+    activeClip = null;
+    activeClipKey = "";
+    activeDuration = 0;
     speaking = false;
     paintSpeak(false);
+    paintSeekUI();
   };
   a.onerror = () => {
     if (playerUnlocking || player !== a) return;
     if (a._qid) audioErr[a._qid] = true;
+    stopAudioProgressTimer();
+    activeClip = null;
+    activeClipKey = "";
+    activeDuration = 0;
     speaking = false;
     playerSeeking = false;
     paintSpeak(false);
+    paintSeekUI();
     if (typeof playerOnError === "function") playerOnError();
   };
   a.ontimeupdate = () => {
     if (!speaking || playerSeeking || a.seeking || playerUnlocking || player !== a) return;
     if (playerEnd && a.currentTime >= playerEnd) {
       try { a.pause(); } catch (e) {}
+      stopAudioProgressTimer();
+      activeClip = null;
+      activeClipKey = "";
+      activeDuration = 0;
       speaking = false;
       paintSpeak(false);
+      paintSeekUI();
+      return;
     }
+    paintSeekUI();
   };
   player = a;
   return a;
+}
+
+function fmtAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const s = Math.floor(sec);
+  return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+}
+function clipDurationOf(q) {
+  if (!q) return 0;
+  const ck = clipCacheKeyOf(q);
+  const c = audioClipCache[ck];
+  if (c && c.pcm && c.sr) return c.pcm.length / c.sr;
+  if (activeClipKey === ck && activeDuration > 0) return activeDuration;
+  if (!q.audioUrl) {
+    const pk = audioPackOf(q);
+    if (pk && pk.length >= 3) return Math.max(0, pk[2] - pk[1]);
+  }
+  return 0;
+}
+function getAudioPos() {
+  if (webAudioPlaying && activeWebSource && liveAudioCtx) {
+    const elapsed = Math.max(0, liveAudioCtx.currentTime - webStartCtxTime) * webPlaybackRate;
+    const pos = webStartOffset + elapsed;
+    return activeDuration > 0 ? Math.min(activeDuration, pos) : pos;
+  }
+  if (player && speaking && !playerSeeking) {
+    const base = (activeClip && !activeClip.isStandalone) ? (activeClip.start || 0) : 0;
+    const raw = Math.max(0, (player.currentTime || 0) - base);
+    if (activeDuration <= 0 && isFinite(player.duration) && player.duration > 0) {
+      activeDuration = (activeClip && !activeClip.isStandalone)
+        ? Math.max(0, (playerEnd || player.duration) - (activeClip.start || 0))
+        : player.duration;
+    }
+    return activeDuration > 0 ? Math.min(activeDuration, raw) : raw;
+  }
+  return 0;
+}
+function syncWebRateChange(newRate) {
+  if (webAudioPlaying && activeWebSource && liveAudioCtx) {
+    webStartOffset = getAudioPos();
+    webStartCtxTime = liveAudioCtx.currentTime;
+    webPlaybackRate = newRate;
+    try { activeWebSource.playbackRate.value = newRate; } catch (e) {}
+  }
+}
+function stopAudioProgressTimer() {
+  if (audioProgressTimer) {
+    clearInterval(audioProgressTimer);
+    audioProgressTimer = 0;
+  }
+}
+function startAudioProgressTimer() {
+  stopAudioProgressTimer();
+  audioProgressTimer = setInterval(paintSeekUI, 120);
+}
+function paintSeekUI() {
+  const wraps = document.querySelectorAll("[data-aseek-wrap]");
+  if (!wraps.length) return;
+  wraps.forEach(wrap => {
+    const ck = wrap.dataset.aseekCk || "";
+    const isActive = !!(speaking && activeClipKey && ck === activeClipKey);
+    wrap.classList.toggle("playing", isActive);
+    const rng = wrap.querySelector(".aseek-rng");
+    const tm = wrap.querySelector(".aseek-time");
+    if (isActive) {
+      if (activeDuration > 0) wrap.dataset.aseekDur = activeDuration.toFixed(2);
+      const pos = getAudioPos();
+      const dur = activeDuration > 0 ? activeDuration : (Number(wrap.dataset.aseekDur) || 0);
+      if (!seekDragging) {
+        if (rng) rng.value = dur > 0 ? String(Math.max(0, Math.min(1000, Math.round((pos / dur) * 1000)))) : "0";
+        if (tm) tm.textContent = fmtAudioTime(pos) + " / " + (dur > 0 ? fmtAudioTime(dur) : "--:--");
+      }
+    } else if (!seekDragging) {
+      const knownDur = Number(wrap.dataset.aseekDur) || 0;
+      if (rng) rng.value = "0";
+      if (tm) tm.textContent = "0:00 / " + (knownDur > 0 ? fmtAudioTime(knownDur) : "--:--");
+    }
+  });
+}
+function audioSeekBarHTML(q) {
+  if (!q) return "";
+  const ck = clipCacheKeyOf(q);
+  const dur = clipDurationOf(q);
+  const isActive = !!(speaking && activeClipKey === ck);
+  const pos = isActive ? getAudioPos() : 0;
+  const val = (isActive && dur > 0) ? Math.max(0, Math.min(1000, Math.round((pos / dur) * 1000))) : 0;
+  const durTxt = dur > 0 ? fmtAudioTime(dur) : "--:--";
+  return '<div class="aseek' + (isActive ? ' playing' : '') + '" data-aseek-wrap="1" data-aseek-ck="' + ck + '" data-aseek-qid="' + q.id + '" data-aseek-dur="' + (dur > 0 ? dur.toFixed(2) : '0') + '">' +
+    '<button type="button" class="aseek-skip" data-askip="-5" data-qid="' + q.id + '" aria-label="5초 뒤로">-5초</button>' +
+    '<input type="range" class="aseek-rng" min="0" max="1000" step="1" value="' + val + '" data-aseek="' + q.id + '" aria-label="재생 위치 조절">' +
+    '<span class="aseek-time">' + fmtAudioTime(pos) + ' / ' + durTxt + '</span>' +
+    '<button type="button" class="aseek-skip" data-askip="5" data-qid="' + q.id + '" aria-label="5초 앞으로">+5초</button>' +
+  '</div>';
 }
 
 function isListen(q) { return !!(q.art || q.listen); }
@@ -10610,6 +10877,10 @@ function stopSpeech() {
   playToken++;
   cleanupAudioPending();
   stopActiveWebSource();
+  stopAudioProgressTimer();
+  activeClip = null;
+  activeClipKey = "";
+  activeDuration = 0;
   playerSeeking = false;
   playerUnlocking = false;
   if (player) {
@@ -10621,28 +10892,36 @@ function stopSpeech() {
     try { window.speechSynthesis.cancel(); } catch (e) {}
   }
   paintSpeak(false);
+  paintSeekUI();
 }
 /* 학습·미니·풀 모의고사 공용 재생.
+   startSpec: 생략(0초부터), 숫자(초 오프셋), 또는 { ratio: 0..1 }.
    1.0x는 상주 Web AudioContext로 즉시 재생해 Android AudioTrack 재기동 뭉개짐을 없애고,
    0.8x는 피치 유지(preservesPitch) HTMLAudioElement + 0.25초 비가청 디더 WAV로 재생합니다. */
-function speakQuestion(q, rerender) {
+function speakQuestion(q, rerender, startSpec) {
   if (!q || !isListen(q)) return;
   const a = ensurePlayer();
   const token = ++playToken;
   cleanupAudioPending();
   stopActiveWebSource();
+  stopAudioProgressTimer();
   const cleanups = [];
   pendingCleanup = () => {
     while (cleanups.length) {
       try { cleanups.pop()(); } catch (e) {}
     }
   };
+  const ck = clipCacheKeyOf(q);
   a._qid = q.id;
   a._gid = q.groupId || "";
+  activeClipKey = ck;
+  activeClip = audioClipCache[ck] || null;
+  activeDuration = clipDurationOf(q);
   playerOnError = rerender;
   playerSeeking = true;
   speaking = true;
   paintSpeak(true);
+  paintSeekUI();
 
   /* 제스처 안에서 상주 AudioContext를 즉시 깨워 오디오 칩·블루투스를 병렬 워밍업 */
   if (rate === 1) warmLiveAudioCtx();
@@ -10664,11 +10943,28 @@ function speakQuestion(q, rerender) {
     if (token !== playToken) return;
     cleanupAudioPending();
     stopActiveWebSource();
+    stopAudioProgressTimer();
+    activeClip = null;
+    activeClipKey = "";
+    activeDuration = 0;
     audioErr[q.id] = true;
     speaking = false;
     playerSeeking = false;
     paintSpeak(false);
+    paintSeekUI();
     if (typeof rerender === "function") rerender();
+  };
+
+  const resolveOffset = (dur) => {
+    if (typeof startSpec === "number" && isFinite(startSpec)) {
+      const clamped = Math.max(0, startSpec);
+      return dur > 0 ? Math.min(Math.max(0, dur - 0.05), clamped) : clamped;
+    }
+    if (startSpec && typeof startSpec === "object" && typeof startSpec.ratio === "number" && isFinite(startSpec.ratio)) {
+      const r = Math.max(0, Math.min(1, startSpec.ratio));
+      return dur > 0 ? Math.max(0, Math.min(Math.max(0, dur - 0.05), dur * r)) : 0;
+    }
+    return 0;
   };
 
   const waitReady = (checkFn, evtName, fallbackMs, cb) => {
@@ -10717,6 +11013,11 @@ function speakQuestion(q, rerender) {
   const playReady = () => {
     waitReady(() => a.readyState >= 3, "canplay", 500, () => {
       if (token !== playToken) return;
+      if (activeDuration <= 0 && isFinite(a.duration) && a.duration > 0) {
+        activeDuration = (activeClip && !activeClip.isStandalone)
+          ? Math.max(0, (playerEnd || a.duration) - (activeClip.start || 0))
+          : a.duration;
+      }
       try { a.playbackRate = rate; } catch (e) {}
       playerSeeking = false;
       let pr = null;
@@ -10731,10 +11032,11 @@ function speakQuestion(q, rerender) {
         return;
       }
       delete audioErr[q.id];
+      startAudioProgressTimer();
+      paintSeekUI();
     });
   };
 
-  const ck = clipCacheKeyOf(q);
   const playWithHtmlAudio = clip => {
     if (token !== playToken) return;
     stopActiveWebSource();
@@ -10746,17 +11048,26 @@ function speakQuestion(q, rerender) {
       a.src = clip.url;
       try { a.load(); } catch (e) { fail(); return; }
     }
-    if (clip.isStandalone) {
+    const startAfterMeta = () => {
+      if (token !== playToken) return;
+      const metaDur = isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
+      const relDur = clip.isStandalone
+        ? (activeDuration > 0 ? activeDuration : metaDur)
+        : Math.max(0, (clip.end || metaDur) - (clip.start || 0));
+      if (relDur > 0) activeDuration = relDur;
+      const offset = resolveOffset(relDur);
+      const target = clip.isStandalone
+        ? offset
+        : Math.min((clip.start || 0) + offset, metaDur > 0 ? Math.max(0, metaDur - 0.05) : ((clip.start || 0) + offset));
+      if (sameLoaded || target > 0.02 || !clip.isStandalone) seekTo(target, playReady);
+      else playReady();
+    };
+    if (clip.isStandalone && !(startSpec && (typeof startSpec === "number" ? startSpec > 0 : startSpec.ratio > 0))) {
       if (sameLoaded) seekTo(0, playReady);
       else playReady();
       return;
     }
-    waitReady(() => a.readyState >= 1, "loadedmetadata", 0, () => {
-      if (token !== playToken) return;
-      const dur = a.duration;
-      const target = Math.min(clip.start || 0, isFinite(dur) && dur > 0 ? Math.max(0, dur - 0.05) : (clip.start || 0));
-      seekTo(target, playReady);
-    });
+    waitReady(() => a.readyState >= 1, "loadedmetadata", 1500, startAfterMeta);
   };
 
   const playWithWebAudio = clip => {
@@ -10774,6 +11085,9 @@ function speakQuestion(q, rerender) {
         const ab = ctx.createBuffer(1, clip.pcm.length, clip.sr);
         if (typeof ab.copyToChannel === "function") ab.copyToChannel(clip.pcm, 0);
         else ab.getChannelData(0).set(clip.pcm);
+        const dur = ab.duration || (clip.pcm.length / clip.sr);
+        activeDuration = dur;
+        const offset = resolveOffset(dur);
         const srcNode = ctx.createBufferSource();
         srcNode.buffer = ab;
         srcNode.playbackRate.value = rate;
@@ -10781,6 +11095,9 @@ function speakQuestion(q, rerender) {
         stopActiveWebSource();
         activeWebSource = srcNode;
         webAudioPlaying = true;
+        webStartOffset = offset;
+        webStartCtxTime = ctx.currentTime;
+        webPlaybackRate = rate;
         playerSeeking = false;
         playerClipKey = ck;
         playerResolvedSrc = clip.url;
@@ -10791,12 +11108,19 @@ function speakQuestion(q, rerender) {
             webAudioPlaying = false;
           }
           if (token === playToken) {
+            stopAudioProgressTimer();
+            activeClip = null;
+            activeClipKey = "";
+            activeDuration = 0;
             speaking = false;
             paintSpeak(false);
+            paintSeekUI();
           }
         };
-        srcNode.start(0);
+        srcNode.start(0, offset);
         delete audioErr[q.id];
+        startAudioProgressTimer();
+        paintSeekUI();
         return true;
       } catch (e) {
         stopActiveWebSource();
@@ -10808,6 +11132,11 @@ function speakQuestion(q, rerender) {
   buildQuestionClip(q).then(clip => {
     if (token !== playToken) return;
     if (!clip || !clip.url) { fail(); return; }
+    activeClip = clip;
+    activeClipKey = ck;
+    activeDuration = (clip.pcm && clip.sr)
+      ? (clip.pcm.length / clip.sr)
+      : (!clip.isStandalone ? Math.max(0, (clip.end || 0) - (clip.start || 0)) : activeDuration);
     try { a.pause(); } catch (e) {}
     playerUnlocking = false;
     if (rate === 1 && clip.isStandalone && clip.pcm && clip.sr) {
@@ -10819,6 +11148,21 @@ function speakQuestion(q, rerender) {
     }
     playWithHtmlAudio(clip);
   });
+}
+function seekQuestion(q, targetSpec, rerender) {
+  if (!q || !isListen(q)) return;
+  speakQuestion(q, rerender, targetSpec);
+}
+function skipQuestionAudio(q, deltaSec, rerender) {
+  if (!q || !isListen(q)) return;
+  const ck = clipCacheKeyOf(q);
+  const isSame = speaking && activeClipKey === ck;
+  const cur = isSame ? getAudioPos() : 0;
+  const dur = clipDurationOf(q);
+  let next = cur + (Number(deltaSec) || 0);
+  if (next < 0) next = 0;
+  if (dur > 0) next = Math.min(Math.max(0, dur - 0.15), next);
+  seekQuestion(q, next, rerender);
 }
 function speakCurrent() {
   const list = getList();
@@ -10841,7 +11185,7 @@ function audioPanel(q, done, forceShown) {
     h += '<button class="script-btn' + (shown ? " on" : "") + '" id="btnScript">📜 ' +
       (shown ? "대본 숨기기" : "대본 보기") + "</button>";
   }
-  h += "</div>";
+  h += "</div>" + audioSeekBarHTML(q);
   if (audioErr[q.id]) {
     h += '<p class="nospeech">음성 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 보거나 ' +
       (q.listen ? "<b>대본 보기</b>로 풀어 주세요." : "선택지 1~4번을 읽으며 그림과 맞는지 판단해 보세요.") + "</p>";
@@ -10962,7 +11306,7 @@ function renderGroupedQuiz(span, list) {
     return '<button type="button" class="grp-jump' + cls + '" data-jumpqid="' + m.id + '">Q' + ord + (pk === undefined ? "" : (pk === m.a ? " ◯" : " ✕")) + '</button>';
   }).join("");
   let shared = "";
-  if (primary.art || primary.artSvg) shared += '<figure class="figure">' + artHTML(primary) + "</figure>";
+  if (primary.art || primary.artSvg) shared += figureHTML(primary);
   if (listen) shared += audioPanel(primary, allDone, scriptShown);
   if (primary.passage) shared += '<div class="passage">' + primary.passage + "</div>";
   if (primary.listen && scriptShown) shared += scriptBox(primary, allDone);
@@ -11046,7 +11390,7 @@ function renderQuiz(q, list) {
      음성이 안 나오는 기기에서는 Part 1도 글자로 풀 수 있게 열어 줍니다. */
   const blind = (q.part === "P1" || q.part === "P2") && !scriptShown && !(q.art && audioErr[q.id]);
   let head = "";
-  if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + "</figure>";
+  if (q.art || q.artSvg) head += figureHTML(q);
   if (listen) head += audioPanel(q, done);
   if (q.passage) head += '<div class="passage">' + q.passage + "</div>";
   if (q.listen && scriptShown) head += scriptBox(q, done);
@@ -11357,8 +11701,14 @@ document.getElementById("stage").addEventListener("click", e => {
     lsSet("jpt_rate", String(rate));
     markRecordMutated();
     document.querySelectorAll("#rateBox button").forEach(b => b.classList.toggle("on", b === rateBtn));
-    if (activeWebSource) { try { activeWebSource.playbackRate.value = rate; } catch (e) {} }
+    syncWebRateChange(rate);
     if (player) { try { player.playbackRate = rate; } catch (e) {} }
+    return;
+  }
+  const askip = e.target.closest("[data-askip]");
+  if (askip) {
+    const q = ALL.find(x => x.id === askip.dataset.qid);
+    if (q) skipQuestionAudio(q, Number(askip.dataset.askip) || 0, render);
     return;
   }
   if (e.target.closest("#btnScript")) {
@@ -11465,6 +11815,28 @@ document.getElementById("stage").addEventListener("click", e => {
     render();
     return;
   }
+});
+document.getElementById("stage").addEventListener("input", e => {
+  const rng = e.target.closest(".aseek-rng");
+  if (!rng) return;
+  seekDragging = true;
+  const wrap = rng.closest("[data-aseek-wrap]");
+  const q = ALL.find(x => x.id === rng.dataset.aseek);
+  const dur = (wrap && Number(wrap.dataset.aseekDur)) || clipDurationOf(q) || 0;
+  const tm = wrap ? wrap.querySelector(".aseek-time") : null;
+  if (tm && dur > 0) {
+    const pos = (Math.max(0, Math.min(1000, Number(rng.value) || 0)) / 1000) * dur;
+    tm.textContent = fmtAudioTime(pos) + " / " + fmtAudioTime(dur);
+  }
+});
+document.getElementById("stage").addEventListener("change", e => {
+  const rng = e.target.closest(".aseek-rng");
+  if (!rng) return;
+  seekDragging = false;
+  const q = ALL.find(x => x.id === rng.dataset.aseek);
+  if (!q) return;
+  const ratio = Math.max(0, Math.min(1, (Number(rng.value) || 0) / 1000));
+  seekQuestion(q, { ratio: ratio }, render);
 });
 
 function syncTabs() {
@@ -12066,14 +12438,14 @@ function exCardHTML(q, i) {
     const doneCnt = grp.members.filter(m => examCur.picks[m.id] !== undefined).length;
     const allDone = doneCnt === grp.members.length;
     let shared = "";
-    if (primary.art || primary.artSvg) shared += '<figure class="figure">' + artHTML(primary) + '</figure>';
+    if (primary.art || primary.artSvg) shared += figureHTML(primary);
     if (isListen(primary)) {
       shared += '<div class="audio">' +
         '<button class="play' + (playing ? ' on' : '') + '" id="exSpeak">' + (playing ? '⏹ 멈추기' : '🔊 음성 듣기') + '</button>' +
         '<span class="rate" id="exRate">' +
           '<button data-exrate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
           '<button data-exrate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
-        '</span></div>';
+        '</span></div>' + audioSeekBarHTML(primary);
       if (audioErr[primary.id]) {
         shared += '<p class="nospeech">음성 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 보세요. (채점 후 대본으로 확인할 수 있습니다.)</p>';
       } else {
@@ -12127,14 +12499,14 @@ function exCardHTML(q, i) {
   const blind = q.part === "P1" || q.part === "P2";
   const playing = isPlayingQ(q);
   let head = "";
-  if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + '</figure>';
+  if (q.art || q.artSvg) head += figureHTML(q);
   if (isListen(q)) {
     head += '<div class="audio">' +
       '<button class="play' + (playing ? ' on' : '') + '" id="exSpeak">' + (playing ? '⏹ 멈추기' : (q.groupId && q.groupOrder > 1 ? '🔊 다시 듣기' : '🔊 음성 듣기')) + '</button>' +
       '<span class="rate" id="exRate">' +
         '<button data-exrate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
         '<button data-exrate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
-      '</span></div>';
+      '</span></div>' + audioSeekBarHTML(q);
     if (audioErr[q.id]) {
       head += '<p class="nospeech">음성 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 보세요. (채점 후 대본으로 확인할 수 있습니다.)</p>';
     } else {
@@ -12330,7 +12702,7 @@ function exReviewCard(q, i, picksIn) {
   const ok = pick === q.a;
   const ANS = "①②③④";
   let head = "";
-  if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + '</figure>';
+  if (q.art || q.artSvg) head += figureHTML(q);
   if (isListen(q)) {
     const playing = isPlayingQ(q);
     head += '<div class="audio ex-rev-audio">' +
@@ -12339,7 +12711,7 @@ function exReviewCard(q, i, picksIn) {
       '<span class="rate">' +
         '<button type="button" data-revrate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
         '<button type="button" data-revrate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
-      '</span></div>';
+      '</span></div>' + audioSeekBarHTML(q);
     if (audioErr[q.id]) {
       head += '<p class="nospeech">음성 파일을 재생하지 못했어요. 아래 대본으로 확인해 주세요.</p>';
     }
@@ -12403,9 +12775,11 @@ function exHistHTML() {
     }).join("") + '</div>';
 }
 
+var examLarge = lsGet("jpt_exam_lg") === "1";
 function renderExam() {
   const box = document.getElementById("exam");
   if (!box) return;
+  box.classList.toggle("ex-lg", !!examLarge);
   /* 🏆 풀 실전(200문항) 모드면 그 화면을 그립니다 */
   if (typeof examMode !== "undefined" && examMode === "full") { renderFull(); return; }
   if (!examCur) exActivate();
@@ -12483,6 +12857,16 @@ setInterval(exTick, 1000);
 document.getElementById("exam").addEventListener("click", e => {
   const mb = e.target.closest("[data-exmode]");
   if (mb) { setExamMode(mb.dataset.exmode); return; }
+  const lgb = e.target.closest("[data-exlg]");
+  if (lgb) {
+    examLarge = !examLarge;
+    lsSet("jpt_exam_lg", examLarge ? "1" : "0");
+    const box = document.getElementById("exam");
+    if (box) box.classList.toggle("ex-lg", !!examLarge);
+    lgb.classList.toggle("on", !!examLarge);
+    lgb.setAttribute("aria-pressed", examLarge ? "true" : "false");
+    return;
+  }
   /* 미니·풀 모의고사 해설 카드 공용 인터랙션 (스크롤 유지) */
   const rplay = e.target.closest("[data-revplay]");
   if (rplay) {
@@ -12508,11 +12892,17 @@ document.getElementById("exam").addEventListener("click", e => {
     rate = parseFloat(rrt.dataset.revrate) || 1;
     lsSet("jpt_rate", String(rate));
     markRecordMutated();
-    if (activeWebSource) { try { activeWebSource.playbackRate.value = rate; } catch (err) {} }
+    syncWebRateChange(rate);
     if (player) { try { player.playbackRate = rate; } catch (err) {} }
     document.querySelectorAll("[data-revrate]").forEach(b => {
       b.classList.toggle("on", parseFloat(b.dataset.revrate) === rate);
     });
+    return;
+  }
+  const askip = e.target.closest("[data-askip]");
+  if (askip) {
+    const q = ALL.find(x => x.id === askip.dataset.qid);
+    if (q) skipQuestionAudio(q, Number(askip.dataset.askip) || 0, renderExam);
     return;
   }
   const rcchip = e.target.closest(".ex-rev .cchip");
@@ -12569,7 +12959,7 @@ document.getElementById("exam").addEventListener("click", e => {
     rate = parseFloat(rt.dataset.exrate) || 1;
     lsSet("jpt_rate", String(rate));
     markRecordMutated();
-    if (activeWebSource) { try { activeWebSource.playbackRate.value = rate; } catch (err) {} }
+    syncWebRateChange(rate);
     if (player) { try { player.playbackRate = rate; } catch (err) {} }
     renderExam();
     return;
@@ -12626,17 +13016,19 @@ document.getElementById("exam").addEventListener("click", e => {
 });
 
 /* =========================================================
-   🏆 풀 실전 모의고사 — 200문항 · 100분 · 제1회~제7회
+   🏆 풀 실전 모의고사 — 200문항 · 95분 (청해 45분 + 독해 50분) · 제1회~제7회
    실제 JPT와 같은 구성:
-     청해 100 (P1 20 · P2 30 · P3 30 · P4 20)
-     독해 100 (P5 20 · P6 20 · P7 30 · P8 30)
+     청해 100 (P1 20 · P2 30 · P3 30 · P4 20) · 45분
+     독해 100 (P5 20 · P6 20 · P7 30 · P8 30) · 50분
    회차 배분은 아래 표(FULL_SET_IDS)로 고정 — 회차 안 중복 0.
    Part 4·8은 지문/음성 1개에 문제 4개 세트를 연속 배치합니다
    (P4: 세트 5~6개, P8: 7세트 + 다른 세트 2문항 = 지문 8개).
    ========================================================= */
 const FULL_QUOTA = [["P1", 20], ["P2", 30], ["P3", 30], ["P4", 20], ["P5", 20], ["P6", 20], ["P7", 30], ["P8", 30]];
 const FULL_PARTS = FULL_QUOTA.map(function (p) { return p[0]; });
-const FULL_LIMIT = 100 * 60;                       /* 권장 시간 100분(초) */
+const FULL_LC_LIMIT = 45 * 60;                     /* 실전 청해 100문항 · 45분 */
+const FULL_RC_LIMIT = 50 * 60;                     /* 실전 독해 100문항 · 50분 */
+const FULL_LIMIT = FULL_LC_LIMIT + FULL_RC_LIMIT;  /* 총 95분(초) */
 const FULL_NO = FULL_QUOTA.reduce(function (s, p) { return s + p[1]; }, 0);
 const FULL_RANGE = {};
 (function () {
@@ -12673,12 +13065,62 @@ function fSetDel(k) { lsDel("jpt_full_" + k); }
 function fSetSession(k) {
   var ids = (FULL_SET_IDS[k - 1] || []).filter(function (id) { return ALL.some(function (q) { return q.id === id; }); });
   var s = fSetGet(k);
-  if (!s) return { set: k, ids: ids, picks: {}, start: 0, sub: false, at: 0, saved: false, idx: 0, total: 0 };
+  if (!s) {
+    return {
+      set: k, ids: ids, picks: {}, flags: {}, start: 0,
+      lcStart: 0, lcSec: 0, rcStart: 0, rcSec: 0, phase: "LC",
+      sub: false, at: 0, saved: false, idx: 0, total: 0
+    };
+  }
   s = plainObj(s);
+  var start = numOr(s.start, 0);
+  var rcStart = numOr(s.rcStart, 0);
   return {
-    set: k, ids: ids, picks: plainObj(s.picks), start: numOr(s.start, 0), sub: !!s.sub,
-    at: numOr(s.at, 0), saved: !!s.saved, idx: numOr(s.idx, 0), total: numOr(s.total, 0)
+    set: k, ids: ids, picks: plainObj(s.picks), flags: plainObj(s.flags),
+    start: start,
+    lcStart: numOr(s.lcStart, start),
+    lcSec: numOr(s.lcSec, 0),
+    rcStart: rcStart,
+    rcSec: numOr(s.rcSec, 0),
+    phase: (s.phase === "RC" || rcStart > 0) ? "RC" : "LC",
+    sub: !!s.sub, at: numOr(s.at, 0), saved: !!s.saved, idx: numOr(s.idx, 0), total: numOr(s.total, 0)
   };
+}
+function fSectionTimes(nowMs) {
+  var now = nowMs || Date.now();
+  if (!fullCur || !fullCur.start) {
+    return { phase: "LC", lcSec: 0, rcSec: 0, totalSec: 0, remSec: FULL_LC_LIMIT, limitSec: FULL_LC_LIMIT, over: false };
+  }
+  if (fullCur.sub) {
+    var lcDone = numOr(fullCur.lcSec, 0);
+    var rcDone = numOr(fullCur.rcSec, 0);
+    var totDone = (lcDone + rcDone) || Math.max(0, Math.floor(((fullCur.at || now) - fullCur.start) / 1000));
+    return { phase: fullCur.phase || "RC", lcSec: lcDone, rcSec: rcDone, totalSec: totDone, remSec: 0, limitSec: FULL_LIMIT, over: totDone > FULL_LIMIT };
+  }
+  if (fullCur.phase === "RC") {
+    var lcS = numOr(fullCur.lcSec, 0);
+    var rcS = fullCur.rcStart ? Math.max(0, Math.floor((now - fullCur.rcStart) / 1000)) : 0;
+    return { phase: "RC", lcSec: lcS, rcSec: rcS, totalSec: lcS + rcS, remSec: FULL_RC_LIMIT - rcS, limitSec: FULL_RC_LIMIT, over: rcS > FULL_RC_LIMIT };
+  }
+  var lcCur = Math.max(0, Math.floor((now - (fullCur.lcStart || fullCur.start)) / 1000));
+  return { phase: "LC", lcSec: lcCur, rcSec: 0, totalSec: lcCur, remSec: FULL_LC_LIMIT - lcCur, limitSec: FULL_LC_LIMIT, over: lcCur > FULL_LC_LIMIT };
+}
+function fStartRC(jumpToReading) {
+  if (!fullCur || fullCur.sub) return;
+  var now = Date.now();
+  if (!fullCur.start) { fullCur.start = now; fullCur.lcStart = now; }
+  if (fullCur.phase !== "RC") {
+    fullCur.lcSec = Math.max(numOr(fullCur.lcSec, 0), Math.max(0, Math.floor((now - (fullCur.lcStart || fullCur.start)) / 1000)));
+    fullCur.phase = "RC";
+    fullCur.rcStart = fullCur.rcStart || now;
+  }
+  if (jumpToReading) {
+    stopSpeech();
+    fullIdx = Math.min(100, Math.max(0, fullCur.ids.length - 1));
+    fullSec = "R";
+  }
+  fSave();
+  renderExam();
 }
 function fItems() {
   if (!fullCur) return [];
@@ -12716,18 +13158,25 @@ function fSelectSet(v) {
 }
 function fStart() {
   if (!fullCur) return;
-  if (!fullCur.start) fullCur.start = Date.now();
+  if (!fullCur.start) {
+    var now = Date.now();
+    fullCur.start = now;
+    fullCur.lcStart = now;
+    fullCur.phase = "LC";
+  }
   fSave();
   renderExam();
 }
 function fSave() {
   if (!fullCur || !fullCur.set) return;
   /* 한 번도 시작하지 않은 회차는 저장하지 않아 '미응시'로 남깁니다 */
-  if (!fullCur.start && !fullCur.sub && !Object.keys(fullCur.picks).length) return;
+  if (!fullCur.start && !fullCur.sub && !Object.keys(fullCur.picks).length && !Object.keys(fullCur.flags || {}).length) return;
   fullCur.idx = fullIdx;
   fSetPut(fullCur.set, {
-    ids: fullCur.ids, picks: fullCur.picks, start: fullCur.start, sub: !!fullCur.sub,
-    at: fullCur.at || 0, saved: !!fullCur.saved, idx: fullIdx, total: fullCur.total || 0
+    ids: fullCur.ids, picks: fullCur.picks, flags: fullCur.flags || {},
+    start: fullCur.start, lcStart: fullCur.lcStart || 0, lcSec: numOr(fullCur.lcSec, 0),
+    rcStart: fullCur.rcStart || 0, rcSec: numOr(fullCur.rcSec, 0), phase: fullCur.phase || "LC",
+    sub: !!fullCur.sub, at: fullCur.at || 0, saved: !!fullCur.saved, idx: fullIdx, total: fullCur.total || 0
   });
   markRecordMutated();
 }
@@ -12770,6 +13219,12 @@ function fJumpPart(p) {
   stopSpeech();
   fullIdx = Math.min(pick, Math.max(0, items.length - 1));
   fullSec = fullIdx < 100 ? "L" : "R";
+  if (fullCur && fullCur.start && !fullCur.sub && fullIdx >= 100 && fullCur.phase !== "RC") {
+    var now = Date.now();
+    fullCur.lcSec = Math.max(numOr(fullCur.lcSec, 0), Math.max(0, Math.floor((now - (fullCur.lcStart || fullCur.start)) / 1000)));
+    fullCur.phase = "RC";
+    fullCur.rcStart = fullCur.rcStart || now;
+  }
   fSave();
   renderExam();
   var card = document.getElementById("fCard");
@@ -12780,16 +13235,26 @@ function fGo(i) {
   stopSpeech();
   fullIdx = Math.min(Math.max(0, i), Math.max(0, items.length - 1));
   fullSec = fullIdx < 100 ? "L" : "R";
+  if (fullCur && fullCur.start && !fullCur.sub && fullIdx >= 100 && fullCur.phase !== "RC") {
+    var now = Date.now();
+    fullCur.lcSec = Math.max(numOr(fullCur.lcSec, 0), Math.max(0, Math.floor((now - (fullCur.lcStart || fullCur.start)) / 1000)));
+    fullCur.phase = "RC";
+    fullCur.rcStart = fullCur.rcStart || now;
+  }
   fSave();
   renderExam();
 }
 function fTick() {
   var el = document.getElementById("flClock");
   if (!el || !fullCur || fullCur.sub || !fullCur.start) return;
-  var s = Math.floor((Date.now() - fullCur.start) / 1000);
-  el.textContent = exMMSS(s);
+  var st = fSectionTimes();
+  el.textContent = st.remSec >= 0 ? exMMSS(st.remSec) : ("+" + exMMSS(-st.remSec));
   var wrap = el.parentNode;
-  if (wrap && wrap.classList) wrap.classList.toggle("over", s > FULL_LIMIT);
+  if (wrap && wrap.classList) wrap.classList.toggle("over", !!st.over);
+  var ph = document.getElementById("flPhase");
+  if (ph) ph.textContent = st.phase === "RC" ? "📖 독해 남은" : "🎧 청해 남은";
+  var lim = document.getElementById("flLim");
+  if (lim) lim.textContent = st.phase === "RC" ? ("/ 50:00 · 청해 " + exMMSS(st.lcSec)) : "/ 45:00";
 }
 function fGrade() {
   var items = fItems();
@@ -12798,9 +13263,14 @@ function fGrade() {
   if (miss > 0 && !fullGradeArm) { fullGradeArm = true; renderExam(); return; }
   fullGradeArm = false; fullResetArm = 0;
   stopSpeech();
-  if (!fullCur.start) fullCur.start = Date.now();
+  var now = Date.now();
+  if (!fullCur.start) { fullCur.start = now; fullCur.lcStart = now; fullCur.phase = fullIdx >= 100 ? "RC" : "LC"; }
+  var st = fSectionTimes(now);
+  fullCur.lcSec = st.lcSec;
+  fullCur.rcSec = st.rcSec;
   fullCur.sub = true;
-  fullCur.at = Date.now();
+  fullCur.at = now;
+  var usedSec = (fullCur.lcSec + fullCur.rcSec) || Math.max(0, Math.floor((fullCur.at - fullCur.start) / 1000));
   var r = exScore(items, fullCur.picks);
   fullCur.total = r.total;
   /* 채점 직후 오답(무응답 포함)을 오답 노트와 24시간 복습 큐에 자동 저장 */
@@ -12814,7 +13284,7 @@ function fGrade() {
   var h = fHist();
   h.push({
     t: fullCur.at, total: r.total, lis: r.lis, read: r.read, ok: r.ok, n: items.length,
-    set: fullCur.set || 0, sec: Math.max(0, Math.floor((fullCur.at - fullCur.start) / 1000)), ids: fullCur.ids.slice()
+    set: fullCur.set || 0, sec: usedSec, lcSec: fullCur.lcSec, rcSec: fullCur.rcSec, ids: fullCur.ids.slice()
   });
   while (h.length > 12) h.shift();
   lsSet("jpt_full_hist", JSON.stringify(h));
@@ -12829,8 +13299,9 @@ function fGrade() {
 /* ---------- 그리기 ---------- */
 function examModeHTML() {
   return '<div class="ex-modes">' +
-    '<button class="ex-mtab' + (examMode === "full" ? ' on' : '') + '" data-exmode="full"><b>🏆 풀 실전</b><span>200문항 · 100분</span></button>' +
+    '<button class="ex-mtab' + (examMode === "full" ? ' on' : '') + '" data-exmode="full"><b>🏆 풀 실전</b><span>200문항 · 95분</span></button>' +
     '<button class="ex-mtab' + (examMode === "mini" ? ' on' : '') + '" data-exmode="mini"><b>⚡ 미니</b><span>32문항 · 20분</span></button>' +
+    '<button type="button" class="ex-lg-btn' + (examLarge ? ' on' : '') + '" data-exlg="1" aria-pressed="' + (examLarge ? 'true' : 'false') + '">가+</button>' +
   '</div>';
 }
 function fSetsHTML() {
@@ -12846,28 +13317,31 @@ function fHeroHTML(items) {
   var k = fullCur.set || 1;
   var done = items.filter(function (q) { return fullCur.picks[q.id] !== undefined; }).length;
   var started = fullCur.start > 0;
-  var el = started ? Math.floor((Date.now() - fullCur.start) / 1000) : 0;
-  var over = el > FULL_LIMIT;
-  var stale = started && el > 6 * 3600;
+  var st = fSectionTimes();
+  var stale = started && st.totalSec > 6 * 3600;
+  var remTxt = st.remSec >= 0 ? exMMSS(st.remSec) : ("+" + exMMSS(-st.remSec));
   var note = fullGradeArm
     ? '아직 안 고른 문항은 <b>오답</b>으로 처리됩니다. 한 번 더 누르면 채점합니다.'
     : stale
     ? '오래 미뤄 둔 회차입니다. 이어서 풀어도 되고, <b>회차 초기화</b>로 깨끗하게 다시 시작해도 됩니다. (경과 시간은 계속 흘러갑니다)'
     : !started
-    ? '제' + k + '회는 아직 <b>미응시</b>입니다. <b>시작하기</b>를 누르거나 답을 하나 고르면 타이머가 흐르고, 진행 상황은 위 회차 칩에 바로 표시됩니다.'
-    : '청해 100 + 독해 100, 100분 안에 풀어 보세요. 답은 고르는 대로 저장되고, <b>채점</b>을 누르면 990점 만점 예상 점수가 나옵니다. 정답·해설·대본은 채점 전까지 숨겨집니다.';
+    ? '제' + k + '회는 아직 <b>미응시</b>입니다. <b>시작하기</b>를 누르거나 답을 하나 고르면 청해 45분 카운트다운이 시작됩니다.'
+    : '실전과 같은 <b>청해 45분 · 독해 50분</b> 타이머입니다. 답은 고르는 대로 저장되고, <b>채점</b>을 누르면 990점 만점 예상 점수가 나옵니다. 정답·해설·대본은 채점 전까지 숨겨집니다.';
   var clock = !started
-    ? '<div class="ex-start"><p>제' + k + '회 200문항 · 권장 100분. 시작을 누르면 타이머가 흐르고, 답은 고르는 대로 저장됩니다.</p>' +
+    ? '<div class="ex-start"><p>제' + k + '회 200문항 · 95분 (청해 45분 · 독해 50분). 시작을 누르면 청해 타이머가 흐르고, 답은 고르는 대로 저장됩니다.</p>' +
       '<button class="ex-btn primary jsf-start">▶ 제' + k + '회 시작하기</button></div>'
     : '<div class="ex-clock-row">' +
-      '<div class="ex-clock' + (over ? ' over' : '') + '">' +
-        '<span class="k">경과</span><b id="flClock">' + exMMSS(el) + '</b><span class="lim">/ 100:00</span>' +
+      '<div class="ex-clock' + (st.over ? ' over' : '') + '">' +
+        '<span class="k" id="flPhase">' + (st.phase === "RC" ? '📖 독해 남은' : '🎧 청해 남은') + '</span>' +
+        '<b id="flClock">' + remTxt + '</b>' +
+        '<span class="lim" id="flLim">' + (st.phase === "RC" ? ('/ 50:00 · 청해 ' + exMMSS(st.lcSec)) : '/ 45:00') + '</span>' +
       '</div>' +
       '<div class="ex-prog">' +
         '<span class="pg-t"><b id="flDone">' + done + '</b> / ' + items.length + ' 풀음</span>' +
         '<span class="pg-bar"><i id="flBar" style="width:' + (done / items.length * 100) + '%"></i></span>' +
       '</div>' +
-    '</div>';
+    '</div>' +
+    (st.phase === "LC" ? '<div class="ex-phase-row"><button type="button" class="ex-phase-btn jsf-startrc">📖 독해 시작 (50분) →</button></div>' : '');
   var acts = (!started && !fullCur.sub) ? '' : '<div class="ex-acts">' +
     '<button class="ex-btn danger' + (fullResetArm ? ' arm' : '') + ' jsf-reset">' +
       (fullResetArm ? '한 번 더 — 초기화' : '↺ 회차 초기화') + '</button>' +
@@ -12878,7 +13352,7 @@ function fHeroHTML(items) {
     '<div class="ex-top">' +
       '<span class="ex-stamp">第' + k + '回</span>' +
       '<div class="ex-hd"><h2>제' + k + '회 실전 풀 모의고사</h2>' +
-      '<p>200문항 · 청해 100 + 독해 100 · 권장 100분 · 990점 만점</p></div>' +
+      '<p>200문항 · 95분 (청해 45분 · 독해 50분) · 990점 만점</p></div>' +
     '</div>' +
     clock + acts +
     '<p class="ex-note">' + note + '</p>' +
@@ -12886,10 +13360,13 @@ function fHeroHTML(items) {
 }
 function fSheetHTML(items) {
   var picks = fullCur.picks;
+  var flags = fullCur.flags || {};
   var done = items.filter(function (q) { return picks[q.id] !== undefined; }).length;
+  var flagCnt = Object.keys(flags).filter(function (id) { return !!flags[id]; }).length;
   var curPart = fPartOf(fullIdx);
   var h = '<div class="fl-sheet">' +
     '<div class="fl-head"><span class="t">답안지</span><span class="c">' + done + ' / ' + items.length + ' 풀음</span>' +
+    (flagCnt > 0 ? '<span class="fl-fcnt">★ ' + flagCnt + '</span>' : '') +
     '<button class="fl-fold jsf-fold">' + (fullSheet ? '접기 ▲' : '펼치기 ▼') + '</button></div>';
   if (!fullSheet) {
     h += '<div class="fl-jump">';
@@ -12917,7 +13394,7 @@ function fSheetHTML(items) {
     for (i = r[0]; i <= r[1]; i++) {
       q = items[i];
       if (!q) continue;
-      h += '<button class="fq' + (picks[q.id] !== undefined ? ' on' : '') + (i === fullIdx ? ' cur' : '') + '" data-fq="' + i + '">' + (i + 1) + '</button>';
+      h += '<button class="fq' + (picks[q.id] !== undefined ? ' on' : '') + (flags[q.id] ? ' flagged' : '') + (i === fullIdx ? ' cur' : '') + '" data-fq="' + i + '">' + (i + 1) + '</button>';
     }
     h += '</div></div>';
   });
@@ -12926,21 +13403,23 @@ function fSheetHTML(items) {
 function fCardHTML(q, i) {
   var items = fItems();
   var n = fullCur.ids.length;
+  var flags = fullCur.flags || {};
   var grp = examGroupRange(items, i);
   if (grp.members.length > 1) {
     var primary = grp.members[0];
     var playing = isPlayingQ(primary);
     var doneCnt = grp.members.filter(function (m) { return fullCur.picks[m.id] !== undefined; }).length;
     var allDone = doneCnt === grp.members.length;
+    var isLastLcGrp = grp.end === 99 && fullCur.phase === "LC";
     var shared = "";
-    if (primary.art || primary.artSvg) shared += '<figure class="figure">' + artHTML(primary) + '</figure>';
+    if (primary.art || primary.artSvg) shared += figureHTML(primary);
     if (isListen(primary)) {
       shared += '<div class="audio">' +
         '<button class="play' + (playing ? ' on' : '') + '" id="fSpeak">' + (playing ? '⏹ 멈추기' : '🔊 음성 듣기') + '</button>' +
         '<span class="rate" id="fRate">' +
           '<button data-frate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
           '<button data-frate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
-        '</span></div>';
+        '</span></div>' + audioSeekBarHTML(primary);
       if (audioErr[primary.id]) {
         shared += '<p class="nospeech">음성 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 보세요. (채점 후 대본으로 확인할 수 있습니다.)</p>';
       } else {
@@ -12951,6 +13430,7 @@ function fCardHTML(q, i) {
     var subCards = grp.members.map(function (sq, mi) {
       var kIdx = grp.start + mi;
       var pick = fullCur.picks[sq.id];
+      var flagged = !!flags[sq.id];
       var opts = sq.choices.map(function (c, k) {
         var sel = pick === k;
         return '<button class="opt ex-opt' + (sq.seg ? ' seg' : '') + (sel ? ' sel' : '') +
@@ -12960,7 +13440,10 @@ function fCardHTML(q, i) {
       return '<section class="grp-q' + (kIdx === i ? ' cur' : '') + '" id="fgq_' + sq.id + '">' +
         '<div class="grp-qhead">' +
           '<span class="grp-qnum">No. ' + (kIdx + 1) + '</span>' +
-          (pick !== undefined ? '<span class="grp-qno">선택 완료</span>' : '') +
+          '<span class="f-tools">' +
+            (pick !== undefined ? '<button type="button" class="f-clear" data-fclear="' + sq.id + '">선택 지우기</button>' : '') +
+            '<button type="button" class="f-flag' + (flagged ? ' on' : '') + '" data-fflag="' + sq.id + '" aria-pressed="' + (flagged ? 'true' : 'false') + '">' + (flagged ? '★ 표시됨' : '☆ 표시') + '</button>' +
+          '</span>' +
         '</div>' +
         (sq.inst && sq.inst !== primary.inst ? '<p class="inst">' + sq.inst + '</p>' : '') +
         (sq.listen && sq.listen.q ? '<p class="qline"><b>質問</b>' + sq.listen.q + '</p>' : '') +
@@ -12986,22 +13469,24 @@ function fCardHTML(q, i) {
       '<div class="nav-row">' +
         '<button class="nav-btn" id="fPrev">← 이전</button>' +
         '<span class="pos-txt">' + (grp.start + 1) + '–' + (grp.end + 1) + ' / ' + n + '</span>' +
-        '<button class="nav-btn primary" id="fNext">다음 →</button>' +
+        '<button class="nav-btn primary" id="fNext">' + (isLastLcGrp ? '📖 독해 시작 (50분) →' : '다음 →') + '</button>' +
       '</div>' +
     '</div>';
   }
   var pick = fullCur.picks[q.id];
+  var flagged = !!flags[q.id];
+  var isLastLc = i === 99 && fullCur.phase === "LC";
   var blind = q.part === "P1" || q.part === "P2";
   var playing = isPlayingQ(q);
   var head = "";
-  if (q.art || q.artSvg) head += '<figure class="figure">' + artHTML(q) + '</figure>';
+  if (q.art || q.artSvg) head += figureHTML(q);
   if (isListen(q)) {
     head += '<div class="audio">' +
       '<button class="play' + (playing ? ' on' : '') + '" id="fSpeak">' + (playing ? '⏹ 멈추기' : (q.groupId && q.groupOrder > 1 ? '🔊 다시 듣기' : '🔊 음성 듣기')) + '</button>' +
       '<span class="rate" id="fRate">' +
         '<button data-frate="1" class="' + (rate === 1 ? 'on' : '') + '">1.0x</button>' +
         '<button data-frate="0.8" class="' + (rate === 0.8 ? 'on' : '') + '">0.8x</button>' +
-      '</span></div>';
+      '</span></div>' + audioSeekBarHTML(q);
     if (audioErr[q.id]) {
       head += '<p class="nospeech">음성 파일을 재생하지 못했어요. 잠시 뒤 다시 눌러 보세요. (채점 후 대본으로 확인할 수 있습니다.)</p>';
     } else {
@@ -13029,6 +13514,12 @@ function fCardHTML(q, i) {
       '<span class="pnum">No. <b>' + (i + 1) + '</b> / ' + n + '</span>' +
       '<span class="chips">' + partChip(q) + lvChip(q) + (q.groupId ? '<span class="grp-pill">세트 ' + (q.groupOrder || 1) + '/' + (q.groupTotal || '?') + '</span>' : '') + '</span>' +
     '</div>' +
+    '<div class="f-head-tools">' +
+      '<span class="f-tools">' +
+        (pick !== undefined ? '<button type="button" class="f-clear" data-fclear="' + q.id + '">선택 지우기</button>' : '') +
+        '<button type="button" class="f-flag' + (flagged ? ' on' : '') + '" data-fflag="' + q.id + '" aria-pressed="' + (flagged ? 'true' : 'false') + '">' + (flagged ? '★ 표시됨' : '☆ 표시') + '</button>' +
+      '</span>' +
+    '</div>' +
     '<p class="inst">' + q.inst + '</p>' +
     head +
     (q.stem ? '<p class="stem">' + q.stem + '</p>' : '') +
@@ -13036,7 +13527,7 @@ function fCardHTML(q, i) {
     '<div class="nav-row">' +
       '<button class="nav-btn" id="fPrev">← 이전</button>' +
       '<span class="pos-txt">' + (i + 1) + ' / ' + n + '</span>' +
-      '<button class="nav-btn primary" id="fNext">다음 →</button>' +
+      '<button class="nav-btn primary" id="fNext">' + (isLastLc ? '📖 독해 시작 (50분) →' : '다음 →') + '</button>' +
     '</div>' +
   '</div>';
 }
@@ -13081,13 +13572,17 @@ function fPartsHTML(r) {
 }
 function fResultHTML(items) {
   var r = exScore(items, fullCur.picks);
-  var used = Math.max(0, Math.floor(((fullCur.at || Date.now()) - fullCur.start) / 1000));
+  var st = fSectionTimes(fullCur.at || Date.now());
+  var used = st.totalSec;
+  var splitTxt = (st.rcSec > 0 || (st.lcSec > 0 && fullCur.phase === "RC"))
+    ? ' (청해 ' + exMMSS(st.lcSec) + ' · 독해 ' + exMMSS(st.rcSec) + ')'
+    : '';
   var wrong = items.filter(function (q) { return fullCur.picks[q.id] !== q.a; });
   var h = '<div class="ex-hero result">' +
     '<div class="ex-top">' +
       '<span class="ex-stamp ok">採点</span>' +
       '<div class="ex-hd"><h2>제' + (fullCur.set || 1) + '회 예상 JPT 점수</h2>' +
-      '<p>' + exDate(fullCur.at) + ' · 200문항 · ' + exMMSS(used) + ' 소요' + (used > FULL_LIMIT ? ' (권장 100분 초과)' : '') + '</p></div>' +
+      '<p>' + exDate(fullCur.at) + ' · 200문항 · ' + exMMSS(used) + ' 소요' + splitTxt + (used > FULL_LIMIT ? ' (권장 95분 초과)' : '') + '</p></div>' +
     '</div>' +
     '<div class="ex-score">' +
       '<div><span class="k">예상 총점</span><b>' + r.total + '</b><span class="of">/ 990</span></div>' +
@@ -13181,6 +13676,27 @@ document.getElementById("exam").addEventListener("click", function (e) {
   var chip = e.target.closest("[data-fset]");
   if (chip) { fSelectSet(chip.dataset.fset); return; }
   if (e.target.closest(".jsf-start")) { fStart(); return; }
+  if (e.target.closest(".jsf-startrc")) { fStartRC(true); return; }
+  var flgBtn = e.target.closest("[data-fflag]");
+  if (flgBtn) {
+    var fqid = flgBtn.dataset.fflag;
+    if (!fullCur.flags) fullCur.flags = {};
+    if (fullCur.flags[fqid]) delete fullCur.flags[fqid];
+    else fullCur.flags[fqid] = true;
+    fSave();
+    renderExam();
+    return;
+  }
+  var clrBtn = e.target.closest("[data-fclear]");
+  if (clrBtn) {
+    var cqid = clrBtn.dataset.fclear;
+    if (fullCur.sub) return;
+    delete fullCur.picks[cqid];
+    fullGradeArm = false;
+    fSave();
+    renderExam();
+    return;
+  }
   if (e.target.closest(".jsf-fold")) {
     fullSheet = !fullSheet;
     ssSet("jpt_full_sheet", fullSheet ? "1" : "0");
@@ -13200,6 +13716,12 @@ document.getElementById("exam").addEventListener("click", function (e) {
   if (num) {
     fullIdx = parseInt(num.dataset.fq, 10) || 0;
     fullSec = fullIdx < 100 ? "L" : "R";
+    if (fullCur.start && !fullCur.sub && fullIdx >= 100 && fullCur.phase !== "RC") {
+      var nowN = Date.now();
+      fullCur.lcSec = Math.max(numOr(fullCur.lcSec, 0), Math.max(0, Math.floor((nowN - (fullCur.lcStart || fullCur.start)) / 1000)));
+      fullCur.phase = "RC";
+      fullCur.rcStart = fullCur.rcStart || nowN;
+    }
     fSave();
     renderExam();
     var card = document.getElementById("fCard");
@@ -13211,7 +13733,13 @@ document.getElementById("exam").addEventListener("click", function (e) {
     var items = fItems();
     var q = opt.dataset.qid ? items.find(function (x) { return x.id === opt.dataset.qid; }) : items[fullIdx];
     if (!q || fullCur.sub) return;
-    if (!fullCur.start) fullCur.start = Date.now();   /* 시작 전에 답을 고르면 그때부터 경과 */
+    if (!fullCur.start) {
+      var nowO = Date.now();
+      fullCur.start = nowO;   /* 시작 전에 답을 고르면 그때부터 카운트다운 */
+      fullCur.lcStart = nowO;
+      fullCur.phase = fullIdx >= 100 ? "RC" : "LC";
+      if (fullCur.phase === "RC") fullCur.rcStart = nowO;
+    }
     fullCur.picks[q.id] = parseInt(opt.dataset.fopt, 10);
     fullGradeArm = false;
     fSave();
@@ -13229,7 +13757,7 @@ document.getElementById("exam").addEventListener("click", function (e) {
     rate = parseFloat(rt.dataset.frate) || 1;
     lsSet("jpt_rate", String(rate));
     markRecordMutated();
-    if (activeWebSource) { try { activeWebSource.playbackRate.value = rate; } catch (err) {} }
+    syncWebRateChange(rate);
     if (player) { try { player.playbackRate = rate; } catch (err) {} }
     renderExam();
     return;
@@ -13242,6 +13770,10 @@ document.getElementById("exam").addEventListener("click", function (e) {
   if (e.target.closest("#fNext")) {
     var itemsN = fItems();
     var grpN = examGroupRange(itemsN, fullIdx);
+    if (grpN.end === 99 && fullCur.phase === "LC") {
+      fStartRC(true);
+      return;
+    }
     fGo(Math.min(itemsN.length - 1, grpN.end + 1));
     return;
   }
@@ -13268,6 +13800,28 @@ document.getElementById("exam").addEventListener("click", function (e) {
     });
     return;
   }
+});
+document.getElementById("exam").addEventListener("input", function (e) {
+  var rng = e.target.closest(".aseek-rng");
+  if (!rng) return;
+  seekDragging = true;
+  var wrap = rng.closest("[data-aseek-wrap]");
+  var q = ALL.find(function (x) { return x.id === rng.dataset.aseek; });
+  var dur = (wrap && Number(wrap.dataset.aseekDur)) || clipDurationOf(q) || 0;
+  var tm = wrap ? wrap.querySelector(".aseek-time") : null;
+  if (tm && dur > 0) {
+    var pos = (Math.max(0, Math.min(1000, Number(rng.value) || 0)) / 1000) * dur;
+    tm.textContent = fmtAudioTime(pos) + " / " + fmtAudioTime(dur);
+  }
+});
+document.getElementById("exam").addEventListener("change", function (e) {
+  var rng = e.target.closest(".aseek-rng");
+  if (!rng) return;
+  seekDragging = false;
+  var q = ALL.find(function (x) { return x.id === rng.dataset.aseek; });
+  if (!q) return;
+  var ratio = Math.max(0, Math.min(1, (Number(rng.value) || 0) / 1000));
+  seekQuestion(q, { ratio: ratio }, renderExam);
 });
 
 /* =========================================================
@@ -13914,7 +14468,7 @@ document.getElementById("basics").addEventListener("input", function (e) {
 /* =========================================================
    문제 데이터 업데이트 (원격 GitHub OTA + 로컬 폴백)
    ========================================================= */
-const APP_VERSION = "1.0.13";
+const APP_VERSION = "1.0.14";
 const DATA_UPDATE = {
   url: "https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json",
   localUrl: "./questions.json",

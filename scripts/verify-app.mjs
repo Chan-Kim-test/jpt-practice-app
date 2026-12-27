@@ -172,10 +172,10 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v17 cache, network-first navigation, and v1.0.1-v1.0.13 invariants
+// 9. Check sw.js Range guard, v18 cache, network-first navigation, and v1.0.1-v1.0.14 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v17'), 'sw.js CACHE_NAME must be bumped to v17');
+assert.ok(swText.includes('jpt-practice-app-v18'), 'sw.js CACHE_NAME must be bumped to v18');
 assert.ok(swText.includes('./basics-n3.js'), 'sw.js APP_SHELL must include ./basics-n3.js');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
 
@@ -212,10 +212,30 @@ assert.ok(
     js.includes('function encodePcmWavBlob(') &&
     js.includes('function buildQuestionClip(') &&
     js.includes('function verifyFixedPackLayout(') &&
-    js.includes('const APP_VERSION = "1.0.13"') &&
+    js.includes('const APP_VERSION = "1.0.14"') &&
     js.includes('loading="lazy" decoding="async"'),
-  'Web Audio engine, warm-up dither PCM WAV, APP_VERSION 1.0.13, and lazy image decoding must be present'
+  'Web Audio engine, warm-up dither PCM WAV, APP_VERSION 1.0.14, and lazy image decoding must be present'
 );
+
+// 9a0. Check v1.0.14 interactive audio seek bar & ±5s skip controls + real JPT 95m LC/RC split & UX
+for (const seekMarker of [
+  'function audioSeekBarHTML(',
+  'function paintSeekUI(',
+  'function seekQuestion(',
+  'function skipQuestionAudio(',
+  'function syncWebRateChange(',
+  'data-aseek',
+  'data-askip',
+  'FULL_LC_LIMIT',
+  'FULL_RC_LIMIT',
+  'function fStartRC(',
+  'data-fflag',
+  'data-fclear',
+  'data-exlg',
+  'artLightbox',
+]) {
+  assert.ok(js.includes(seekMarker), `v1.0.14 marker missing: ${seekMarker}`);
+}
 
 // 9a. Check grouped P4/P8 multi-question set support & Muse overhaul guide
 assert.ok(
@@ -340,4 +360,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.13, grouped sets, 620 focus & 540-item N3 pack, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.14, seek bar, 95m LC/RC exam & UX, grouped sets, 620 focus & 540-item N3 pack, scripts, PWA, Capacitor)');
