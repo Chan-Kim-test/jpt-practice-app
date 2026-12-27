@@ -1546,6 +1546,7 @@
   </div>
 </div>
 
+<script src="./basics-n3.js"></script>
 <script>
 /* =========================================================
    문제 데이터
@@ -10616,6 +10617,9 @@ function stopSpeech() {
     try { player.pause(); } catch (e) {}
   }
   speaking = false;
+  if (typeof window !== "undefined" && window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
   paintSpeak(false);
 }
 /* 학습·미니·풀 모의고사 공용 재생.
@@ -13269,17 +13273,36 @@ document.getElementById("exam").addEventListener("click", function (e) {
 /* =========================================================
    📘 N4~N3 기초 정리 (620점 필수 90선)
    ========================================================= */
+const BASICS_DAYS = {
+  1: "조사·활용·N4 기본",
+  2: "직장·비즈니스·회의",
+  3: "일정·예약·공지·행정",
+  4: "쇼핑·결제·시설·서비스",
+  5: "교통·여행·날씨·재해",
+  6: "건강·병원·생활·주거",
+  7: "학교·학습·미디어·IT",
+  8: "인간관계·감정·태도",
+  9: "N3 필수 동사 ① 일상·업무",
+  10: "N3 필수 동사 ② 자·타동사 쌍",
+  11: "N3 필수 동사 ③ 사고·감정·사회",
+  12: "N3 필수 い/な 형용사",
+  13: "N3 필수 부사 ① 정도·빈도·시간",
+  14: "N3 필수 부사 ② 상태·태도·추측",
+  15: "N3 심화 문법·청해 함정 총정리"
+};
 const BASICS_CATS = [
   { k: "all", label: "전체" },
   { k: "particle", label: "조사" },
   { k: "conj", label: "활용 공식" },
-  { k: "grammar", label: "핵심 문형" },
+  { k: "grammar", label: "필수 문법" },
+  { k: "listen", label: "청해·접속사" },
   { k: "kanji", label: "빈출 한자·어휘" }
 ];
 const BASICS_CAT_LABEL = {
   particle: "조사",
   conj: "활용 공식",
-  grammar: "핵심 문형",
+  grammar: "필수 문법",
+  listen: "청해·접속사",
   kanji: "빈출 한자·어휘"
 };
 const BASICS_DATA = [
@@ -13562,10 +13585,40 @@ const BASICS_DATA = [
     ex: "<ruby>健康<rt>けんこう</rt></ruby>のために<ruby>朝<rt>あさ</rt></ruby>の<ruby>散歩<rt>さんぽ</rt></ruby>を<ruby>習慣<rt>しゅうかん</rt></ruby>にしています。", exKo: "건강을 위해 아침 산책을 습관으로 삼고 있습니다." }
 ];
 
+/* 기본 90선에 Day 1~15 매핑 후 basics-n3.js(450선)를 병합해 총 540선으로 구성 */
+const BASICS_BASE_DAY = {
+  "bp-01": 1, "bp-02": 1, "bp-03": 1, "bp-04": 1, "bp-05": 1, "bp-06": 1, "bp-07": 1, "bp-08": 1, "bp-09": 1, "bp-10": 1, "bp-11": 1,
+  "bp-12": 15, "bp-13": 15, "bp-14": 15,
+  "bc-01": 1, "bc-02": 1, "bc-03": 1, "bc-04": 1, "bc-05": 1, "bc-06": 1, "bc-07": 1, "bc-11": 1,
+  "bc-08": 15, "bc-09": 15, "bc-10": 15, "bc-12": 15,
+  "bg-01": 1, "bg-02": 1, "bg-03": 1, "bg-04": 1, "bg-05": 1, "bg-06": 1, "bg-07": 1, "bg-08": 1,
+  "bg-09": 1, "bg-10": 1, "bg-11": 1, "bg-12": 1, "bg-13": 1, "bg-14": 1, "bg-15": 1, "bg-16": 1,
+  "bg-17": 2, "bg-18": 2, "bg-19": 3, "bg-20": 3, "bg-21": 4, "bg-22": 4, "bg-23": 5, "bg-24": 5,
+  "bg-25": 6, "bg-26": 6, "bg-27": 7, "bg-28": 7, "bg-29": 8, "bg-30": 8, "bg-31": 9, "bg-32": 9,
+  "bg-33": 10, "bg-34": 10,
+  "bk-02": 2, "bk-06": 2, "bk-11": 2, "bk-12": 2, "bk-17": 2, "bk-18": 2,
+  "bk-01": 3, "bk-05": 3, "bk-07": 3, "bk-08": 3, "bk-09": 3, "bk-10": 3, "bk-13": 3, "bk-14": 3, "bk-15": 3, "bk-16": 3, "bk-19": 3,
+  "bk-20": 4, "bk-21": 4, "bk-22": 4, "bk-23": 4,
+  "bk-03": 5, "bk-04": 5, "bk-24": 5, "bk-28": 5, "bk-29": 5,
+  "bk-30": 6,
+  "bk-25": 7, "bk-26": 7,
+  "bk-27": 8
+};
+BASICS_DATA.forEach(function (it) {
+  if (!it.day) it.day = BASICS_BASE_DAY[it.id] || 1;
+});
+if (typeof window !== "undefined" && Array.isArray(window.BASICS_N3_EXTRA)) {
+  window.BASICS_N3_EXTRA.forEach(function (it) { BASICS_DATA.push(it); });
+}
+
+const BASICS_CHUNK = 60;
 let basicsCat = "all";
+let basicsDay = 1;           /* 0=전체, 1~15=Day별 */
+let basicsDayInited = false; /* 첫 진입 시 미완료 Day 자동 선택 */
 let basicsSub = "all";       /* all | n4 | n3 | undone */
 let basicsHide = false;      /* 뜻 가리기(암기 테스트) */
 let basicsQuery = "";
+let basicsLimit = BASICS_CHUNK;
 let basicsRevealed = {};
 function loadBasicsDone() {
   try {
@@ -13580,9 +13633,34 @@ function saveBasicsDone(map) {
 function stripTags(s) {
   return String(s || "").replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "");
 }
+function speakBasicsText(text) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean || typeof window === "undefined" || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = "ja-JP";
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function ensureBasicsInitialDay(doneMap) {
+  if (basicsDayInited) return;
+  basicsDayInited = true;
+  for (let d = 1; d <= 15; d++) {
+    const list = BASICS_DATA.filter(function (it) { return it.day === d; });
+    if (list.length && list.some(function (it) { return !doneMap[it.id]; })) {
+      basicsDay = d;
+      return;
+    }
+  }
+  basicsDay = 1;
+}
 function filteredBasics(doneMap) {
   const q = basicsQuery.trim().toLowerCase();
   return BASICS_DATA.filter(function (item) {
+    /* 검색어가 있으면 현재 Day를 무시하고 전체 540개에서 즉시 검색 */
+    if (!q && basicsDay > 0 && item.day !== basicsDay) return false;
     if (basicsCat !== "all" && item.cat !== basicsCat) return false;
     if (basicsSub === "n4" && item.lvl !== "n4") return false;
     if (basicsSub === "n3" && item.lvl !== "n3") return false;
@@ -13596,9 +13674,11 @@ function filteredBasics(doneMap) {
 }
 function basicsCardsHTML(items, doneMap) {
   if (!items.length) {
-    return '<div class="bs-empty">조건에 맞는 항목이 없어요. 검색어나 필터를 바꿔 보세요.</div>';
+    return '<div class="bs-empty">조건에 맞는 항목이 없어요. Day·검색어·필터를 바꿔 보세요.</div>';
   }
-  return '<div class="bs-grid">' + items.map(function (it) {
+  const shown = items.slice(0, basicsLimit);
+  const rest = items.length - shown.length;
+  const grid = '<div class="bs-grid">' + shown.map(function (it) {
     const isDone = !!doneMap[it.id];
     const masked = basicsHide && !basicsRevealed[it.id];
     const lvlLabel = it.lvl === "n4" ? "N4 기초" : "N3 핵심";
@@ -13606,21 +13686,40 @@ function basicsCardsHTML(items, doneMap) {
       '<div class="bs-top">' +
         '<span class="bs-chips">' +
           '<span class="lchip ' + it.lvl + '">' + lvlLabel + '</span>' +
-          '<span class="bs-cat-chip">' + (BASICS_CAT_LABEL[it.cat] || it.cat) + '</span>' +
+          '<span class="bs-cat-chip">D' + it.day + ' · ' + (BASICS_CAT_LABEL[it.cat] || it.cat) + '</span>' +
         '</span>' +
-        '<button type="button" class="bs-done-btn' + (isDone ? " on" : "") + '" data-bsdone="' + it.id + '">' +
-          (isDone ? "✓ 외웠어요" : "외우기") +
-        '</button>' +
+        '<span class="bs-acts">' +
+          '<button type="button" class="bs-tts-btn" data-bstts="' + it.id + '" aria-label="발음 듣기">🔊 듣기</button>' +
+          '<button type="button" class="bs-done-btn' + (isDone ? " on" : "") + '" data-bsdone="' + it.id + '">' +
+            (isDone ? "✓ 외웠어요" : "외우기") +
+          '</button>' +
+        '</span>' +
       '</div>' +
       '<h3 class="bs-title">' + it.title + '</h3>' +
       '<div class="bs-body' + (masked ? " masked" : "") + '" data-bsrev="' + it.id + '">' +
         '<p class="bs-ko">' + it.ko + '</p>' +
         '<p class="bs-rule">' + it.rule + '</p>' +
-        '<p class="bs-ex">' + it.ex + '</p>' +
+        '<div class="bs-ex-row">' +
+          '<p class="bs-ex">' + it.ex + '</p>' +
+          '<button type="button" class="bs-ex-tts" data-bsextts="' + it.id + '" aria-label="예문 듣기">🔊</button>' +
+        '</div>' +
         '<p class="bs-exko">' + it.exKo + '</p>' +
       '</div>' +
     '</article>';
   }).join("") + '</div>';
+  const more = rest > 0
+    ? '<div class="bs-more-wrap"><button type="button" class="bs-more" id="bsMoreBtn">더 보기 (+' + Math.min(rest, BASICS_CHUNK) + '개 · 남음 ' + rest + '개)</button></div>'
+    : '';
+  return grid + more;
+}
+function basicsCountText(items) {
+  const q = basicsQuery.trim();
+  const scope = q
+    ? '전체 검색 "' + q + '" '
+    : (basicsDay > 0 ? 'Day ' + basicsDay + ' · ' : '전체 ');
+  const shown = Math.min(items.length, basicsLimit);
+  return scope + '표시 ' + shown + ' / ' + items.length + '개 (총 ' + BASICS_DATA.length + '선)' +
+    (basicsHide ? ' · 카드를 탭하면 뜻이 보입니다' : '');
 }
 function updateBasicsResultsOnly() {
   const host = document.getElementById("basics");
@@ -13629,13 +13728,16 @@ function updateBasicsResultsOnly() {
   const items = filteredBasics(doneMap);
   const cntEl = host.querySelector(".bs-cnt");
   const listEl = host.querySelector("#bsListHost");
-  if (cntEl) cntEl.textContent = "표시 " + items.length + " / " + BASICS_DATA.length + "개" + (basicsHide ? " · 카드를 탭하면 뜻이 보입니다" : "");
+  const dayInfoEl = host.querySelector("#bsDayInfo");
+  if (dayInfoEl) dayInfoEl.hidden = !!basicsQuery.trim() || basicsDay <= 0;
+  if (cntEl) cntEl.textContent = basicsCountText(items);
   if (listEl) listEl.innerHTML = basicsCardsHTML(items, doneMap);
 }
 function renderBasics() {
   const host = document.getElementById("basics");
   if (!host) return;
   const doneMap = loadBasicsDone();
+  ensureBasicsInitialDay(doneMap);
   const total = BASICS_DATA.length;
   const doneCnt = BASICS_DATA.filter(function (it) { return !!doneMap[it.id]; }).length;
   const pct = total ? Math.round((doneCnt / total) * 100) : 0;
@@ -13643,6 +13745,23 @@ function renderBasics() {
   const catCnt = function (k) {
     return k === "all" ? total : BASICS_DATA.filter(function (it) { return it.cat === k; }).length;
   };
+  let daysHtml = '<button type="button" class="bs-day' + (basicsDay === 0 ? " on" : "") + '" data-bsday="0">전체 (' + total + ')</button>';
+  for (let d = 1; d <= 15; d++) {
+    const dList = BASICS_DATA.filter(function (it) { return it.day === d; });
+    const dDone = dList.filter(function (it) { return !!doneMap[it.id]; }).length;
+    const isAllDone = dList.length > 0 && dDone === dList.length;
+    daysHtml += '<button type="button" class="bs-day' + (basicsDay === d ? " on" : "") + (isAllDone ? " done" : "") +
+      '" data-bsday="' + d + '">D' + d + (isAllDone ? " ✓" : "") + '</button>';
+  }
+  let dayInfoHtml = "";
+  if (basicsDay > 0) {
+    const curDayList = BASICS_DATA.filter(function (it) { return it.day === basicsDay; });
+    const curDayDone = curDayList.filter(function (it) { return !!doneMap[it.id]; }).length;
+    dayInfoHtml = '<div class="bs-day-info" id="bsDayInfo"' + (basicsQuery.trim() ? ' hidden' : '') + '>' +
+      '<span>📅 <b>Day ' + basicsDay + '</b> · ' + (BASICS_DAYS[basicsDay] || "") + '</span>' +
+      '<span class="st">완료 ' + curDayDone + ' / ' + curDayList.length + '</span>' +
+    '</div>';
+  }
   const catsHtml = BASICS_CATS.map(function (c) {
     return '<button type="button" class="bs-cat' + (basicsCat === c.k ? " on" : "") + '" data-bscat="' + c.k + '">' +
       c.label + ' (' + catCnt(c.k) + ')</button>';
@@ -13658,14 +13777,15 @@ function renderBasics() {
   host.innerHTML =
     '<div class="bs-head">' +
       '<div class="bs-head-top">' +
-        '<h2>📘 N4~N3 기초 정리 <small style="font-size:12.5px;color:var(--ink2);font-weight:700;">620점 필수 ' + total + '선</small></h2>' +
+        '<h2>📘 N3 실전 압축팩 <small style="font-size:12.5px;color:var(--ink2);font-weight:700;">Day 1~15 · 필수 ' + total + '선</small></h2>' +
         '<span class="bs-prog-lbl">외웠어요 ' + doneCnt + ' / ' + total + ' (' + pct + '%)</span>' +
       '</div>' +
-      '<p class="bs-head-p">기출만 주워먹기 전에 5~10분씩 훑어 두면 P5·P6·P7과 청해가 같이 뚫립니다. 한자는 쓸 필요 없이 읽기와 뜻만 익히면 돼요.</p>' +
+      '<p class="bs-head-p">조사 14 · 활용 12 · 필수 문법 100 · 청해/접속사 44 · 빈출 한자/어휘 370! 하루 1 Day씩 15분만 소리(🔊) 내어 훑으면 620~700점 뼈대가 완성됩니다.</p>' +
       '<div class="bs-prog"><i style="width:' + pct + '%"></i></div>' +
       '<button type="button" class="bs-jump" id="bsOpenNotes">🃏 앱 내 N4+N3 요점 노트(단어·문법 카드) 보기</button>' +
     '</div>' +
     '<div class="bs-ctrl">' +
+      '<div class="bs-days">' + daysHtml + '</div>' +
       '<div class="bs-cats">' + catsHtml + '</div>' +
       '<div class="bs-row">' +
         subBtns +
@@ -13675,11 +13795,12 @@ function renderBasics() {
         '<button type="button" class="bs-toggle bs-furi' + (showFuri ? " on" : "") + '" id="bsFuriBtn">' +
           (showFuri ? "후리가나 ON" : "후리가나 OFF") +
         '</button>' +
-        '<input type="search" class="bs-search" id="bsSearch" placeholder="단어·문법·뜻 검색…" value="' +
+        '<input type="search" class="bs-search" id="bsSearch" placeholder="전체 540선 단어·문법·뜻 검색…" value="' +
           basicsQuery.replace(/"/g, "&quot;") + '" autocomplete="off">' +
       '</div>' +
     '</div>' +
-    '<p class="bs-cnt">표시 ' + items.length + ' / ' + total + '개' + (basicsHide ? ' · 카드를 탭하면 뜻이 보입니다' : '') + '</p>' +
+    dayInfoHtml +
+    '<p class="bs-cnt">' + basicsCountText(items) + '</p>' +
     '<div id="bsListHost">' + basicsCardsHTML(items, doneMap) + '</div>';
 }
 document.getElementById("basics").addEventListener("click", function (e) {
@@ -13704,16 +13825,33 @@ document.getElementById("basics").addEventListener("click", function (e) {
     window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
+  const dayBtn = e.target.closest("[data-bsday]");
+  if (dayBtn) {
+    basicsDay = parseInt(dayBtn.dataset.bsday, 10) || 0;
+    if (basicsDay > 0) basicsCat = "all";
+    basicsQuery = "";
+    basicsLimit = BASICS_CHUNK;
+    renderBasics();
+    return;
+  }
   const catBtn = e.target.closest("[data-bscat]");
   if (catBtn) {
     basicsCat = catBtn.dataset.bscat;
+    basicsDay = 0;
+    basicsLimit = BASICS_CHUNK;
     renderBasics();
     return;
   }
   const subBtn = e.target.closest("[data-bssub]");
   if (subBtn) {
     basicsSub = subBtn.dataset.bssub;
+    basicsLimit = BASICS_CHUNK;
     renderBasics();
+    return;
+  }
+  if (e.target.closest("#bsMoreBtn")) {
+    basicsLimit += BASICS_CHUNK;
+    updateBasicsResultsOnly();
     return;
   }
   if (e.target.closest("#bsHideBtn")) {
@@ -13728,6 +13866,24 @@ document.getElementById("basics").addEventListener("click", function (e) {
     markRecordMutated();
     syncFuriUI();
     renderBasics();
+    return;
+  }
+  const ttsBtn = e.target.closest("[data-bstts]");
+  if (ttsBtn) {
+    const it = BASICS_DATA.find(function (x) { return x.id === ttsBtn.dataset.bstts; });
+    if (it) {
+      const txt = (it.cat === "kanji" || it.cat === "listen")
+        ? stripTags(it.title).split("(")[0].trim()
+        : stripTags(it.ex);
+      speakBasicsText(txt);
+    }
+    return;
+  }
+  const exTtsBtn = e.target.closest("[data-bsextts]");
+  if (exTtsBtn) {
+    e.stopPropagation();
+    const it = BASICS_DATA.find(function (x) { return x.id === exTtsBtn.dataset.bsextts; });
+    if (it) speakBasicsText(stripTags(it.ex));
     return;
   }
   const doneBtn = e.target.closest("[data-bsdone]");
@@ -13750,6 +13906,7 @@ document.getElementById("basics").addEventListener("click", function (e) {
 document.getElementById("basics").addEventListener("input", function (e) {
   if (e.target && e.target.id === "bsSearch") {
     basicsQuery = e.target.value || "";
+    basicsLimit = BASICS_CHUNK;
     updateBasicsResultsOnly();
   }
 });
@@ -13757,7 +13914,7 @@ document.getElementById("basics").addEventListener("input", function (e) {
 /* =========================================================
    문제 데이터 업데이트 (원격 GitHub OTA + 로컬 폴백)
    ========================================================= */
-const APP_VERSION = "1.0.12";
+const APP_VERSION = "1.0.13";
 const DATA_UPDATE = {
   url: "https://raw.githubusercontent.com/Chan-Kim-test/jpt-practice-app/main/questions.json",
   localUrl: "./questions.json",

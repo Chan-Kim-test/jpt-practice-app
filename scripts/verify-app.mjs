@@ -172,11 +172,15 @@ assert.ok(fs.existsSync(path.join(ROOT, 'icons/icon-512.png')), 'Missing icons/i
 const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
 assert.equal(capCfg.appId, 'com.jptcoach.app', 'capacitor.config.json appId mismatch');
 
-// 9. Check sw.js Range guard, v16 cache, network-first navigation, and v1.0.1-v1.0.12 invariants
+// 9. Check sw.js Range guard, v17 cache, network-first navigation, and v1.0.1-v1.0.13 invariants
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes("request.headers.has('range')"), 'sw.js must skip Range requests');
-assert.ok(swText.includes('jpt-practice-app-v16'), 'sw.js CACHE_NAME must be bumped to v16');
+assert.ok(swText.includes('jpt-practice-app-v17'), 'sw.js CACHE_NAME must be bumped to v17');
+assert.ok(swText.includes('./basics-n3.js'), 'sw.js APP_SHELL must include ./basics-n3.js');
 assert.ok(swText.includes("request.mode === 'navigate'"), 'sw.js must serve HTML network-first');
+
+const buildWebText = fs.readFileSync(path.join(ROOT, 'scripts/build-web.mjs'), 'utf8');
+assert.ok(buildWebText.includes("'basics-n3.js'"), 'scripts/build-web.mjs FILES must include basics-n3.js');
 
 assert.ok(
   /function exGrade\(\)[\s\S]*?touchReview\(q\.id\)[\s\S]*?examCur\.saved\s*=\s*true/.test(js),
@@ -208,9 +212,9 @@ assert.ok(
     js.includes('function encodePcmWavBlob(') &&
     js.includes('function buildQuestionClip(') &&
     js.includes('function verifyFixedPackLayout(') &&
-    js.includes('const APP_VERSION = "1.0.12"') &&
+    js.includes('const APP_VERSION = "1.0.13"') &&
     js.includes('loading="lazy" decoding="async"'),
-  'Web Audio engine, warm-up dither PCM WAV, APP_VERSION 1.0.12, and lazy image decoding must be present'
+  'Web Audio engine, warm-up dither PCM WAV, APP_VERSION 1.0.13, and lazy image decoding must be present'
 );
 
 // 9a. Check grouped P4/P8 multi-question set support & Muse overhaul guide
@@ -229,17 +233,48 @@ for (const fnMarker of [
   assert.ok(js.includes(fnMarker), `Grouped-set helper missing: ${fnMarker}`);
 }
 
-// 9a2. Check v1.0.12 620 focus mode & basics guide invariants
+// 9a2. Check v1.0.12/v1.0.13 620 focus mode & 540-item N3 basics pack invariants
 assert.ok(html.includes('data-lvl="n43"'), '620 focus filter button data-lvl="n43" must exist');
 assert.ok(html.includes('data-area="basics"'), 'Basics tab data-area="basics" must exist');
+assert.ok(html.includes('src="./basics-n3.js"'), 'index.html must load ./basics-n3.js');
 for (const marker of [
   'function matchLvl(',
   'function buildFocus620Ids(',
   'function startFocus620(',
   'const BASICS_DATA',
+  'const BASICS_DAYS',
+  'function speakBasicsText(',
   'function renderBasics(',
 ]) {
   assert.ok(js.includes(marker), `620 focus / basics marker missing: ${marker}`);
+}
+{
+  const extraCode = fs.readFileSync(path.join(ROOT, 'basics-n3.js'), 'utf8');
+  const bMatch = js.match(/const BASICS_DATA\s*=\s*(\[[\s\S]*?\n\]);/);
+  const dayMatch = js.match(/const BASICS_BASE_DAY\s*=\s*(\{[\s\S]*?\n\});/);
+  assert.ok(bMatch && dayMatch, 'BASICS_DATA and BASICS_BASE_DAY must be parseable');
+  const bCtx = { window: {} };
+  vm.runInNewContext(
+    `${extraCode}\nconst _base = ${bMatch[1]};\nconst _dmap = ${dayMatch[1]};\n_base.forEach(x => { if (!x.day) x.day = _dmap[x.id] || 0; });\nthis.ALL_BASICS = _base.concat(this.window.BASICS_N3_EXTRA || []);`,
+    bCtx
+  );
+  const items = bCtx.ALL_BASICS;
+  assert.equal(items.length, 540, `Expected 540 total basics items, got ${items.length}`);
+  const idSet = new Set();
+  const catCnt = {};
+  const dayCnt = {};
+  for (const it of items) {
+    assert.ok(it.id && !idSet.has(it.id), `Duplicate or missing basics id: ${it.id}`);
+    idSet.add(it.id);
+    assert.ok(it.day >= 1 && it.day <= 15, `Invalid basics day on ${it.id}: ${it.day}`);
+    assert.ok(!String(it.title).includes('<rt></rt>') && !String(it.ex).includes('<rt></rt>'), `Empty <rt> tag in ${it.id}`);
+    catCnt[it.cat] = (catCnt[it.cat] || 0) + 1;
+    dayCnt[it.day] = (dayCnt[it.day] || 0) + 1;
+  }
+  assert.deepEqual(catCnt, { particle: 14, conj: 12, grammar: 100, listen: 44, kanji: 370 }, `Unexpected basics category counts: ${JSON.stringify(catCnt)}`);
+  for (let d = 1; d <= 15; d++) {
+    assert.ok((dayCnt[d] || 0) >= 20, `Day ${d} has too few items: ${dayCnt[d] || 0}`);
+  }
 }
 
 // 9b. Check Chrome PWA persistence hardening invariants
@@ -296,7 +331,7 @@ assert.equal(ng('한글토큰…').kind, 'invalid');
 assert.ok(ng('한글토큰…').error.includes('영문·숫자 외 문자'));
 assert.equal(ng('  \u200B  ').kind, 'empty');
 
-execFileSync('node', ['--check', 'scripts/build-web.mjs', 'sw.js'], {
+execFileSync('node', ['--check', 'scripts/build-web.mjs', 'sw.js', 'basics-n3.js'], {
   cwd: ROOT,
   stdio: 'inherit',
 });
@@ -305,4 +340,4 @@ execFileSync('python3', ['-m', 'py_compile', 'scripts/generate-icons.py'], {
   stdio: 'inherit',
 });
 
-console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.12, grouped sets, 620 focus & basics, scripts, PWA, Capacitor)');
+console.log('All verification checks passed! (500 built-in + OTA questions, 180 audio refs, 35 built-in images, 7 full sets, v1.0.13, grouped sets, 620 focus & 540-item N3 pack, scripts, PWA, Capacitor)');

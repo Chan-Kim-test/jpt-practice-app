@@ -1,7 +1,8 @@
-const CACHE_NAME = 'jpt-practice-app-v16';
+const CACHE_NAME = 'jpt-practice-app-v17';
 const APP_SHELL = [
   './',
   './index.html',
+  './basics-n3.js',
   './manifest.webmanifest',
   './questions.json',
   './icons/icon-192.png',

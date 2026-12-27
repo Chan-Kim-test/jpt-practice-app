@@ -11,6 +11,7 @@ const DIST = path.join(ROOT, 'dist');
 
 const FILES = [
   'index.html',
+  'basics-n3.js',
   'questions.json',
   'manifest.webmanifest',
   'sw.js',
